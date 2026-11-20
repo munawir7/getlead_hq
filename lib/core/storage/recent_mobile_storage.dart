@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class RecentMobileStorage {
-  static String _mobileKey = 'recent_mobile';
+ final  String _mobileKey = 'recent_mobile';
 
   final FlutterSecureStorage _storage;
   RecentMobileStorage(this._storage);

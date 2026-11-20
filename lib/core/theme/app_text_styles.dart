@@ -18,4 +18,22 @@ abstract final class AppTextStyles {
     static  TextStyle appBarTitle = TextStyle(fontSize: 20, fontWeight: FontWeight.w700);
     static  TextStyle dialogTitle = TextStyle(fontSize:  18, fontWeight: FontWeight.w700, color: AppColors.dark);
     static  TextStyle dialogBody = TextStyle(fontSize: 15,color: AppColors.textMuted);
+
+    static const TextStyle pageTitle = TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.dark);
+    static const TextStyle pageCount = TextStyle(fontSize: 14, color: AppColors.textMuted);
+    static const TextStyle cardLabel = TextStyle(fontSize: 11, fontWeight: FontWeight.w700,letterSpacing: 0.8);
+    static const TextStyle cardCount = TextStyle(fontSize: 32);
+    static const TextStyle cardCaption = TextStyle(fontSize: 13);
+
+    static const TextStyle taskTitle = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+      color: AppColors.dark
+    );
+
+    static const TextStyle taskMeta = TextStyle(
+      fontSize: 13,
+      color: AppColors.textMuted
+    );
+    
 }

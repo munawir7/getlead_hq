@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/widgets/app_loader.dart';
+import 'package:getlead_hq/features/tasks/presentation/widgets/task_card.dart';
+
+import '../widgets/task_summary_card.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:provider/provider.dart';
+import 'package:getlead_hq/features/tasks/presentation/providers/dashboard_provider.dart';
+import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
+import '../widgets/task_status_tabs.dart';
+
+class MyTasksPage extends StatefulWidget {
+  const MyTasksPage({super.key});
+
+  @override
+  State<MyTasksPage> createState() => _MyTasksPageState();
+}
+
+class _MyTasksPageState extends State<MyTasksPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      
+      context.read<DashboardProvider>().loadSummary();
+      context.read<TasksProvider>().loadTasks();  
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = context.watch<DashboardProvider>().summary;
+    final tasksProvider = context.watch<TasksProvider>();
+   return Padding(
+    padding: const EdgeInsets.all(AppSizes.pagePadding),
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('My Tasks',
+              style: AppTextStyles.pageTitle,
+              ),
+             AppGap.w8,
+              Padding(
+                padding: EdgeInsetsGeometry.only(bottom: 4),
+                child: Text('${tasksProvider.tasks.length} tasks', style: AppTextStyles.pageCount),
+      
+              ),
+            ],
+          ),
+         AppGap.h16,
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            mainAxisSpacing: AppSizes.gridSpacing,
+            crossAxisSpacing:  AppSizes.gridSpacing,
+            childAspectRatio: AppSizes.cardAspectRatio,
+            children: [
+              TaskSummaryCard(
+                label: 'OVERDUE', 
+                count: summary?.tasksOverdue ?? 0,
+                caption: 'Past due', 
+                backgroundColor: AppColors.overdueBg, 
+                borderColor: AppColors.overdueBorder, 
+                textColor: AppColors.overdueText
+                ),
+                TaskSummaryCard(
+                  label: 'DUE TODAY', 
+                  count: tasksProvider.dueTodayCount, 
+                  caption: 'Due today', 
+                  backgroundColor: AppColors.dueTodayBg, 
+                  borderColor: AppColors.dueTodayBorder, 
+                  textColor: AppColors.dueTodayText),
+                TaskSummaryCard(
+                  label: 'IN PROGRESS',
+                  count: tasksProvider.inProgressCount,
+                  caption: 'Being worked',
+                  backgroundColor: AppColors.inProgressBg,
+                  borderColor: AppColors.inProgressBorder,
+                  textColor: AppColors.inProgressText,
+                ),
+                TaskSummaryCard(
+                  label: 'COMPLETED',
+                  count: summary?.tasksCompletedWeek?? 0,
+                  caption: 'Marked done',
+                  backgroundColor: AppColors.completedBg,
+                  borderColor: AppColors.completedBorder,
+                  textColor: AppColors.completedText,
+                ),
+            ],
+            ),
+            AppGap.h16,
+            Consumer<TasksProvider>(
+              builder: (context, provider, _) => TaskStatusTabs(
+                selectedStatus: provider.selectedStatus,
+                onChanged: provider.changeStatus)),
+            AppGap.h16,
+            Consumer<TasksProvider>(
+              builder: (context, provider, _){
+                if (provider.isLoading){
+                  return const AppLoader();
+                }
+                if (provider.errorMessage != null){
+                  return Text(provider.errorMessage!);
+                }
+                if (provider.tasks.isEmpty){
+                  return const Text('No tasks found');
+                }
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: provider.tasks.length,
+                  itemBuilder: (context, index){
+                    final task = provider.tasks[index];
+                    return TaskCard(task: task);
+                  });
+              })
+        ],
+      ),
+    ),
+    );
+  }
+
+
+}

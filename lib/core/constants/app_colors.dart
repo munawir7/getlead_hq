@@ -13,5 +13,25 @@ abstract final class AppColors {
   static const Color gradientEnd = Color(0xFFEFF9F3);
   static const Color shadow = Color(0x14000000);
   static const Color white = Colors.white;
+
+  static const Color overdueBg = Color(0xFFFEF0F0);
+  static const Color overdueBorder = Color(0xFFF9C9C9);
+  static const Color overdueText = Color(0xFF9B1C1C);
+
+  static const Color dueTodayBg = Color(0xFFFEF9E0);
+  static const Color dueTodayBorder = Color(0xFFF5E08A);
+  static const Color dueTodayText = Color(0xFF92400E);
+
+  static const Color inProgressBg = Color(0xFFEEF4FF);
+  static const Color inProgressBorder = Color(0xFFC3D6FA);
+  static const Color inProgressText = Color(0xFF1D4ED8);
+
+  static const Color completedBg = Color(0xFFEDFBF2);
+  static const Color completedBorder = Color(0xFFB7E8C8);
+  static const Color completedText = Color(0xFF166534);
+
+
+
+      
     
 }

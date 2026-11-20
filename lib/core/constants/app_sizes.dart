@@ -6,6 +6,9 @@ abstract final class AppSizes {
   static const double buttonHeight = 56;
   static const double pinBox = 56;
   static const double cardMaxWidth = 420;
+  static const double cardPadding = 14;
+  static const double gridSpacing = 12;
+  static const double cardAspectRatio = 1.3; 
 
 
 }
@@ -17,6 +20,12 @@ abstract final class AppGap {
   static const SizedBox h16 = SizedBox(height: 16,);
   static const SizedBox h24 = SizedBox(height: 24);
   static const SizedBox h32 = SizedBox(height: 32,);
-  static const SizedBox w8 = SizedBox(height: 8,);
+  static const SizedBox w8 = SizedBox(width: 8);
   static const SizedBox w16 = SizedBox(width: 16,);
+  static const SizedBox h6 = SizedBox(height: 6,);
+
+
+  static const double cardPadding = 14;
+  static const double gridSpacing = 12;
+  static const double cardAspectRatio = 1.5;
 }

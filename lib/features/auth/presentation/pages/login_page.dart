@@ -10,6 +10,9 @@ import 'package:getlead_hq/core/widgets/app_text_field.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
+import 'package:getlead_hq/features/home/presentation/pages/home_page.dart';
+
+
 class LoginPage extends StatefulWidget{
   const LoginPage({super.key});
 
@@ -65,9 +68,8 @@ class LoginPage extends StatefulWidget{
       if (!mounted) return;
 
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Login successful')),
-
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_)=> HomePage())
         );
 
       } else {
@@ -105,7 +107,7 @@ class LoginPage extends StatefulWidget{
                   SizedBox(height: 20,),
                   Text.rich(
                     TextSpan(
-                      text: 'Getlead',
+                      text: 'Getlead ',
                       children: [
                       TextSpan(
                         text: 'HQ',
