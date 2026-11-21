@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:getlead_hq/core/constants/api_contants.dart';
+import 'package:getlead_hq/core/constants/api_constants.dart';
 import 'package:getlead_hq/features/auth/data/models/login_model.dart';
 import 'package:flutter/foundation.dart';
 

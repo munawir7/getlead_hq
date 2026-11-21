@@ -17,7 +17,7 @@ class HomePage extends StatelessWidget{
 
   @override
   Widget build(BuildContext context) {
-   final currentindex = context.watch<HomeProvider>().currenIndex;
+   final currentindex = context.watch<HomeProvider>().currentIndex;
 
    return Scaffold(
     body: SafeArea(child: _tabs[currentindex]),

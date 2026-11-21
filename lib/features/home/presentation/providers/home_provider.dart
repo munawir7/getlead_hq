@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 class HomeProvider extends ChangeNotifier{
   int _currentIndex = 0;
 
-  int get currenIndex => _currentIndex;
+  int get currentIndex => _currentIndex;
 
   void changeTab(int index) {
     if (index == _currentIndex) return;

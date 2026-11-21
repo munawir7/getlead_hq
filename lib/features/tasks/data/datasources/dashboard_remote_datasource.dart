@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:getlead_hq/core/constants/api_contants.dart';
+import 'package:getlead_hq/core/constants/api_constants.dart';
 import 'package:getlead_hq/features/tasks/data/models/dashboard_summary_model.dart';
 
 abstract class DashboardRemoteDatasource {
@@ -16,7 +16,7 @@ class DashboardRemoteDatasourceImpl implements DashboardRemoteDatasource{
   @override  
   Future<DashboardSummaryModel> getMySummary() async {
     try {
-      final response = await _dio.get(ApiConstants.dashbourdMy);
+      final response = await _dio.get(ApiConstants.dashboardMy);
       final data = response.data as Map<String, dynamic>;
 
       if (data['ok'] != true){

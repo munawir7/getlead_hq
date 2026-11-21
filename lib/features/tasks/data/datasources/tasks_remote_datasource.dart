@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../models/task_model.dart';
+import 'package:getlead_hq/core/constants/api_constants.dart';
 
 class TasksRemoteDatasource {
   final Dio dio;
@@ -13,7 +14,7 @@ class TasksRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/api/tasks',
+        ApiConstants.tasks,
         queryParameters: {
           'page' : page,
           'limit' : limit,

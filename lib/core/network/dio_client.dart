@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:getlead_hq/core/constants/api_contants.dart';
+import 'package:getlead_hq/core/constants/api_constants.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
 
 class DioClient {

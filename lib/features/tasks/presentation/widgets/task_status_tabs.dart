@@ -5,15 +5,17 @@ import 'package:getlead_hq/core/constants/app_colors.dart';
 class TaskStatusTabs extends StatelessWidget {
   final String? selectedStatus;
   final ValueChanged<String?> onChanged;
+  final Map<String, int> counts;
 
   const TaskStatusTabs({
     super.key,
     required this.selectedStatus,
-    required this.onChanged
+    required this.onChanged,
+    required this.counts,
   });
 
   static const List<(String label, String? value)> _tabs= [
-    ('All', 'null'),
+   
     ('Pending', 'pending'),
     ('In Progress','in_progress'),
     ('Blocked', 'blocked'),
@@ -30,7 +32,7 @@ class TaskStatusTabs extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: Text(tab.$1), 
+              label: Text('${tab.$1} ${counts[tab.$2] ?? 0}'), 
               selected: isSelected,
               onSelected: (_) => onChanged(tab.$2),
               selectedColor: AppColors.primary,
