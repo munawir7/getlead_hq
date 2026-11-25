@@ -11,13 +11,15 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
   final IconData? trailingIcon;
+  final Color? backgroundColor;
 
   const AppButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.isLoading = false,
-    this.trailingIcon
+    this.trailingIcon,
+    this.backgroundColor,
   });
 
   static final ButtonStyle _style = ElevatedButton.styleFrom(
@@ -36,7 +38,11 @@ class AppButton extends StatelessWidget {
       width: double.infinity,
       height: AppSizes.buttonHeight,
       child: ElevatedButton(
-        style: _style,
+        style: backgroundColor == null
+        ? _style
+        : _style.copyWith(
+        backgroundColor: WidgetStatePropertyAll(backgroundColor),
+      ),
         onPressed: isLoading ? null : onPressed,
         child: isLoading
         ? const AppLoader(size: 22, color: AppColors.white,)

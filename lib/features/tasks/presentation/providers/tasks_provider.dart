@@ -2,11 +2,16 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/task_entity.dart';
 import '../../domain/usecases/get_tasks_usecase.dart';
+import '../../domain/usecases/create_task_usecase.dart';
 
 class TasksProvider extends ChangeNotifier{
   final GetTasksUsecase getTasksUsecase;
+  final CreateTaskUseCase createTaskUseCase;
 
-  TasksProvider(this.getTasksUsecase);
+  TasksProvider(this.getTasksUsecase, this.createTaskUseCase);
+
+  bool _isCreating = false;
+  bool get isCreating => _isCreating;
 
  
   List<TaskEntity> _allTasks = [];
@@ -93,8 +98,8 @@ String _statusKey(TaskStatus s) {
     }
   }
 
-  Future<void> loadTasks() async {
-    _isLoading = true;
+  Future<void> loadTasks({bool silent = false}) async {
+    if (!silent) _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
@@ -104,7 +109,7 @@ String _statusKey(TaskStatus s) {
 
     } catch (e) {
       debugPrint('TASK ERROR: ${e is DioException ? e.requestOptions.uri : e}');
-      _errorMessage = 'Could not load tasks. Please try again.';
+      if (!silent) _errorMessage = 'Could not load tasks. Please try again.';
 
     } finally{
       _isLoading = false;
@@ -141,4 +146,43 @@ void clearFilters() {
     ..add('pending');
   notifyListeners();
 }
+   
+   Future<bool> createTask({
+    required String title,
+    String? description,
+    required String priority,
+    required String category,
+    DateTime? dueDate,
+    int? projectId,
+
+   }) async {
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty) return false;
+
+    _isCreating = true;
+    notifyListeners();
+
+    try {
+      await createTaskUseCase({
+        'title': cleanTitle,
+        'description': (description == null || description.trim().isEmpty)
+        ? null
+        : description.trim(),
+        'assigned_to' : null,
+        'priority' : priority,
+        'due_date': dueDate?.toIso8601String().substring(0, 10),
+        'category' : category,
+        'project_id': projectId,
+      });
+      await loadTasks(silent: true);
+      return true;
+    } catch (e) {
+      debugPrint('CREATE TASK ERROR: ${e is DioException ? e.response?.data : e}');
+      return false;
+
+    } finally{
+      _isCreating = false;
+      notifyListeners();
+    }
+   }
 }

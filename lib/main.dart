@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/features/auth/presentation/pages/login_page.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/update_task_usecase.dart';
 import 'package:provider/provider.dart';
 
 import 'package:getlead_hq/core/network/dio_client.dart';
@@ -20,6 +21,11 @@ import 'features/tasks/data/datasources/tasks_remote_datasource.dart';
 import 'features/tasks/data/repositories/tasks_repository_impl.dart';
 import 'features/tasks/domain/usecases/get_tasks_usecase.dart';
 import 'features/tasks/presentation/providers/tasks_provider.dart';
+import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/get_task_detail_usecase.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/add_comment_usecase.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/create_task_usecase.dart';
+
 
  void main() {
   runApp(const MyApp());
@@ -40,8 +46,10 @@ import 'features/tasks/presentation/providers/tasks_provider.dart';
             ),
           Provider<RecentMobileStorage>(
               create: (_) => RecentMobileStorage(FlutterSecureStorage()),),
-              ChangeNotifierProvider(create: (_) => HomeProvider()),
-              
+              ChangeNotifierProvider<HomeProvider> (
+                create: (context) => 
+                   HomeProvider(context.read<TokenStorage>())..loadStaffName(),
+                ),              
               ChangeNotifierProvider<DashboardProvider>(
                create: (context) => DashboardProvider(
                GetMySummaryUseCase(
@@ -57,8 +65,29 @@ import 'features/tasks/presentation/providers/tasks_provider.dart';
                   TasksRepositoryImpl(
                     TasksRemoteDatasource(context.read<Dio>())
                   )
+                ), CreateTaskUseCase(
+                  TasksRepositoryImpl(
+                    TasksRemoteDatasource(context.read<Dio>())
+                  )
                 )
               )),
+              ChangeNotifierProvider<TaskDetailProvider>(
+                create: (context)=> TaskDetailProvider(
+                  GetTaskDetailUsecase(
+                    TasksRepositoryImpl(
+                      TasksRemoteDatasource(context.read<Dio>())
+                    )
+                  ),
+                  UpdateTaskUsecase(
+                    TasksRepositoryImpl(
+                      TasksRemoteDatasource(context.read<Dio>()),
+                    )
+                  ),AddCommentUseCase(
+                    TasksRepositoryImpl(
+                      TasksRemoteDatasource(context.read<Dio>()),
+                    )
+                  )
+                )),
           ChangeNotifierProvider<LoginProvider>(
             create: (context) => LoginProvider(
               LoginUseCase(

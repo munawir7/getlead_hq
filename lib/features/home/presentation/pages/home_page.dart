@@ -3,6 +3,7 @@ import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart'
 import 'package:provider/provider.dart';
 
 import '../providers/home_provider.dart';
+import 'package:getlead_hq/core/widgets/app_top_bar.dart';
 
 class HomePage extends StatelessWidget{
   const HomePage({super.key});
@@ -20,6 +21,7 @@ class HomePage extends StatelessWidget{
    final currentindex = context.watch<HomeProvider>().currentIndex;
 
    return Scaffold(
+    appBar: AppTopBar(name: context.watch<HomeProvider>().staffName),
     body: SafeArea(child: _tabs[currentindex]),
     bottomNavigationBar: BottomNavigationBar(
     type:  BottomNavigationBarType.fixed,

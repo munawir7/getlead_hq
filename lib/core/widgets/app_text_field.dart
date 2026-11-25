@@ -19,6 +19,7 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.textInputAction,
     this.onChanged,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -33,6 +34,7 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onChanged;
+  final int maxLines;
 
      @override
   Widget build(BuildContext context) {
@@ -46,6 +48,8 @@ class AppTextField extends StatelessWidget {
           validator: validator,
           keyboardType: keyboardType,
           obscureText: obscureText,
+          minLines: maxLines,
+          maxLines: maxLines,
           maxLength: maxLength,
           inputFormatters: inputFormatters,
           textInputAction: textInputAction,

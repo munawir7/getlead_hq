@@ -10,6 +10,8 @@ class TaskModel extends TaskEntity{
     required super.dueDate,
     required super.category,
     required super.assigneeName,
+    required super.creatorName,
+    required super.createdAt,
   });
   factory TaskModel.fromJson(Map<String, dynamic> json){
     return TaskModel(
@@ -21,6 +23,8 @@ class TaskModel extends TaskEntity{
       dueDate: DateTime.tryParse(json['due_date']?.toString() ?? ''),
       category: json['category']?.toString() ?? 'other',
       assigneeName: json['assignee_name']?.toString() ?? '',
+      creatorName: json['creator_name'] ?? '',
+      createdAt: DateTime.parse(json['created_at']),      
     );
     }
 }

@@ -34,7 +34,10 @@ class _AppPinInputState extends State<AppPinInput> {
   @override
   void initState() {
     super.initState();
-    _controllers = List.generate(widget.length, (_) => TextEditingController());
+    _controllers = List.generate(
+      widget.length,
+      (_) => widget.obscure ? _MaskedController() : TextEditingController(),
+      );
     _focusNodes = List.generate(widget.length, (_) => FocusNode());
 
     for (int i= 0; i< widget.length; i++){
@@ -109,7 +112,9 @@ class _AppPinInputState extends State<AppPinInput> {
                       child: TextField(
                         controller: _controllers[i],
                         focusNode: _focusNodes[i],
-                        obscureText: widget.obscure,
+                        obscureText: false,
+                        enableSuggestions: false,
+                        autocorrect: false,
                         textAlign: TextAlign.center,
                         keyboardType: TextInputType.number,
                         maxLength: 1,
@@ -152,5 +157,15 @@ class _AppPinInputState extends State<AppPinInput> {
           ),
       ],
     );
+  }
+}
+   class _MaskedController extends TextEditingController {
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    return TextSpan(style: style, text: '•' * text.length);
   }
 }

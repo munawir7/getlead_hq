@@ -20,6 +20,9 @@ class LoginRepositoryImpl implements LoginRepository {
 }) async {
   final result = await _remoteDataSource.login(mobile: mobile, pin: pin);
   await _tokenStorage.saveToken(result.token);
+  await _tokenStorage.saveStaff(
+    name: result.staff.name, 
+    role: result.staff.role);
   await _recentMobileStorage.saveMobile(mobile);
  // debugPrint('TOKEN CHECK -> ${await _tokenStorage.readToken()}');
   return result;

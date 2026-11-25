@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
+import '../theme/app_text_styles.dart';
+
+  class AppDropdown<T> extends StatefulWidget {
+    const AppDropdown({
+      super.key,
+      required this.label,
+      required this.value,
+      required this.items,
+      required this.onChanged,
+    });
+
+    final String label;
+    final T value;
+    final Map<T, String> items;
+    final ValueChanged<T>? onChanged;
+      @override
+  State<AppDropdown<T>> createState() => _AppDropdownState<T>();
+}
+
+class _AppDropdownState<T> extends State<AppDropdown<T>> {
+  bool _open = false;
+
+    @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.label.toUpperCase(), style: AppTextStyles.label,),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return MenuAnchor(
+  onOpen: () => setState(() => _open = true),
+  onClose: () => setState(() => _open = false),
+  alignmentOffset: const Offset(0, 4),
+  style: MenuStyle(
+    backgroundColor: const WidgetStatePropertyAll(Colors.white),
+    surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+    minimumSize: WidgetStatePropertyAll(Size(constraints.maxWidth, 0)),
+    maximumSize:
+        WidgetStatePropertyAll(Size(constraints.maxWidth, double.infinity)),
+  ),
+  menuChildren: widget.items.entries
+      .map(
+        (e) => MenuItemButton(
+          onPressed: () {
+            if (e.key != widget.value) widget.onChanged?.call(e.key);
+          },
+          child: Text(
+            e.value,
+            style: const TextStyle(fontSize: 16, color: AppColors.dark),
+          ),
+        ),
+      )
+      .toList(),
+  builder: (context, controller, _) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onChanged == null
+          ? null
+          : () => controller.isOpen ? controller.close() : controller.open(),
+      child: Container(
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: AppColors.fieldFill,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: _open ? AppColors.primary : AppColors.border,
+            width: _open ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.items[widget.value] ?? '',
+                style: const TextStyle(fontSize: 16, color: AppColors.dark),
+              ),
+            ),
+            const Icon(Icons.keyboard_arrow_down),
+          ],
+        ),
+      ),
+    );
+  },
+);
+          }          
+        ),
+
+      ],
+    );
+  }
+
+     
+  }
