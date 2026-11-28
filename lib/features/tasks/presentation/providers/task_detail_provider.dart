@@ -1,5 +1,5 @@
-
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
 import '../../domain/entities/task_detail_entity.dart';
 import '../../domain/usecases/get_task_detail_usecase.dart';
 import '../../domain/usecases/update_task_usecase.dart';
@@ -17,6 +17,10 @@ import '../../domain/usecases/add_comment_usecase.dart';
     );
     bool _isPosting = false;
     bool get isPosting => _isPosting;
+
+    /// Reason the last update or comment failed, safe to show to the user.
+    String? _actionError;
+    String? get actionError => _actionError;
 
    TaskDetailEntity? _detail;
    bool _isLoading = false;
@@ -36,10 +40,8 @@ import '../../domain/usecases/add_comment_usecase.dart';
 
     try {
       _detail = await getTaskDetailUsecase(id);
-    } catch (e, s) {
-       debugPrint('TASK DETAIL ERROR: ${e.runtimeType} -> $e');
-       debugPrint('$s');
-       if (!silent) _errorMessage = 'Could not load task details. Please try again.';
+    } catch (e) {
+       if (!silent) _errorMessage = AppException.messageOf(e);
     }finally {
       _isLoading = false;
       notifyListeners();
@@ -55,6 +57,7 @@ import '../../domain/usecases/add_comment_usecase.dart';
    ) async {
     final old = _detail;
     if (old == null) return false;
+    _actionError = null;
 
     _detail = TaskDetailEntity(
       task: old.task.copyWith(status: status, priority: priority), 
@@ -69,9 +72,8 @@ import '../../domain/usecases/add_comment_usecase.dart';
           });
         loadDetail(id, silent: true);
         return true;
-      } catch (e, s) {
-        debugPrint('TASK UPDATE ERROR: ${e.runtimeType} -> $e');
-        debugPrint('$s');
+      } catch (e) {
+        _actionError = AppException.messageOf(e);
         _detail = old;
         notifyListeners();
         return false;
@@ -83,15 +85,15 @@ import '../../domain/usecases/add_comment_usecase.dart';
        if (comment.isEmpty) return false;
 
        _isPosting = true;
+       _actionError = null;
        notifyListeners();
 
        try {
         await addCommentUseCase(id, comment);
         await loadDetail(id, silent: true);
         return true;
-       } catch (e,s) {
-        debugPrint('ADD COMMENT ERROR: ${e.runtimeType} -> $e');
-        debugPrint('$s');
+       } catch (e) {
+        _actionError = AppException.messageOf(e);
         return false;
        } finally {
         _isPosting = false;

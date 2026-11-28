@@ -10,7 +10,7 @@ import 'package:getlead_hq/core/widgets/app_text_field.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
-import 'package:getlead_hq/features/home/presentation/pages/home_page.dart';
+import 'package:getlead_hq/core/navigation/app_navigator.dart';
 
 
 class LoginPage extends StatefulWidget{
@@ -68,9 +68,7 @@ class LoginPage extends StatefulWidget{
       if (!mounted) return;
 
       if (success) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_)=> HomePage())
-        );
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
 
       } else {
         setState(() {

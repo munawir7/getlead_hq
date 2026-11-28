@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/main.dart';
 
+/// App start smoke tests: the splash screen routes to the right page
+/// depending on whether a login token is saved on the phone.
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget( MyApp());
+  testWidgets('opens the login page when no session is saved', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.text(AppStrings.signIn), findsOneWidget);
+    expect(find.byType(BottomNavigationBar), findsNothing);
+  });
+
+  testWidgets('opens Home directly when a session is saved', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'auth_token': 'test-token',
+      'staff_name': 'Test User',
+      'staff_role': 'junior_flutter_developer',
+    });
+
+    await tester.pumpWidget(const MyApp());
+    // Let the splash route; the network calls fail fast in tests.
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(BottomNavigationBar), findsOneWidget);
+    expect(find.text(AppStrings.signIn), findsNothing);
+    expect(find.text('TE'), findsOneWidget); // initials in the top bar
   });
 }

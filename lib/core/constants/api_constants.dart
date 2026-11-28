@@ -9,6 +9,8 @@ class ApiConstants {
   static String dashboardMy = '/dashboard/my';
   static String tasks = '/tasks';
   static String taskComment(int id) => '/tasks/$id/comment';
+  static String reports = '/reports';
+  static String reportsSummary = '/reports/summary';
   
 
   static Duration connectTimeout = Duration(seconds: 30);

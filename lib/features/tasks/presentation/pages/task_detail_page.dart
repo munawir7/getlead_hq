@@ -50,7 +50,10 @@ class TaskDetailPage extends StatefulWidget  {
       duration: const Duration(seconds: 2),
       backgroundColor: ok ? AppColors.completedBg : AppColors.overdueBg,
       content: Text(
-        ok ? 'Updated' : 'Could not update task. Please try again.',
+        ok
+            ? 'Updated'
+            : context.read<TaskDetailProvider>().actionError ??
+                'Could not update task. Please try again.',
         style: TextStyle(
           fontWeight: FontWeight.w600,
           color: ok ? AppColors.completedText : AppColors.overdueText,

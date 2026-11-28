@@ -47,7 +47,10 @@ import 'package:getlead_hq/core/widgets/app_button.dart';
           backgroundColor: ok ? AppColors.completedBg : AppColors.overdueBg,
 
           content: Text(
-          ok ? 'Comment posted' : 'Could not post comment. Please try again.',
+          ok
+              ? 'Comment posted'
+              : context.read<TaskDetailProvider>().actionError ??
+                  'Could not post comment. Please try again.',
           style: TextStyle(
             fontWeight: FontWeight.w600,
             color: ok ? AppColors.completedText: AppColors.overdueText,

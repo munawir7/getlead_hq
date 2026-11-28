@@ -1,5 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
 import '../../domain/entities/task_entity.dart';
 import '../../domain/usecases/get_tasks_usecase.dart';
 import '../../domain/usecases/create_task_usecase.dart';
@@ -12,6 +12,10 @@ class TasksProvider extends ChangeNotifier{
 
   bool _isCreating = false;
   bool get isCreating => _isCreating;
+
+  /// Reason the last create action failed, safe to show to the user.
+  String? _actionError;
+  String? get actionError => _actionError;
 
  
   List<TaskEntity> _allTasks = [];
@@ -108,8 +112,7 @@ String _statusKey(TaskStatus s) {
 
 
     } catch (e) {
-      debugPrint('TASK ERROR: ${e is DioException ? e.requestOptions.uri : e}');
-      if (!silent) _errorMessage = 'Could not load tasks. Please try again.';
+      if (!silent) _errorMessage = AppException.messageOf(e);
 
     } finally{
       _isLoading = false;
@@ -160,6 +163,7 @@ void clearFilters() {
     if (cleanTitle.isEmpty) return false;
 
     _isCreating = true;
+    _actionError = null;
     notifyListeners();
 
     try {
@@ -177,7 +181,7 @@ void clearFilters() {
       await loadTasks(silent: true);
       return true;
     } catch (e) {
-      debugPrint('CREATE TASK ERROR: ${e is DioException ? e.response?.data : e}');
+      _actionError = AppException.messageOf(e);
       return false;
 
     } finally{

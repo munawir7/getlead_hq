@@ -1,21 +1,32 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/features/auth/domain/usecases/check_session_usecase.dart';
 import 'package:getlead_hq/features/auth/domain/usecases/login_usecase.dart';
+import 'package:getlead_hq/features/auth/domain/usecases/logout_usecase.dart';
 
 enum LoginStatus { initial, loading, success, failure }
 
 class LoginProvider extends ChangeNotifier {
   final LoginUseCase _loginUseCase;
+  final CheckSessionUseCase _checkSessionUseCase;
+  final LogoutUseCase _logoutUseCase;
 
-  LoginProvider(this._loginUseCase);
+  LoginProvider(
+    this._loginUseCase,
+    this._checkSessionUseCase,
+    this._logoutUseCase,
+  );
 
   LoginStatus _status = LoginStatus.initial;
   String? _errorMessage;
   bool _isPinHidden = true;
+  bool _isLoggingOut = false;
 
   LoginStatus get status => _status;
   String? get errorMessage => _errorMessage;
   bool get isPinHidden => _isPinHidden;
   bool get isLoading => _status == LoginStatus.loading;
+  bool get isLoggingOut => _isLoggingOut;
 
   void togglePinVisibility() {
     _isPinHidden = !_isPinHidden;
@@ -25,6 +36,15 @@ class LoginProvider extends ChangeNotifier {
   void clearError() {
     _errorMessage = null;
     notifyListeners();
+  }
+
+  Future<bool> hasSession() async {
+    try {
+      return await _checkSessionUseCase();
+    } catch (_) {
+      // Secure storage can fail on some devices; fall back to the login page.
+      return false;
+    }
   }
 
   Future<bool> login({required String mobile, required String pin}) async {
@@ -37,13 +57,29 @@ class LoginProvider extends ChangeNotifier {
     try {
       await _loginUseCase(mobile: mobile, pin: pin);
       _status = LoginStatus.success;
-      notifyListeners();
       return true;
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = AppException.messageOf(e);
       _status = LoginStatus.failure;
-      notifyListeners();
       return false;
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  Future<void> logout() async {
+    if (_isLoggingOut) return;
+
+    _isLoggingOut = true;
+    notifyListeners();
+
+    try {
+      await _logoutUseCase();
+    } finally {
+      _isLoggingOut = false;
+      _status = LoginStatus.initial;
+      _errorMessage = null;
+      notifyListeners();
     }
   }
 }

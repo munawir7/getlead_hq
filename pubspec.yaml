@@ -38,6 +38,7 @@ dependencies:
   http: ^1.6.0
   flutter_secure_storage: ^10.3.4
   dio: ^5.11.1
+  intl: ^0.20.3
 
 dev_dependencies:
   flutter_test:

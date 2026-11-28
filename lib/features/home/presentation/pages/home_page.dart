@@ -1,52 +1,84 @@
 import 'package:flutter/material.dart';
-import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/home_provider.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/navigation/app_navigator.dart';
+import 'package:getlead_hq/core/widgets/app_dialog.dart';
 import 'package:getlead_hq/core/widgets/app_top_bar.dart';
+import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
+import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_page.dart';
+import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
+import '../providers/home_provider.dart';
 
-class HomePage extends StatelessWidget{
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
   static const List<Widget> _tabs = [
     MyTasksPage(),
-    Center(child: Text('Daily Report')),
+    DailyReportPage(),
     Center(child: Text('Assets')),
-    Center(child: Text('Staff'))
-
+    Center(child: Text('Staff')),
   ];
 
   @override
-  Widget build(BuildContext context) {
-   final currentindex = context.watch<HomeProvider>().currentIndex;
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<HomeProvider>().start();
+    });
+  }
 
-   return Scaffold(
-    appBar: AppTopBar(name: context.watch<HomeProvider>().staffName),
-    body: SafeArea(child: _tabs[currentindex]),
-    bottomNavigationBar: BottomNavigationBar(
-    type:  BottomNavigationBarType.fixed,
-    currentIndex: currentindex,
-    selectedItemColor: Colors.grey,
-    onTap: context.read<HomeProvider>().changeTab,
-    items: [
-      BottomNavigationBarItem(
-        icon: Icon(Icons.check_box_outlined),
-        label: 'My Tasks',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.description_outlined),
-          label: 'Daily Report'
-        ),
-        BottomNavigationBarItem(
-        icon: Icon(Icons.work_outline),
-        label: 'Assets'
-        ),
-        BottomNavigationBarItem(
-        icon: Icon(Icons.person_outline),
-        label: 'Staff',
-        )
-    ],
-    ),
-   );
+  Future<void> _confirmLogout() async {
+    final confirmed = await AppDialog.show(
+      context,
+      title: AppStrings.logout,
+      message: AppStrings.logoutConfirm,
+      confirmText: AppStrings.logout,
+      cancelText: AppStrings.cancel,
+    );
+    if (confirmed != true || !mounted) return;
+
+    await context.read<LoginProvider>().logout();
+    AppNavigator.resetToLogin();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final home = context.watch<HomeProvider>();
+    final currentIndex = home.currentIndex;
+
+    return Scaffold(
+      appBar: AppTopBar(name: home.staffName, onAvatarTap: _confirmLogout),
+      body: SafeArea(child: _tabs[currentIndex]),
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: currentIndex,
+        selectedItemColor: Colors.grey,
+        onTap: context.read<HomeProvider>().changeTab,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.check_box_outlined),
+            label: 'My Tasks',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.description_outlined),
+            label: 'Daily Report',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.work_outline),
+            label: 'Assets',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            label: 'Staff',
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -31,6 +31,48 @@ abstract final class AppTextStyles {
       color: AppColors.dark
     );
 
+    static const TextStyle sectionTitle = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: AppColors.dark,
+    );
+
+    static const TextStyle fieldLabel = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: AppColors.dark,
+    );
+
+    static const TextStyle body = TextStyle(fontSize: 15, color: AppColors.dark);
+
+    static const TextStyle bodyMuted = TextStyle(fontSize: 14, color: AppColors.textMuted);
+
+    static const TextStyle stepLabel = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+      color: AppColors.textMuted,
+    );
+
+    static const TextStyle question = TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w700,
+      color: AppColors.dark,
+    );
+
+    static const TextStyle rowTitle = TextStyle(
+      fontSize: 15,
+      fontWeight: FontWeight.w500,
+      color: AppColors.dark,
+    );
+
+    static const TextStyle linkAction = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: AppColors.primary,
+    );
+
+    static const TextStyle buttonCompact = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+
     static const TextStyle taskMeta = TextStyle(
       fontSize: 13,
       color: AppColors.textMuted

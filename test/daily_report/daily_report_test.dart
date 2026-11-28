@@ -1,0 +1,114 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/core/storage/token_storage.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/features/daily_report/data/datasources/daily_report_remote_datasource.dart';
+import 'package:getlead_hq/features/daily_report/data/models/daily_report_model.dart';
+import 'package:getlead_hq/features/daily_report/data/repositories/daily_report_repository_impl.dart';
+
+class _FakeTokenStorage extends TokenStorage {
+  _FakeTokenStorage() : super(const FlutterSecureStorage());
+
+  @override
+  Future<String?> readStaffName() async => 'Munawir C';
+}
+
+class _FakeDatasource extends DailyReportRemoteDatasource {
+  final Map<String, List<DailyReportModel>> byDate;
+  final Set<String> failingDates;
+
+  _FakeDatasource(this.byDate, {this.failingDates = const {}}) : super(Dio());
+
+  @override
+  Future<List<DailyReportModel>> getReportsByDate(String date) async {
+    if (failingDates.contains(date)) {
+      throw const AppException('No internet connection.');
+    }
+    return byDate[date] ?? [];
+  }
+}
+
+DailyReportModel _report(String date, String name) => DailyReportModel.fromJson(
+      {'id': 1, 'name': name, 'role': 'dev', 'report_data': '{"tasks":"t"}', 'time': '17:54:00'},
+      date: date,
+    );
+
+void main() {
+  group('DailyReportModel', () {
+    test('decodes report_data sent as a JSON string', () {
+      final model = DailyReportModel.fromJson({
+        'id': 7,
+        'name': 'Munawir C',
+        'role': 'dev',
+        'report_data': '{"tasks":"Built login","decisions":"Use Provider","notes":"-"}',
+        'time': '17:54:00',
+      }, date: '2026-11-24');
+
+      expect(model.tasks, 'Built login');
+      expect(model.decisions, 'Use Provider');
+      expect(model.notes, '-');
+      expect(model.reportDate, DateTime(2026, 11, 24));
+    });
+
+    test('broken report_data gives empty fields instead of crashing', () {
+      final model = DailyReportModel.fromJson(
+        {'id': 1, 'name': 'A', 'report_data': '{not json'},
+        date: '2026-11-24',
+      );
+      expect(model.tasks, isEmpty);
+    });
+  });
+
+  group('formatReportTime', () {
+    test('formats the common API time shapes', () {
+      expect(formatReportTime('17:54:00'), '05:54 PM');
+      expect(formatReportTime('09:05'), '09:05 AM');
+      expect(formatReportTime('2026-11-24 17:54:00'), '05:54 PM');
+    });
+
+    test('falls back to the raw value for unknown formats', () {
+      expect(formatReportTime('yesterday'), 'yesterday');
+      expect(formatReportTime(''), '');
+    });
+  });
+
+  group('DailyReportRepositoryImpl.getMyRecentReports', () {
+    final today = toApiDate(DateTime.now());
+    final yesterday = toApiDate(DateTime.now().subtract(const Duration(days: 1)));
+
+    test('keeps only my reports, newest first', () async {
+      final repo = DailyReportRepositoryImpl(
+        _FakeDatasource({
+          yesterday: [_report(yesterday, 'Someone Else'), _report(yesterday, 'munawir c ')],
+          today: [_report(today, 'Munawir C')],
+        }),
+        _FakeTokenStorage(),
+      );
+
+      final reports = await repo.getMyRecentReports(days: 7);
+
+      expect(reports.map((r) => r.date), [today, yesterday]);
+    });
+
+    test('skips a failed day when other days load', () async {
+      final repo = DailyReportRepositoryImpl(
+        _FakeDatasource({today: [_report(today, 'Munawir C')]}, failingDates: {yesterday}),
+        _FakeTokenStorage(),
+      );
+
+      expect((await repo.getMyRecentReports(days: 2)).length, 1);
+    });
+
+    test('throws when every day fails', () async {
+      final repo = DailyReportRepositoryImpl(
+        _FakeDatasource({}, failingDates: {today, yesterday}),
+        _FakeTokenStorage(),
+      );
+
+      expect(repo.getMyRecentReports(days: 2), throwsA(isA<AppException>()));
+    });
+  });
+}

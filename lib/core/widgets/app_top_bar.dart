@@ -4,8 +4,9 @@ import 'package:getlead_hq/core/utils/name_helper.dart';
 
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget{
   final String name;
+  final VoidCallback? onAvatarTap;
 
-  const AppTopBar({super.key, required this.name});
+  const AppTopBar({super.key, required this.name, this.onAvatarTap});
 
   @override  
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -46,15 +47,19 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget{
       ),
       actions: [
         Padding(padding: EdgeInsets.only(right: 16),
-        child: CircleAvatar(
-          radius: 18,
-          backgroundColor: AppColors.primary,
-          child: Text(
-            getInitials(name),
-            style: TextStyle(
-              color: AppColors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+        child: InkWell(
+          onTap: onAvatarTap,
+          customBorder: const CircleBorder(),
+          child: CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.primary,
+            child: Text(
+              getInitials(name),
+              style: TextStyle(
+                color: AppColors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),

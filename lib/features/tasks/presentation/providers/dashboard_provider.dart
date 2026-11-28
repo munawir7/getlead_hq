@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/dashboard_summary_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/get_my_summary_usecase.dart';
 
@@ -32,7 +33,7 @@ class DashboardProvider extends ChangeNotifier{
       _status = DashboardStatus.success;
     } catch (e) {
       _status = DashboardStatus.failure;
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = AppException.messageOf(e);
 
     }
     notifyListeners();

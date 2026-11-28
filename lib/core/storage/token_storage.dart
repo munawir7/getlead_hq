@@ -21,6 +21,8 @@ class TokenStorage {
 
   Future<String?> readStaffName() => _storage.read(key: _nameKey);
 
+  Future<String?> readStaffRole() => _storage.read(key: _roleKey);
+
   Future<String?> readToken() => _storage.read(key: _tokenKey);
 
   Future<void> clearToken() async {

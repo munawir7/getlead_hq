@@ -8,7 +8,16 @@ abstract final class AppSizes {
   static const double cardMaxWidth = 420;
   static const double cardPadding = 14;
   static const double gridSpacing = 12;
-  static const double cardAspectRatio = 1.3; 
+  static const double cardAspectRatio = 1.3;
+
+  static const double sectionCardPadding = 20;
+  static const double sectionCardRadius = 18;
+  static const double rowRadius = 12;
+  static const double compactButtonHeight = 48;
+  static const double progressHeight = 6;
+  static const double emojiLarge = 52;
+  static const double emojiSmall = 16;
+  static const double iconSize = 22;
 
 
 }

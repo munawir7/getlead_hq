@@ -73,7 +73,10 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
           backgroundColor: ok ? AppColors.completedBg : AppColors.overdueBg,
 
           content: Text(
-            ok ? 'Task created' : 'Could not create task. Please try again.',
+            ok
+                ? 'Task created'
+                : context.read<TasksProvider>().actionError ??
+                    'Could not create task. Please try again.',
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: ok ? AppColors.completedText : AppColors.overdueText,
