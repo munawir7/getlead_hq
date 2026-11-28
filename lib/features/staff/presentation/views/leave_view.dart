@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_compact_dropdown.dart';
+import '../../../../core/widgets/app_error_view.dart';
+import '../../../../core/widgets/app_loader.dart';
+import '../../../../core/widgets/app_search_field.dart';
+import '../../../../core/widgets/app_two_column_grid.dart';
+import '../../domain/entities/leave_request_entity.dart';
+import '../pages/apply_leave_page.dart';
+import '../providers/leave_provider.dart';
+import '../widgets/leave_widgets.dart';
+
+class LeaveView extends StatelessWidget {
+  const LeaveView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<LeaveProvider>();
+
+    if (provider.isLoading && provider.balances.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: AppFullScreenLoader(),
+      );
+    }
+    final error = provider.error;
+    if (error != null && provider.balances.isEmpty) {
+      return AppErrorView(message: error, onRetry: provider.load);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(AppStrings.leaveManagement, style: AppTextStyles.question),
+        AppGap.h16,
+        AppButton(
+          label: AppStrings.applyForLeave,
+          trailingIcon: Icons.add,
+          backgroundColor: AppColors.primary,
+          onPressed: provider.balances.isEmpty ? null : () => openApplyLeave(context),
+        ),
+        AppGap.h16,
+        AppTwoColumnGrid(
+          children: [
+            for (final balance in provider.balances)
+              LeaveBalanceCard(label: balance.label, used: balance.used, total: balance.total),
+            LeaveBalanceCard(
+              label: AppStrings.totalLeave,
+              used: provider.totalUsed,
+              total: provider.totalAllowance,
+            ),
+          ],
+        ),
+        AppGap.h16,
+        const _LeaveRequestsCard(),
+      ],
+    );
+  }
+}
+
+class _LeaveRequestsCard extends StatelessWidget {
+  const _LeaveRequestsCard();
+
+  static const Map<LeaveStatus?, String> _tabs = {
+    null: AppStrings.all,
+    LeaveStatus.pending: AppStrings.pending,
+    LeaveStatus.approved: AppStrings.approved,
+    LeaveStatus.rejected: AppStrings.rejected,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<LeaveProvider>();
+    final read = context.read<LeaveProvider>();
+    final requests = provider.pageRequests;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(AppStrings.leaveRequests, style: AppTextStyles.sectionTitle),
+          AppGap.h12,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final entry in _tabs.entries)
+                  _StatusTab(
+                    label: entry.value,
+                    isSelected: provider.statusFilter == entry.key,
+                    onTap: () => context.read<LeaveProvider>().setStatusFilter(entry.key),
+                  ),
+              ],
+            ),
+          ),
+          const Divider(color: AppColors.border, height: 1),
+          AppGap.h16,
+          // "Show [10]" entries per page, like the web table.
+          Row(
+            children: [
+              const Text(AppStrings.show, style: AppTextStyles.body),
+              AppGap.w8,
+              SizedBox(
+                width: AppSizes.pageSizeDropdownWidth,
+                child: AppCompactDropdown<int>(
+                  value: provider.pageSize,
+                  options: {for (final n in LeaveProvider.pageSizeOptions) n: '$n'},
+                  onChanged: read.setPageSize,
+                ),
+              ),
+            ],
+          ),
+          AppGap.h12,
+          AppSearchField(hintText: AppStrings.searchRequests, onChanged: read.search),
+          AppGap.h16,
+          if (requests.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  provider.hasAnyRequests
+                      ? AppStrings.noMatchingRequests
+                      : AppStrings.noLeaveRequests,
+                  style: AppTextStyles.bodyMuted,
+                ),
+              ),
+            )
+          else
+            for (var i = 0; i < requests.length; i++)
+              LeaveRequestCard(
+                key: ValueKey(requests[i].id),
+                request: requests[i],
+                serial: provider.firstEntry + i,
+              ),
+          const Divider(color: AppColors.border, height: 1),
+          AppGap.h12,
+          Text(
+            AppStrings.showingEntries(
+              provider.firstEntry,
+              provider.lastEntry,
+              provider.requests.length,
+            ),
+            style: AppTextStyles.body,
+          ),
+          AppGap.h4,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: provider.hasPreviousPage ? read.previousPage : null,
+                child: const Text(AppStrings.previous),
+              ),
+              TextButton(
+                onPressed: provider.hasNextPage ? read.nextPage : null,
+                child: const Text(AppStrings.nextPage),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusTab extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _StatusTab({required this.label, required this.isSelected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? AppColors.dark : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.rowTitle.copyWith(
+            color: isSelected ? AppColors.dark : AppColors.textMuted,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}

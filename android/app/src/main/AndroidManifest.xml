@@ -1,6 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed in release builds; debug builds add it automatically, so a
+         missing permission only shows up in the release APK. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Scanning asset QR labels. Not required, so phones without a camera
+         can still install the app. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+
     <application
-        android:label="getlead_hq"
+        android:label="Getlead HQ"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

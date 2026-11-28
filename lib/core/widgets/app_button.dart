@@ -59,11 +59,15 @@ class AppButton extends StatelessWidget {
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    label,
-                    style: expanded
-                        ? AppTextStyles.button
-                        : AppTextStyles.buttonCompact,
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: expanded
+                          ? AppTextStyles.button
+                          : AppTextStyles.buttonCompact,
+                    ),
                   ),
                   if (trailingIcon != null) ...[
                     AppGap.w8,
@@ -109,7 +113,14 @@ class AppSecondaryButton extends StatelessWidget {
               Icon(leadingIcon, size: 18),
               AppGap.w8,
             ],
-            Text(label, style: AppTextStyles.buttonCompact),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.buttonCompact,
+              ),
+            ),
           ],
         ),
       ),

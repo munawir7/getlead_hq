@@ -33,15 +33,23 @@ class RecentReportCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSizes.rowRadius),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            // Date and time stack on the left so the row still fits with a
+            // large system font; "Edit" always stays visible on the right.
             child: Row(
               children: [
                 Expanded(
-                  child: Text(formatShortDate(date), style: AppTextStyles.rowTitle),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(formatShortDate(date), style: AppTextStyles.rowTitle),
+                      if (formattedTime.isNotEmpty) ...[
+                        AppGap.h4,
+                        Text(formattedTime, style: AppTextStyles.bodyMuted),
+                      ],
+                    ],
+                  ),
                 ),
-                if (formattedTime.isNotEmpty) ...[
-                  Text(formattedTime, style: AppTextStyles.bodyMuted),
-                  AppGap.w8,
-                ],
+                AppGap.w8,
                 const Text(AppStrings.edit, style: AppTextStyles.linkAction),
                 const SizedBox(width: 4),
                 const Text('✏️', style: TextStyle(fontSize: AppSizes.emojiSmall)),

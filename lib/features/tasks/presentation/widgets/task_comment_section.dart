@@ -25,7 +25,7 @@ import 'package:getlead_hq/features/tasks/domain/entities/task_comment_entity.da
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.fieldFill,
+                color: AppColors.mutedSurface,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
@@ -35,7 +35,9 @@ import 'package:getlead_hq/features/tasks/domain/entities/task_comment_entity.da
                     children: [
                       Expanded(child: Text(
                         c.staffName,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: AppTextStyles.bodyStrong,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
 
                       )),
                       Text(timeAgo(c.createdAt), style: AppTextStyles.taskMeta

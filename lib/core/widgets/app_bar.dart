@@ -9,12 +9,16 @@ Size get preferredSize => const Size.fromHeight(kToolbarHeight);
   final List<Widget>? actions;
   final VoidCallback? onBackPressed;
 
+  /// Optional bar colour; null keeps the theme default.
+  final Color? backgroundColor;
+
   const AppAppBar({
     super.key,
     required this.title,
     this.showBackButton = true,
     this.actions,
     this.onBackPressed,
+    this.backgroundColor,
   });
 
   @override
@@ -23,6 +27,10 @@ Size get preferredSize => const Size.fromHeight(kToolbarHeight);
    return AppBar(
     title: Text(title),
     centerTitle: true,
+    backgroundColor: backgroundColor,
+    // Stops Material 3 from tinting the bar when content scrolls under it.
+    surfaceTintColor: backgroundColor == null ? null : Colors.transparent,
+    scrolledUnderElevation: backgroundColor == null ? null : 0,
     automaticallyImplyLeading: false,
     leading: showBackButton
        ? IconButton(

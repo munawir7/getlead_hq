@@ -4,20 +4,23 @@ import 'package:flutter/painting.dart';
 import '../constants/app_colors.dart';
 
 abstract final class AppTextStyles {
-  static  TextStyle title = TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: AppColors.dark);
-  static  TextStyle titleAccent = TextStyle(fontSize:  30, fontWeight: FontWeight.w800, color: AppColors.dark);
-  static  TextStyle subtitle = TextStyle(fontSize: 13, color: AppColors.textMuted,);
-  static  TextStyle label = TextStyle(
+  static const TextStyle title = TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: AppColors.dark);
+  static const TextStyle brandLarge = TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.dark);
+  static const TextStyle brand = TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.dark);
+  static const TextStyle avatarInitials = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.white);
+  static const TextStyle titleAccent =TextStyle(fontSize:  30, fontWeight: FontWeight.w800, color: AppColors.dark);
+  static const TextStyle subtitle = TextStyle(fontSize: 13, color: AppColors.textMuted,);
+  static const TextStyle label = TextStyle(
     fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: AppColors.dark);
-    static  TextStyle input = TextStyle(fontSize: 16, color: AppColors.dark);
-    static  TextStyle hint = TextStyle(fontSize: 16, color: AppColors.textMuted);
-    static  TextStyle button = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
-    static  TextStyle error = TextStyle(fontSize: 12, color: AppColors.dark);
-    static  TextStyle footerTitle = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.dark);
-    static  TextStyle footerSub = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted);
-    static  TextStyle appBarTitle = TextStyle(fontSize: 20, fontWeight: FontWeight.w700);
-    static  TextStyle dialogTitle = TextStyle(fontSize:  18, fontWeight: FontWeight.w700, color: AppColors.dark);
-    static  TextStyle dialogBody = TextStyle(fontSize: 15,color: AppColors.textMuted);
+    static const TextStyle input = TextStyle(fontSize: 16, color: AppColors.dark);
+    static const TextStyle hint = TextStyle(fontSize: 16, color: AppColors.textMuted);
+    static const TextStyle button = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
+    static const TextStyle error = TextStyle(fontSize: 12, color: AppColors.dark);
+    static const TextStyle footerTitle = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.dark);
+    static const TextStyle footerSub = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted);
+    static const TextStyle appBarTitle = TextStyle(fontSize: 20, fontWeight: FontWeight.w700);
+    static const TextStyle dialogTitle = TextStyle(fontSize:  18, fontWeight: FontWeight.w700, color: AppColors.dark);
+    static const TextStyle dialogBody = TextStyle(fontSize: 15,color: AppColors.textMuted);
 
     static const TextStyle pageTitle = TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.dark);
     static const TextStyle pageCount = TextStyle(fontSize: 14, color: AppColors.textMuted);
@@ -71,7 +74,53 @@ abstract final class AppTextStyles {
       color: AppColors.primary,
     );
 
-    static const TextStyle buttonCompact = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+    static const TextStyle badge = TextStyle(fontSize: 12, fontWeight: FontWeight.w600);
+
+    static const TextStyle bodyStrong = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: AppColors.dark,
+    );
+
+    static const TextStyle overline = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1.4,
+      color: AppColors.primary,
+    );
+
+    static const TextStyle tileLabel = TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.8,
+      color: AppColors.textMuted,
+    );
+
+    static const TextStyle tileValue = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: AppColors.dark,
+    );
+
+    static const TextStyle profileName = TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w700,
+      color: AppColors.dark,
+    );
+
+    static const TextStyle statValue = TextStyle(
+      fontSize: 30,
+      fontWeight: FontWeight.w700,
+      color: AppColors.dark,
+    );
+
+    static const TextStyle statTotal = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textMuted,
+    );
+
+    static const TextStyle buttonCompact =TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
 
     static const TextStyle taskMeta = TextStyle(
       fontSize: 13,

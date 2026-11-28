@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:provider/provider.dart';
 
 import 'package:getlead_hq/core/constants/app_colors.dart';
@@ -71,23 +72,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
     }
   }
 
-  void _showMessage(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: isError ? AppColors.overdueBg : AppColors.completedBg,
-          content: Text(
-            message,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: isError ? AppColors.overdueText : AppColors.completedText,
-            ),
-          ),
-        ),
-      );
-  }
+  void _showMessage(String message, {bool isError = false}) =>
+      AppSnackBar.show(context, message, isError: isError);
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +96,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                 const Text(
                   '📝',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: AppSizes.emojiLarge),
+                  style: TextStyle(fontSize: AppSizes.emojiMedium),
                 ),
                 AppGap.h12,
                 const Text(

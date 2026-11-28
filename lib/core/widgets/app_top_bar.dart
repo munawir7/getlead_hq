@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_assets.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/name_helper.dart';
 
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget{
@@ -20,28 +24,21 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget{
       titleSpacing: 16,
       title: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(10),
-
-            ),
-            child:const Icon(Icons.bolt, color: AppColors.white, size: 20,),
+          Image.asset(
+            AppAssets.logoMark,
+            width: AppSizes.logoSmall,
+            height: AppSizes.logoSmall,
+            semanticLabel: AppStrings.appName,
           ),
-          const  SizedBox(width: 10,),
-          Text.rich(
+          const SizedBox(width: 10),
+          const Text.rich(
             TextSpan(
-              text: 'Getlead ',
-              style: TextStyle(fontWeight: FontWeight.w700,fontSize: 18),
+              text: AppStrings.appNameFirst,
+              style: AppTextStyles.brand,
               children: [
-                TextSpan(
-                  text: 'HQ',
-                  style: TextStyle(color: AppColors.primary),
-
-                )
-              ] )
+                TextSpan(text: AppStrings.appNameSecond, style: TextStyle(color: AppColors.primary)),
+              ],
+            ),
           )
         ],
       ),
@@ -53,14 +50,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget{
           child: CircleAvatar(
             radius: 18,
             backgroundColor: AppColors.primary,
-            child: Text(
-              getInitials(name),
-              style: TextStyle(
-                color: AppColors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            child: Text(getInitials(name), style: AppTextStyles.avatarInitials),
           ),
         ),
         )

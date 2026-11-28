@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
+import 'package:getlead_hq/features/tasks/domain/entities/task_projects.dart';
 import 'package:provider/provider.dart';
 
 import 'package:getlead_hq/core/constants/app_colors.dart';
@@ -64,24 +66,13 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
       );
       if (!mounted) return;
 
-      final messenger = ScaffoldMessenger.of(context);
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-          backgroundColor: ok ? AppColors.completedBg : AppColors.overdueBg,
-
-          content: Text(
-            ok
-                ? 'Task created'
-                : context.read<TasksProvider>().actionError ??
-                    'Could not create task. Please try again.',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: ok ? AppColors.completedText : AppColors.overdueText,
-            ),
-          ))
+      AppSnackBar.show(
+        context,
+        ok
+            ? 'Task created'
+            : context.read<TasksProvider>().actionError ??
+                'Could not create task. Please try again.',
+        isError: !ok,
       );
       if (ok) Navigator.of(context).pop();
     }
@@ -91,8 +82,11 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
       final isCreating = 
             context.select<TasksProvider, bool>((p) => p.isCreating);
 
+            // White page, white inputs and normal-case labels, like the web
+            // "Create Task" popup.
             return Scaffold(
-              appBar: const AppAppBar(title: 'Create task'),
+              backgroundColor: AppColors.white,
+              appBar: const AppAppBar(title: 'Create task', backgroundColor: AppColors.white),
               body: SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(AppSizes.pagePadding),
@@ -104,6 +98,8 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
                         AppTextField(
                           controller: _titleController, 
                           label: 'Title *',
+                          fillColor: AppColors.inputFill,
+                          uppercaseLabel: false,
                           hint: 'What needs to be done?',
                           textInputAction: TextInputAction.next,
                           validator: (v) => (v == null || v.trim().isEmpty)
@@ -115,6 +111,8 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
                           AppTextField(
                             controller: _descriptionController, 
                             label: 'Description',
+                            fillColor: AppColors.inputFill,
+                            uppercaseLabel: false,
                             hint:  'Optional details...',
                             maxLines: 3,
                             keyboardType: TextInputType.multiline,
@@ -124,7 +122,9 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(child: AppDropdown<String>(
-                                  label: 'Priority', 
+                                  label: 'Priority',
+                                  fillColor: AppColors.inputFill,
+                                  uppercaseLabel: false,
                                   value: _priority, 
                                   items: const {
                                     'urgent' : 'Urgent',
@@ -140,7 +140,9 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
                             ),
                             const SizedBox(height: 16,),
                             AppDropdown<String>(
-                              label: 'Category', 
+                              label: 'Category',
+                              fillColor: AppColors.inputFill,
+                              uppercaseLabel: false,
                               value: _category, 
                               items: const {
                                 'sales': 'Sales',
@@ -156,16 +158,14 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
                             const SizedBox(height: 16),
                             AppDropdown<int?>(
                               label: 'Project',
+                              fillColor: AppColors.inputFill,
+                              uppercaseLabel: false,
                               value: _projectId,
+                              // Same list as the My Tasks "Project" filter.
                               items: const {
                                 null: '— None —',
-                                1: 'Do Verify',
-                                3: 'Getlead V3',
-                                4: 'HR - Hiring',
-                                2: 'Moms & Wives v2',
-                                5: 'Sales - Collections',
-                                6: 'Team4fm',
-                                },
+                                ...TaskProjects.all,
+                              },
                                 onChanged: (p) => setState(() => _projectId = p),
                                 ),
                             const SizedBox(height: 24),
@@ -184,7 +184,7 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('DUE DATE', style: AppTextStyles.label,),
+            const Text('Due Date', style: AppTextStyles.fieldLabel),
             const SizedBox(height: 8,),
             InkWell(
               onTap: _pickDate,
@@ -193,7 +193,7 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
                 height: 52,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.fieldFill,
+                  color: AppColors.inputFill,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.border)
                 ),
@@ -201,12 +201,7 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
                   children: [
                     Expanded(child: Text(
                       _dueDate == null ? 'Select date' : _formatDate(_dueDate!),
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: _dueDate == null
-                        ? AppColors.textMuted
-                        : AppColors.dark
-                      ),
+                      style: _dueDate == null ? AppTextStyles.hint : AppTextStyles.input,
                     )),
                     const Icon(Icons.calendar_today_outlined, size: 18)
                   ],

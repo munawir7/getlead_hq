@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_text_styles.dart';
+
 class AppBadge extends StatelessWidget{
   final String label;
   final Color background;
@@ -7,14 +9,17 @@ class AppBadge extends StatelessWidget{
   final Color textColor;
   final IconData? icon;
 
+  /// Shows a small dot before the label ("● High"), like the web pills.
+  final bool showDot;
+
   const AppBadge({
     super.key,
     required this.label,
     required this.background,
     required this.border,
     required this.textColor,
-    this.icon
-
+    this.icon,
+    this.showDot = false,
   });
 
   @override
@@ -29,16 +34,24 @@ class AppBadge extends StatelessWidget{
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (showDot) ...[
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: textColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+        ],
         if (icon != null) ...[
           Icon(icon, size: 14, color: textColor),
           const SizedBox(width: 4,)
         ],
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: textColor
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.badge.copyWith(color: textColor),
           ),
         )
       ],

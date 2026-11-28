@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/navigation/app_navigator.dart';
 import 'package:getlead_hq/core/widgets/app_dialog.dart';
 import 'package:getlead_hq/core/widgets/app_top_bar.dart';
 import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
 import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_page.dart';
+import 'package:getlead_hq/features/assets/presentation/pages/assets_page.dart';
+import 'package:getlead_hq/features/staff/presentation/pages/staff_page.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
 import '../providers/home_provider.dart';
 
@@ -21,8 +24,8 @@ class _HomePageState extends State<HomePage> {
   static const List<Widget> _tabs = [
     MyTasksPage(),
     DailyReportPage(),
-    Center(child: Text('Assets')),
-    Center(child: Text('Staff')),
+    AssetsPage(),
+    StaffPage(),
   ];
 
   @override
@@ -58,7 +61,9 @@ class _HomePageState extends State<HomePage> {
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: currentIndex,
-        selectedItemColor: Colors.grey,
+        backgroundColor: AppColors.white,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.textMuted,
         onTap: context.read<HomeProvider>().changeTab,
         items: const [
           BottomNavigationBarItem(

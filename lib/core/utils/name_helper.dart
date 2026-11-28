@@ -4,6 +4,15 @@ String getInitials(String name) {
   return (clean.substring(0, clean.length < 2 ? 1 : 2).toUpperCase());
 }
 
+/// First letter of the first two words, like the web task cards:
+/// "Munawir C" -> "MC", "Akhil" -> "AK", "" -> "".
+String getWordInitials(String name) {
+  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return '';
+  if (words.length == 1) return getInitials(words.first);
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
 /// "junior_flutter_developer" -> "Junior flutter developer"
 String formatRole(String role) {
   final clean = role.replaceAll('_', ' ').trim();

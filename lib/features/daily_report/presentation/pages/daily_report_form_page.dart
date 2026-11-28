@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:provider/provider.dart';
 
 import 'package:getlead_hq/core/constants/app_colors.dart';
@@ -102,21 +103,7 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
       Navigator.of(context).pop(true);
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.overdueBg,
-          content: Text(
-            provider.actionError ?? AppStrings.reportSubmitFailed,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              color: AppColors.overdueText,
-            ),
-          ),
-        ),
-      );
+    AppSnackBar.show(context, provider.actionError ?? AppStrings.reportSubmitFailed, isError: true);
   }
 
   @override
@@ -191,15 +178,21 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
                   ),
                 ),
                 AppGap.h24,
+                // Buttons share the width (labels shrink with "…" if needed),
+                // so Back / Skip / Next always fit on small phones.
                 Row(
                   children: [
-                    if (_step > 0)
-                      AppSecondaryButton(
-                        label: AppStrings.back,
-                        leadingIcon: Icons.arrow_back,
-                        onPressed: isSubmitting ? null : _back,
+                    if (_step > 0) ...[
+                      Expanded(
+                        child: AppSecondaryButton(
+                          label: AppStrings.back,
+                          leadingIcon: Icons.arrow_back,
+                          onPressed: isSubmitting ? null : _back,
+                        ),
                       ),
-                    const Spacer(),
+                      AppGap.w8,
+                    ] else
+                      const Spacer(),
                     if (_step == _decisionsStep) ...[
                       TextButton(
                         onPressed: _skip,
@@ -210,15 +203,17 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
                       ),
                       AppGap.w8,
                     ],
-                    AppButton(
-                      expanded: false,
-                      label: _isLast ? AppStrings.submit : AppStrings.next,
-                      trailingIcon:
-                          _isLast ? Icons.check_box : Icons.arrow_forward,
-                      backgroundColor:
-                          _isLast ? AppColors.primaryDark : AppColors.primary,
-                      isLoading: isSubmitting,
-                      onPressed: _isLast ? _submit : _next,
+                    Expanded(
+                      child: AppButton(
+                        expanded: false,
+                        label: _isLast ? AppStrings.submit : AppStrings.next,
+                        trailingIcon:
+                            _isLast ? Icons.check_box : Icons.arrow_forward,
+                        backgroundColor:
+                            _isLast ? AppColors.primaryDark : AppColors.primary,
+                        isLoading: isSubmitting,
+                        onPressed: _isLast ? _submit : _next,
+                      ),
                     ),
                   ],
                 ),

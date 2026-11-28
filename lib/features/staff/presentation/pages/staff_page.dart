@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_config.dart';
+import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_sample_data_banner.dart';
+import '../providers/attendance_provider.dart';
+import '../providers/leave_provider.dart';
+import '../providers/staff_dashboard_provider.dart';
+import '../views/attendance_view.dart';
+import '../views/dashboard_view.dart';
+import '../providers/staff_profile_provider.dart';
+import '../views/leave_view.dart';
+import '../views/profile_view.dart';
+import '../widgets/staff_section_tabs.dart';
+
+/// HR Staff Section: Dashboard, Attendance, Leave and Profile.
+class StaffPage extends StatefulWidget {
+  const StaffPage({super.key});
+
+  @override
+  State<StaffPage> createState() => _StaffPageState();
+}
+
+class _StaffPageState extends State<StaffPage> {
+  StaffTab _tab = StaffTab.dashboard;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load(_tab));
+  }
+
+  void _select(StaffTab tab) {
+    if (tab == _tab) return;
+    setState(() => _tab = tab);
+    _load(tab);
+  }
+
+  /// Loads a section the first time it is opened; later visits refresh
+  /// quietly so the old data stays on screen.
+  Future<void> _load(StaffTab tab, {bool force = false}) async {
+    switch (tab) {
+      case StaffTab.profile:
+        final p = context.read<StaffProfileProvider>();
+        await p.load(silent: !force && p.profile != null);
+      case StaffTab.leave:
+        final p = context.read<LeaveProvider>();
+        await p.load(silent: !force && p.balances.isNotEmpty);
+      case StaffTab.attendance:
+        final p = context.read<AttendanceProvider>();
+        await p.load(silent: !force && p.hasLoaded);
+      case StaffTab.dashboard:
+        final p = context.read<StaffDashboardProvider>();
+        await p.load(silent: !force && p.hasLoaded);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () => _load(_tab, force: true),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSizes.pagePadding),
+        children: [
+          const Text(AppStrings.hrManagement, style: AppTextStyles.overline),
+          AppGap.h6,
+          const Text(AppStrings.staffSection, style: AppTextStyles.pageTitle),
+          AppGap.h4,
+          const Text(AppStrings.staffSubtitle, style: AppTextStyles.bodyMuted),
+          if (AppConfig.useStaffSampleData) ...[
+            AppGap.h12,
+            const AppSampleDataBanner(message: AppStrings.sampleDataBanner),
+          ],
+          AppGap.h16,
+          StaffSectionTabs(selected: _tab, onSelected: _select),
+          AppGap.h16,
+          switch (_tab) {
+            StaffTab.profile => const ProfileView(),
+            StaffTab.leave => const LeaveView(),
+            StaffTab.attendance => const AttendanceView(),
+            StaffTab.dashboard => DashboardView(onOpenTab: _select),
+          },
+        ],
+      ),
+    );
+  }
+}

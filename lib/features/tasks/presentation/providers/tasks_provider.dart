@@ -21,14 +21,23 @@ class TasksProvider extends ChangeNotifier{
   List<TaskEntity> _allTasks = [];
   bool _isLoading = false;
   String? _errorMessage;
-  final Set<String> _selectedStatuses = {'pending'};
+  /// Empty = all statuses (the default, like the web). Selecting statuses
+  /// narrows the board to only those.
+  final Set<String> _selectedStatuses = {};
   Set<String> get selectedStatuses => _selectedStatuses;
   String _searchQuery = '';
   final Set<String> _selectedPriorities = {};
   Set<String> get selectedPriorities => _selectedPriorities;
+
+  /// Project ids chosen in the "Project" filter (empty = all projects).
+  final Set<int> _selectedProjects = {};
+  Set<int> get selectedProjects => _selectedProjects;
+
+  /// "Clear all" is shown only when the user has chosen a filter.
   bool get hasActiveFilters =>
-    _selectedPriorities.isNotEmpty ||
-    !(_selectedStatuses.length == 1 && _selectedStatuses.contains('pending'));
+      _selectedStatuses.isNotEmpty ||
+      _selectedPriorities.isNotEmpty ||
+      _selectedProjects.isNotEmpty;
 
    List<TaskEntity> get tasks {
   final query = _searchQuery.trim().toLowerCase();
@@ -38,7 +47,9 @@ class TasksProvider extends ChangeNotifier{
         (t.assigneeName ).toLowerCase().contains(query);
     final matchesPriority = _selectedPriorities.isEmpty ||
     _selectedPriorities.contains(t.priority);
-    return _matchesStatus(t) && matchesSearch && matchesPriority;
+    final matchesProject = _selectedProjects.isEmpty ||
+        _selectedProjects.contains(t.projectId);
+    return _matchesStatus(t) && matchesSearch && matchesPriority && matchesProject;
   }).toList();
 }
 
@@ -60,8 +71,17 @@ String _statusKey(TaskStatus s) {
 }
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  String? get selectedStatus =>
-    _selectedStatuses.length == 1 ? _selectedStatuses.first : null;
+
+  /// Filtered tasks split into the four board columns, in web order.
+  /// Every column is always present (an unselected status is just empty).
+  Map<TaskStatus, List<TaskEntity>> get tasksByStatus {
+    final visible = tasks;
+    return {
+      for (final status in TaskStatus.values)
+        status: visible.where((t) => t.status == status).toList(),
+    };
+  }
+
   int get inProgressCount =>
   _allTasks.where((t)=> t.status == TaskStatus.inProgress).length;
 
@@ -76,32 +96,6 @@ String _statusKey(TaskStatus s) {
       due.day == now.day;
     }).length;
   }
-  Map<String, int> get statusCounts => {
-    'pending': _countOf(TaskStatus.pending),
-    'in_progress': _countOf(TaskStatus.inProgress),
-    'blocked': _countOf(TaskStatus.blocked),
-    'done' : _countOf(TaskStatus.done),
-  };
-
-  int _countOf(TaskStatus status) =>
-  _allTasks.where((t)=> t.status == status).length;
-
-  String get emptyMessage {
-  if (_searchQuery.trim().isNotEmpty) return 'No tasks found';
-  switch (selectedStatus) {
-    case 'pending':
-       return 'No pending tasks';
-    case 'in_progress':
-       return 'No active tasks';
-    case 'blocked':
-       return 'No blocked tasks';
-    case 'done':
-       return 'No completed tasks';
-    default:
-       return 'No tasks found';
-    }
-  }
-
   Future<void> loadTasks({bool silent = false}) async {
     if (!silent) _isLoading = true;
     _errorMessage = null;
@@ -119,11 +113,6 @@ String _statusKey(TaskStatus s) {
       notifyListeners();
     }
   }
-   void changeStatus(String? status) {
-  _selectedStatuses.clear();
-  if (status != null) _selectedStatuses.add(status);
-  notifyListeners();
-}
 
 void toggleStatus(String status) {
   if (!_selectedStatuses.add(status)) {
@@ -142,11 +131,18 @@ void toggleStatus(String status) {
   notifyListeners();
  }
 
+  void toggleProject(int projectId) {
+    if (!_selectedProjects.add(projectId)) {
+      _selectedProjects.remove(projectId);
+    }
+    notifyListeners();
+  }
+
+/// Back to the default: all statuses, priorities and projects.
 void clearFilters() {
   _selectedPriorities.clear();
-  _selectedStatuses
-    ..clear()
-    ..add('pending');
+  _selectedStatuses.clear();
+  _selectedProjects.clear();
   notifyListeners();
 }
    

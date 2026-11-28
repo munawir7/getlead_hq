@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/app_colors.dart';
+import '../theme/app_text_styles.dart';
 
 class AppPinInput extends StatefulWidget {
   final int length;
@@ -152,7 +153,7 @@ class _AppPinInputState extends State<AppPinInput> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               widget.errorText!,
-              style: const TextStyle(color: AppColors.error, fontSize: 12),
+              style: AppTextStyles.error.copyWith(color: AppColors.error),
             ),
           ),
       ],

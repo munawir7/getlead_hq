@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 class AppSearchField extends StatelessWidget{
   final String hintText;
@@ -16,7 +16,7 @@ class AppSearchField extends StatelessWidget{
     onChanged: onChanged,
     decoration: InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(color: AppColors.textMuted),
+      hintStyle: AppTextStyles.bodyMuted,
       isDense: true,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),

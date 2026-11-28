@@ -4,13 +4,18 @@ import 'package:getlead_hq/core/utils/validators.dart';
 import 'package:provider/provider.dart';
 
 
+import 'package:getlead_hq/core/constants/app_assets.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/widgets/app_pin_input.dart';
 import 'package:getlead_hq/core/widgets/app_text_field.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/core/navigation/app_navigator.dart';
+import 'package:getlead_hq/features/auth/presentation/widgets/login_background.dart';
 
 
 class LoginPage extends StatefulWidget{
@@ -83,129 +88,141 @@ class LoginPage extends StatefulWidget{
     final isLoading = context.select<LoginProvider, bool>((p) => p.isLoading);
     final errorMessage = context.select<LoginProvider, String?>((p) => p.errorMessage);
     
+    // Same design as the web login: soft gradient background with
+    // decorative circles, and the form inside a white rounded card.
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Icon(Icons.bolt, color: Colors.white, size: 36,),
-
+      body: LoginBackground(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSizes.loginOuterPadding),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: AppSizes.cardMaxWidth),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSizes.loginCardPadding,
+                    vertical: AppSizes.loginCardPadding + 8,
                   ),
-                  SizedBox(height: 20,),
-                  Text.rich(
-                    TextSpan(
-                      text: 'Getlead ',
-                      children: [
-                      TextSpan(
-                        text: 'HQ',
-                        style: TextStyle(color: AppColors.primary),
-                      ),]
-                      ),
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      ),
-                      SizedBox(height: 8,),
-                      Text('Sign in to your workspace',
-                      style: TextStyle(color: Colors.black54)
-                      ),
-                      if (errorMessage != null)...[
-                        SizedBox(height: 24,),
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.08),
-                            border: Border.all(color: AppColors.primary),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(errorMessage, style: TextStyle(color: AppColors.primary),),
-                        )
-                      ],
-                      SizedBox(height: 32,),
-                      Focus(
-                        onFocusChange: (value) => setState(() => _hasFocus =value),
-                       
-                        child: AppTextField(
-                          controller: _mobileController, 
-                          label: 'Mobile Number',
-                          hint: 'Enter your mobile number',
-                          prefixIcon: Icon(Icons.phone_android),
-                          keyboardType: TextInputType.phone,
-                          maxLength: 10,
-                          inputFormatters: InputFormatters.digitsOnly,
-                          textInputAction: TextInputAction.next,
-                          validator: Validators.mobile,
-                          ),
-                      ),
-                      if (_canShowSuggestion)
-                      TextFieldTapRegion(
-                        child: Card(
-                          child: ListTile(
-                            leading: Icon(Icons.history),
-                            title: Text(_recentMobile!),
-                            subtitle: Text('Last used'),
-                            onTap: () {
-                              _mobileController.text = _recentMobile!;
-                              _mobileController.selection = TextSelection.collapsed(offset: _recentMobile!.length);
-                            },
-                          ),
-                        )),
-                        SizedBox(height: 24,),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            '4-DIGIT PIN',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 12,),
-                        AppPinInput(
-                          errorText: _pinError,
-                          onChanged: (value) {
-                            _pin = value;
-                            if (errorMessage != null) context.read<LoginProvider>().clearError();
-                          },
-                          key: ValueKey(_pinResetCount),
-                          ),
-                          SizedBox(height: 24,),
-                          AppButton(
-                            label: 'Sign In', 
-                            trailingIcon: Icons.arrow_forward,
-                            isLoading: isLoading,
-                            onPressed: _onSignIn),
-                            SizedBox(height: 24,),
-                            Text(
-                              'Getlead Analytics Pvt Ltd',
-                              style: TextStyle(fontWeight: FontWeight.w600),
-
-                            ),
-                            SizedBox(height: 4,),
-                            Text(
-                              'Your teams command center',
-                              style: TextStyle(color: Colors.black54),
-                            )
-                ],
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(AppSizes.loginCardRadius),
+                    boxShadow: const [
+                      BoxShadow(color: AppColors.shadow, blurRadius: 30, offset: Offset(0, 10)),
+                    ],
+                  ),
+                  child: _buildForm(isLoading, errorMessage),
+                ),
               ),
             ),
           ),
-        )
         ),
+      ),
     );
+   }
+
+   Widget _buildForm(bool isLoading, String? errorMessage) {
+    return Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: AppSizes.loginLogoWidth),
+                    child: Image.asset(
+                      AppAssets.logoFull,
+                      fit: BoxFit.contain,
+                      semanticLabel: AppStrings.company,
+                    ),
+                  ),
+                  AppGap.h24,
+                  const Text(
+                    AppStrings.tagline,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyMuted,
+                  ),
+                  if (errorMessage != null) ...[
+                    AppGap.h24,
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.overdueBg,
+                        border: Border.all(color: AppColors.primary),
+                        borderRadius: BorderRadius.circular(AppSizes.rowRadius),
+                      ),
+                      child: Text(
+                        errorMessage,
+                        style: AppTextStyles.body.copyWith(color: AppColors.primary),
+                      ),
+                    ),
+                  ],
+                  AppGap.h32,
+                  Focus(
+                    onFocusChange: (value) => setState(() => _hasFocus = value),
+                    child: AppTextField(
+                      controller: _mobileController,
+                      label: AppStrings.mobileLabel,
+                      hint: AppStrings.mobilHint,
+                      prefixIcon: const Icon(Icons.smartphone_outlined, color: AppColors.textMuted),
+                      keyboardType: TextInputType.phone,
+                      maxLength: 10,
+                      inputFormatters: InputFormatters.digitsOnly,
+                      textInputAction: TextInputAction.next,
+                      validator: Validators.mobile,
+                    ),
+                  ),
+                  if (_canShowSuggestion)
+                    TextFieldTapRegion(
+                      child: Card(
+                        color: AppColors.white,
+                        child: ListTile(
+                          leading: const Icon(Icons.history),
+                          title: Text(_recentMobile!),
+                          subtitle: const Text(AppStrings.lastUsed),
+                          onTap: () {
+                            _mobileController.text = _recentMobile!;
+                            _mobileController.selection =
+                                TextSelection.collapsed(offset: _recentMobile!.length);
+                          },
+                        ),
+                      ),
+                    ),
+                  AppGap.h24,
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(AppStrings.pinLabel, style: AppTextStyles.label),
+                  ),
+                  AppGap.h12,
+                  AppPinInput(
+                    key: ValueKey(_pinResetCount),
+                    errorText: _pinError,
+                    onChanged: (value) {
+                      _pin = value;
+                      if (errorMessage != null) context.read<LoginProvider>().clearError();
+                    },
+                  ),
+                  AppGap.h24,
+                  AppButton(
+                    label: AppStrings.signIn,
+                    trailingIcon: Icons.arrow_forward,
+                    isLoading: isLoading,
+                    onPressed: _onSignIn,
+                  ),
+                  AppGap.h32,
+                  const Divider(color: AppColors.border, height: 1),
+                  AppGap.h24,
+                  const Text(
+                    AppStrings.company,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.footerTitle,
+                  ),
+                  AppGap.h4,
+                  const Text(
+                    AppStrings.companyTag,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyMuted,
+                  ),
+                ],
+              ),
+            );
    }
  }

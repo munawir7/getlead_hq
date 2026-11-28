@@ -9,7 +9,15 @@ import '../theme/app_text_styles.dart';
       required this.value,
       required this.items,
       required this.onChanged,
+      this.fillColor = AppColors.fieldFill,
+      this.uppercaseLabel = true,
     });
+
+    /// Background of the closed dropdown box.
+    final Color fillColor;
+
+    /// "PRIORITY" or "Priority" (web form style).
+    final bool uppercaseLabel;
 
     final String label;
     final T value;
@@ -27,7 +35,10 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.label.toUpperCase(), style: AppTextStyles.label,),
+        Text(
+          widget.uppercaseLabel ? widget.label.toUpperCase() : widget.label,
+          style: widget.uppercaseLabel ? AppTextStyles.label : AppTextStyles.fieldLabel,
+        ),
         const SizedBox(height: 8),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -36,7 +47,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
   onClose: () => setState(() => _open = false),
   alignmentOffset: const Offset(0, 4),
   style: MenuStyle(
-    backgroundColor: const WidgetStatePropertyAll(Colors.white),
+    backgroundColor: const WidgetStatePropertyAll(AppColors.white),
     surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
     minimumSize: WidgetStatePropertyAll(Size(constraints.maxWidth, 0)),
     maximumSize:
@@ -50,7 +61,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
           },
           child: Text(
             e.value,
-            style: const TextStyle(fontSize: 16, color: AppColors.dark),
+            style: AppTextStyles.input,
           ),
         ),
       )
@@ -65,7 +76,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
         height: 52,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: AppColors.fieldFill,
+          color: widget.fillColor,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: _open ? AppColors.primary : AppColors.border,
@@ -77,7 +88,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
             Expanded(
               child: Text(
                 widget.items[widget.value] ?? '',
-                style: const TextStyle(fontSize: 16, color: AppColors.dark),
+                style: AppTextStyles.input,
               ),
             ),
             const Icon(Icons.keyboard_arrow_down),

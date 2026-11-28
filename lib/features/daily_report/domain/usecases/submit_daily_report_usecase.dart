@@ -1,3 +1,5 @@
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/error/app_exception.dart';
 import '../repositories/daily_report_repository.dart';
 
 class SubmitDailyReportUseCase {
@@ -5,7 +7,8 @@ class SubmitDailyReportUseCase {
 
   const SubmitDailyReportUseCase(this.repository);
 
-  /// Business rule: "key tasks" is required, decisions and notes are optional.
+  /// Business rule: "Key tasks completed today" is required.
+  /// "Key decisions" and "Notes" are optional and may be empty.
   Future<void> call({
     required String date,
     required String tasks,
@@ -14,7 +17,8 @@ class SubmitDailyReportUseCase {
   }) {
     final cleanTasks = tasks.trim();
     if (cleanTasks.isEmpty) {
-      throw ArgumentError('Key tasks are required');
+      // Same message as the form, so the user always sees the real reason.
+      throw const AppException(AppStrings.reportTasksRequired);
     }
     return repository.submitReport(
       date: date,

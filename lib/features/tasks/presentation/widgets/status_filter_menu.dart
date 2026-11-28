@@ -8,7 +8,7 @@ class StatusFilterMenu extends StatelessWidget{
   const StatusFilterMenu({super.key});
 
   static final List<(String label, String value, Color color)> _options= [
-    ('pending', 'pending', AppColors.dueTodayText),
+    ('Pending', 'pending', AppColors.dueTodayText),
     ('In progress', 'in_progress', AppColors.inProgressText),
     ('Blocked', 'blocked', AppColors.overdueText),
     ('Done', 'done', AppColors.completedText),

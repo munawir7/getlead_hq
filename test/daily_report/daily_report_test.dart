@@ -2,12 +2,16 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
 import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/features/daily_report/data/datasources/daily_report_remote_datasource.dart';
 import 'package:getlead_hq/features/daily_report/data/models/daily_report_model.dart';
 import 'package:getlead_hq/features/daily_report/data/repositories/daily_report_repository_impl.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
+import 'package:getlead_hq/features/daily_report/domain/repositories/daily_report_repository.dart';
+import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_report_usecase.dart';
 
 class _FakeTokenStorage extends TokenStorage {
   _FakeTokenStorage() : super(const FlutterSecureStorage());
@@ -37,6 +41,8 @@ DailyReportModel _report(String date, String name) => DailyReportModel.fromJson(
     );
 
 void main() {
+  submitRulesTests();
+
   group('DailyReportModel', () {
     test('decodes report_data sent as a JSON string', () {
       final model = DailyReportModel.fromJson({
@@ -109,6 +115,46 @@ void main() {
       );
 
       expect(repo.getMyRecentReports(days: 2), throwsA(isA<AppException>()));
+    });
+  });
+}
+
+/// Remembers what was submitted, so tests can check optional fields.
+class _RecordingReportRepository implements DailyReportRepository {
+  Map<String, String>? submitted;
+
+  @override
+  Future<DailyReportEntity?> getMyReport(String date) async => null;
+
+  @override
+  Future<List<DailyReportEntity>> getMyRecentReports({required int days}) async => [];
+
+  @override
+  Future<void> submitReport({
+    required String date,
+    required String tasks,
+    required String decisions,
+    required String notes,
+  }) async {
+    submitted = {'tasks': tasks, 'decisions': decisions, 'notes': notes};
+  }
+}
+
+void submitRulesTests() {
+  group('Daily report submit rules', () {
+    test('Key tasks is required', () {
+      final useCase = SubmitDailyReportUseCase(_RecordingReportRepository());
+      expect(
+        () => useCase(date: '2026-11-28', tasks: '   '),
+        throwsA(isA<AppException>().having((e) => e.message, 'message', AppStrings.reportTasksRequired)),
+      );
+    });
+
+    test('Key decisions and Notes are optional (can be empty)', () async {
+      final repo = _RecordingReportRepository();
+      await SubmitDailyReportUseCase(repo)(date: '2026-11-28', tasks: ' Built the login ');
+
+      expect(repo.submitted, {'tasks': 'Built the login', 'decisions': '', 'notes': ''});
     });
   });
 }

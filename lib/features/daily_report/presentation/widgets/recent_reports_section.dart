@@ -27,7 +27,7 @@ class RecentReportsSection extends StatelessWidget {
           children: [
             Text('📋', style: TextStyle(fontSize: AppSizes.emojiSmall)),
             AppGap.w8,
-            Text(AppStrings.recentReports, style: AppTextStyles.sectionTitle),
+            Flexible(child: Text(AppStrings.recentReports, style: AppTextStyles.sectionTitle)),
           ],
         ),
         AppGap.h16,

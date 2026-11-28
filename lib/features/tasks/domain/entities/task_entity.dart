@@ -46,7 +46,9 @@ enum TaskStatus {
   final String creatorName;
   final DateTime createdAt;
 
-
+  /// Project id (see TaskProjects), or null for "No project".
+  /// The tasks API does not send it yet (backend question 1.3).
+  final int? projectId;
 
   const TaskEntity({
     required this.id,
@@ -57,10 +59,9 @@ enum TaskStatus {
     required this.dueDate,
     required this.category,
     required this.assigneeName,
-
     required this.creatorName,
-    required this.createdAt
-  
+    required this.createdAt,
+    this.projectId,
   });
    bool get isOverdue {
     if (dueDate == null || status == TaskStatus.done) return false;
@@ -80,6 +81,7 @@ enum TaskStatus {
     assigneeName: assigneeName,
     creatorName: creatorName,
     createdAt: createdAt,
+    projectId: projectId,
     );
   }
  }

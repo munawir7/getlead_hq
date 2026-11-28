@@ -20,7 +20,15 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.onChanged,
     this.maxLines = 1,
+    this.fillColor = AppColors.fieldFill,
+    this.uppercaseLabel = true,
   });
+
+  /// Background of the input box (web forms use white).
+  final Color fillColor;
+
+  /// "MOBILE NUMBER" (login style) or "Title *" (web form style).
+  final bool uppercaseLabel;
 
   final TextEditingController controller;
   final String label;
@@ -41,7 +49,10 @@ class AppTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label.toUpperCase(), style: AppTextStyles.label),
+        Text(
+          uppercaseLabel ? label.toUpperCase() : label,
+          style: uppercaseLabel ? AppTextStyles.label : AppTextStyles.fieldLabel,
+        ),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
@@ -54,14 +65,14 @@ class AppTextField extends StatelessWidget {
           inputFormatters: inputFormatters,
           textInputAction: textInputAction,
           onChanged: onChanged,
-          style: const TextStyle(fontSize: 16),
+          style: AppTextStyles.input,
           decoration: InputDecoration(
             hintText: hint,
             counterText: '',
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             filled: true,
-            fillColor: AppColors.fieldFill,
+            fillColor: fillColor,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 18,

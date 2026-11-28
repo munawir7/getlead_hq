@@ -44,6 +44,32 @@ import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_recent_r
 import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_report_usecase.dart';
 import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
 
+import 'package:getlead_hq/features/assets/data/datasources/asset_sample_datasource.dart';
+import 'package:getlead_hq/features/assets/data/repositories/asset_repository_impl.dart';
+import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
+import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
+import 'package:getlead_hq/features/assets/presentation/providers/asset_dashboard_provider.dart';
+import 'package:getlead_hq/features/assets/domain/usecases/qr_usecases.dart';
+import 'package:getlead_hq/features/assets/presentation/providers/asset_list_provider.dart';
+import 'package:getlead_hq/features/assets/presentation/providers/qr_provider.dart';
+
+import 'package:getlead_hq/features/staff/data/datasources/attendance_sample_datasource.dart';
+import 'package:getlead_hq/features/staff/data/datasources/staff_sample_datasource.dart';
+import 'package:getlead_hq/features/staff/data/repositories/attendance_repository_impl.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/attendance_repository.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/dashboard_usecases.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/staff_dashboard_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/attendance_provider.dart';
+import 'package:getlead_hq/features/staff/data/repositories/staff_repository_impl.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/staff_repository.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/apply_leave_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/change_pin_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/get_leave_overview_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/get_my_profile_usecase.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/staff_profile_provider.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -139,6 +165,91 @@ class MyApp extends StatelessWidget {
               GetMyDailyReportUseCase(repository),
               GetMyRecentReportsUseCase(repository),
               SubmitDailyReportUseCase(repository),
+            );
+          },
+        ),
+
+        // ---- Staff (HR) ----
+        // Sample data until the HR API is known: replace
+        // StaffSampleDatasource with StaffApiDatasource here and set
+        // AppConfig.useStaffSampleData to false.
+        Provider<StaffRepository>(
+          create: (context) => StaffRepositoryImpl(
+            StaffSampleDatasource(context.read<TokenStorage>()),
+          ),
+        ),
+        ChangeNotifierProvider<StaffProfileProvider>(
+          create: (context) =>
+              StaffProfileProvider(
+                GetMyProfileUseCase(context.read<StaffRepository>()),
+                ChangePinUseCase(context.read<StaffRepository>()),
+              ),
+        ),
+        ChangeNotifierProvider<LeaveProvider>(
+          create: (context) {
+            final repository = context.read<StaffRepository>();
+            return LeaveProvider(
+              GetLeaveOverviewUseCase(repository),
+              ApplyLeaveUseCase(repository),
+            );
+          },
+        ),
+        Provider<AttendanceRepository>(
+          create: (_) => AttendanceRepositoryImpl(AttendanceSampleDatasource()),
+        ),
+        ChangeNotifierProvider<AttendanceProvider>(
+          create: (context) {
+            final repository = context.read<AttendanceRepository>();
+            return AttendanceProvider(
+              GetTodayAttendanceUseCase(repository),
+              GetAttendanceMonthUseCase(repository),
+              CheckInUseCase(repository),
+              CheckOutUseCase(repository),
+            );
+          },
+        ),
+        ChangeNotifierProvider<StaffDashboardProvider>(
+          create: (context) {
+            final attendance = context.read<AttendanceRepository>();
+            final staff = context.read<StaffRepository>();
+            return StaffDashboardProvider(
+              GetAttendanceMonthUseCase(attendance),
+              GetLeaveOverviewUseCase(staff),
+              GetYearlyAttendanceUseCase(attendance),
+              GetYearlyLeaveUseCase(staff),
+            );
+          },
+        ),
+
+        // ---- Assets ----
+        // Sample data until the Assets API is known: replace
+        // AssetSampleDatasource with AssetApiDatasource here and set
+        // AppConfig.useAssetSampleData to false.
+        Provider<AssetRepository>(
+          create: (context) => AssetRepositoryImpl(
+            AssetSampleDatasource(context.read<TokenStorage>()),
+          ),
+        ),
+        ChangeNotifierProvider<AssetDashboardProvider>(
+          create: (context) =>
+              AssetDashboardProvider(GetAssetDashboardUseCase(context.read<AssetRepository>())),
+        ),
+        ChangeNotifierProvider<QrProvider>(
+          create: (context) {
+            final repository = context.read<AssetRepository>();
+            return QrProvider(
+              GetQrLabelsUseCase(repository),
+              FindAssetByQrUseCase(repository),
+              MapQrUseCase(repository),
+            );
+          },
+        ),
+        ChangeNotifierProvider<AssetListProvider>(
+          create: (context) {
+            final repository = context.read<AssetRepository>();
+            return AssetListProvider(
+              GetAssetsUseCase(repository),
+              GetAssetFilterOptionsUseCase(repository),
             );
           },
         ),

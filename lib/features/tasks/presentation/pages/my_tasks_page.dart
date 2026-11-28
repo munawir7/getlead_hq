@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/widgets/app_error_view.dart';
 import 'package:getlead_hq/core/widgets/app_loader.dart';
+import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/task_detail_page.dart';
-import 'package:getlead_hq/features/tasks/presentation/widgets/task_card.dart';
 
 import '../widgets/task_summary_card.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
@@ -11,9 +13,10 @@ import 'package:provider/provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/dashboard_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/add_task_page.dart';
-import '../widgets/task_status_tabs.dart';
+import '../widgets/task_status_column.dart';
 import 'package:getlead_hq/core/widgets/app_search_field.dart';
 import '../widgets/priority_filter_menu.dart';
+import '../widgets/project_filter_menu.dart';
 import '../widgets/status_filter_menu.dart';
 
 class MyTasksPage extends StatefulWidget {
@@ -51,6 +54,7 @@ class _MyTasksPageState extends State<MyTasksPage> {
   Widget build(BuildContext context) {
     final summary = context.watch<DashboardProvider>().summary;
     final tasksProvider = context.watch<TasksProvider>();
+   // Uses the app's page background, the same as the Assets page.
    return Padding(
     padding: const EdgeInsets.all(AppSizes.pagePadding),
     child: RefreshIndicator(
@@ -61,40 +65,44 @@ class _MyTasksPageState extends State<MyTasksPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('My Tasks',
-                style: AppTextStyles.pageTitle,
+                // Title and count wrap to two lines on narrow screens
+                // instead of pushing the button off-screen.
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.end,
+                    children: [
+                      const Text(AppStrings.myTasks, style: AppTextStyles.pageTitle),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          AppStrings.taskCount(tasksProvider.tasks.length),
+                          style: AppTextStyles.pageCount,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-               AppGap.w8,
-                Padding(
-                  padding: EdgeInsetsGeometry.only(bottom: 4),
-                  child: Text('${tasksProvider.tasks.length} tasks', style: AppTextStyles.pageCount),
-        
-                ),
-                const Spacer(),
+                AppGap.w8,
                 FilledButton.icon(
                   onPressed: _openAddTask,
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add task'),
+                  label: const Text(AppStrings.addTask),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                         ),
-                         ),
-                         ),
+                      borderRadius: BorderRadius.circular(AppSizes.rowRadius),
+                    ),
+                  ),
+                ),
               ],
             ),
-           AppGap.h16,
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              mainAxisSpacing: AppSizes.gridSpacing,
-              crossAxisSpacing:  AppSizes.gridSpacing,
-              childAspectRatio: AppSizes.cardAspectRatio,
+            AppGap.h16,
+            // Equal-height rows that grow with the font size, instead of a
+            // fixed aspect ratio that overflows with large system text.
+            AppTwoColumnGrid(
               children: [
                 TaskSummaryCard(
                   label: 'OVERDUE', 
@@ -135,56 +143,64 @@ class _MyTasksPageState extends State<MyTasksPage> {
                  onChanged: tasksProvider.search),
               AppGap.h16,
               Consumer<TasksProvider>(
-  builder: (context, provider, _) => Wrap(
-    spacing: 8,
-    crossAxisAlignment: WrapCrossAlignment.center,
+  builder: (context, provider, _) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const StatusFilterMenu(),
-      const PriorityFilterMenu(),
+      // Status, Priority and Project share one row with equal widths.
+      const Row(
+        children: [
+          Expanded(child: StatusFilterMenu()),
+          AppGap.w8,
+          Expanded(child: PriorityFilterMenu()),
+          AppGap.w8,
+          Expanded(child: ProjectFilterMenu()),
+        ],
+      ),
+      // Shown only after the user picks a filter, like the web.
       if (provider.hasActiveFilters)
-        TextButton(
-          onPressed: provider.clearFilters,
-          child: const Text('Clear all'),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: provider.clearFilters,
+            child: const Text(AppStrings.clearAll, style: AppTextStyles.bodyMuted),
+          ),
         ),
-      ],
-    ),
+    ],
+  ),
    ),
-              AppGap.h16,
-              Consumer<TasksProvider>(
-                builder: (context, provider, _) => TaskStatusTabs(
-                  selectedStatus: provider.selectedStatus,
-                  counts: provider.statusCounts,
-                  onChanged: provider.changeStatus)),
               AppGap.h16,
               Consumer<TasksProvider>(
                 builder: (context, provider, _){
                   if (provider.isLoading){
-                    return const AppLoader();
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(child: AppLoader()),
+                    );
                   }
-                  if (provider.errorMessage != null){
-                    return Text(provider.errorMessage!);
+                  final error = provider.errorMessage;
+                  if (error != null){
+                    return AppErrorView(message: error, onRetry: _onRefresh);
                   }
-                  if (provider.tasks.isEmpty){
-                    return Text(provider.emptyMessage);
-                  }
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: provider.tasks.length,
-                    itemBuilder: (context, index){
-                      final task = provider.tasks[index];
-                      return TaskCard(
-                        task: task,
-                        onTap: () async {
-                          final dashboard = context.read<DashboardProvider>();
-                          await Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => TaskDetailPage(task: task)),
-                             );
-                          dashboard.loadSummary();
-                          tasksProvider.loadTasks(silent: true);
-                           },
-                        );
-                    });
+                  // The web board's four columns, stacked for the phone.
+                  // Every column is always shown; an empty one shows "—".
+                  final columns = provider.tasksByStatus;
+                  return Column(
+                    children: [
+                      for (final entry in columns.entries)
+                        TaskStatusColumn(
+                          status: entry.key,
+                          tasks: entry.value,
+                          onTapTask: (task) async {
+                            final dashboard = context.read<DashboardProvider>();
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => TaskDetailPage(task: task)),
+                            );
+                            dashboard.loadSummary();
+                            tasksProvider.loadTasks(silent: true);
+                          },
+                        ),
+                    ],
+                  );
                 })
           ],
         ),

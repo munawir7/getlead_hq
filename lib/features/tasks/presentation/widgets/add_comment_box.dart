@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -38,24 +39,13 @@ import 'package:getlead_hq/core/widgets/app_button.dart';
         FocusScope.of(context).unfocus();
       }
 
-      final messenger = ScaffoldMessenger.of(context);
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-          backgroundColor: ok ? AppColors.completedBg : AppColors.overdueBg,
-
-          content: Text(
-          ok
-              ? 'Comment posted'
-              : context.read<TaskDetailProvider>().actionError ??
-                  'Could not post comment. Please try again.',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: ok ? AppColors.completedText: AppColors.overdueText,
-          ),
-        ))
+      AppSnackBar.show(
+        context,
+        ok
+            ? 'Comment posted'
+            : context.read<TaskDetailProvider>().actionError ??
+                'Could not post comment. Please try again.',
+        isError: !ok,
       );
     }
 
@@ -76,7 +66,7 @@ import 'package:getlead_hq/core/widgets/app_button.dart';
                 decoration: InputDecoration(
                   hintText: 'Add a comment...',
                   filled: true,
-                  fillColor: AppColors.fieldFill,
+                  fillColor: AppColors.inputFill,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(color: AppColors.border)
