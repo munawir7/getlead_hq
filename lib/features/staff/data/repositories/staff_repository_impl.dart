@@ -43,4 +43,7 @@ class StaffRepositoryImpl implements StaffRepository {
       reason: reason,
     );
   }
+
+  @override
+  Future<void> cancelLeave(int id) => datasource.cancelLeave(id);
 }

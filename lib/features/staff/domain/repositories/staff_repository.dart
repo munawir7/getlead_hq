@@ -23,4 +23,7 @@ abstract class StaffRepository {
     required DateTime toDate,
     required String reason,
   });
+
+  /// Cancels one of my pending leave requests.
+  Future<void> cancelLeave(int id);
 }

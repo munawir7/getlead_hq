@@ -1,3 +1,4 @@
+import 'package:getlead_hq/core/utils/time_helper.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_comment_entity.dart';
 
 class TaskCommentModel extends TaskCommentEntity{
@@ -13,7 +14,7 @@ class TaskCommentModel extends TaskCommentEntity{
       id: json['id'],
       staffName: json['staff_name'] ?? '', 
       comment: json['comment'], 
-      createdAt: DateTime.parse(json['created_at']),
+      createdAt: parseApiDateTime(json['created_at']) ?? DateTime.now(),
       );
   }
 }

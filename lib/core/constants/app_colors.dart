@@ -14,7 +14,12 @@ abstract final class AppColors {
   /// (task description, comment cards, category chip).
   static const Color mutedSurface = Color(0xFFF3F4F6);
   static const Color border = Color(0xFFE2E8F0);
+
+  /// Skeleton loading: the grey shapes and the light that sweeps over them.
+  static const Color skeletonBase = Color(0xFFE9EDF2);
+  static const Color skeletonHighlight = Color(0xFFF8FAFC);
   static const Color error = Color(0xFFDC2626);
+  static const Color success = Color(0xFF16A34A);
   static const Color background = Color(0xFFFFF7F7);
   static const Color gradientStart = Color(0xFFFDECEC);
   static const Color gradientEnd = Color(0xFFEFF9F3);

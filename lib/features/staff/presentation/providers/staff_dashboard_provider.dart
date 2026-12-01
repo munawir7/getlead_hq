@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 
 import '../../domain/entities/attendance_summary_entity.dart';
@@ -10,7 +11,7 @@ import '../../domain/usecases/get_leave_overview_usecase.dart';
 /// Staff Section dashboard: four number cards and three charts.
 /// Each chart has its own month/year selector and loading state, so
 /// changing one chart never blanks the rest of the page.
-class StaffDashboardProvider extends ChangeNotifier {
+class StaffDashboardProvider extends ChangeNotifier with SafeChangeNotifier {
   static const int firstYear = 2025;
 
   final GetAttendanceMonthUseCase _getMonth;

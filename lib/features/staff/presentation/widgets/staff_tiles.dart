@@ -168,3 +168,78 @@ class StaffHighlightTile extends StatelessWidget {
     );
   }
 }
+
+/// Compact quick-action tile for the dashboard:
+///
+///   ┌────────────────┐
+///   │      (📄)      │
+///   │ Apply for Leave│
+///   └────────────────┘
+///
+/// The icon sits above the label, so the label gets the full tile width.
+/// The label stays on one line and shrinks slightly only when needed, so it
+/// is never cut off on small phones or with large system text.
+class StaffQuickAction extends StatelessWidget {
+  static const double _iconCircle = 36;
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  const StaffQuickAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppSizes.rowRadius);
+
+    return Material(
+      color: AppColors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: _iconCircle,
+                height: _iconCircle,
+                decoration: const BoxDecoration(
+                  color: AppColors.overdueBg,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 19, color: AppColors.primary),
+              ),
+              const SizedBox(height: 8),
+              // One line; shrinks a little only if it does not fit, so the
+              // whole label is always readable (never cut with "...").
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.dark,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

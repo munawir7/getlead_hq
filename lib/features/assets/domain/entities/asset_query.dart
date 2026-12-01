@@ -5,6 +5,7 @@ class AssetFilter {
   final String query;
   final String? type;
   final AssetStatus? status;
+  /// Owner key from [AssetFilterOptions.owners] (the staff id for the API).
   final String? owner;
 
   const AssetFilter({this.query = '', this.type, this.status, this.owner});
@@ -46,7 +47,10 @@ class AssetPage {
 /// Values for the Type and Owner filter dropdowns.
 class AssetFilterOptions {
   final List<String> types;
-  final List<String> owners;
+
+  /// Owner key -> name shown. The key is what [AssetFilter.owner] holds and
+  /// what is sent to the server (the staff id for the live API).
+  final Map<String, String> owners;
 
   const AssetFilterOptions({required this.types, required this.owners});
 }

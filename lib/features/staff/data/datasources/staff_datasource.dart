@@ -4,9 +4,8 @@ import '../../domain/entities/staff_profile_entity.dart';
 
 /// Source of HR Staff Section data.
 ///
-/// Today only [StaffSampleDatasource] implements this. When the HR API is
-/// known, add `StaffApiDatasource` (Dio + safeApiCall + models with
-/// fromJson that extend the entities) and switch it in main.dart.
+/// [StaffApiDatasource] (live API, connected part by part) and
+/// [StaffSampleDatasource] (sample data) implement this.
 abstract class StaffDatasource {
   Future<StaffProfileEntity> getMyProfile();
 
@@ -24,4 +23,7 @@ abstract class StaffDatasource {
     required DateTime toDate,
     required String reason,
   });
+
+  /// Cancels one of my pending leave requests.
+  Future<void> cancelLeave(int id);
 }

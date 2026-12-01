@@ -7,11 +7,15 @@ class AttendanceRecordEntity {
   final DateTime? checkOut;
   final AttendanceStatus status;
 
+  /// HR note for the day, for example "LATE ARRIVAL".
+  final String? remarks;
+
   const AttendanceRecordEntity({
     required this.date,
     required this.checkIn,
     required this.checkOut,
     required this.status,
+    this.remarks,
   });
 
   /// Worked time, or null until both check in and check out exist.

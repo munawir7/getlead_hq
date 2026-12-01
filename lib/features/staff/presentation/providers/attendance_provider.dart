@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 
 import '../../domain/entities/attendance_record_entity.dart';
@@ -8,7 +9,7 @@ import '../../domain/entities/attendance_summary_entity.dart';
 import '../../domain/entities/today_attendance_entity.dart';
 import '../../domain/usecases/attendance_usecases.dart';
 
-class AttendanceProvider extends ChangeNotifier {
+class AttendanceProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetTodayAttendanceUseCase _getToday;
   final GetAttendanceMonthUseCase _getMonth;
   final CheckInUseCase _checkIn;

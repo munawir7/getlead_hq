@@ -10,6 +10,7 @@ import 'package:getlead_hq/features/staff/data/repositories/staff_repository_imp
 import 'package:getlead_hq/features/staff/domain/entities/leave_balance_entity.dart';
 import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/apply_leave_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/cancel_leave_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/change_pin_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/get_leave_overview_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/get_my_profile_usecase.dart';
@@ -24,7 +25,7 @@ const _storage = TokenStorage(FlutterSecureStorage());
   final repository = StaffRepositoryImpl(StaffSampleDatasource(_storage));
   return (
     profile: StaffProfileProvider(GetMyProfileUseCase(repository), ChangePinUseCase(repository)),
-    leave: LeaveProvider(GetLeaveOverviewUseCase(repository), ApplyLeaveUseCase(repository)),
+    leave: LeaveProvider(GetLeaveOverviewUseCase(repository), ApplyLeaveUseCase(repository), CancelLeaveUseCase(repository)),
   );
 }
 

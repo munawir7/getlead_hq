@@ -1,18 +1,21 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 
 import '../../domain/entities/leave_balance_entity.dart';
 import '../../domain/entities/leave_request_entity.dart';
 import '../../domain/usecases/apply_leave_usecase.dart';
+import '../../domain/usecases/cancel_leave_usecase.dart';
 import '../../domain/usecases/get_leave_overview_usecase.dart';
 
-class LeaveProvider extends ChangeNotifier {
+class LeaveProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetLeaveOverviewUseCase _getOverview;
   final ApplyLeaveUseCase _applyLeave;
+  final CancelLeaveUseCase _cancelLeave;
 
-  LeaveProvider(this._getOverview, this._applyLeave);
+  LeaveProvider(this._getOverview, this._applyLeave, this._cancelLeave);
 
   List<LeaveBalanceEntity> _balances = [];
   List<LeaveRequestEntity> _requests = [];
@@ -26,6 +29,9 @@ class LeaveProvider extends ChangeNotifier {
   bool _isApplying = false;
   String? _actionError;
 
+  /// Id of the request being cancelled (its Cancel button shows a spinner).
+  int? _cancellingId;
+
   List<LeaveBalanceEntity> get balances => _balances;
   bool get isLoading => _isLoading;
   String? get error => _error;
@@ -33,6 +39,7 @@ class LeaveProvider extends ChangeNotifier {
   bool get hasAnyRequests => _requests.isNotEmpty;
   bool get isApplying => _isApplying;
   String? get actionError => _actionError;
+  int? get cancellingId => _cancellingId;
 
   int get totalUsed => _balances.fold(0, (sum, b) => sum + b.used);
   int get totalAllowance => _balances.fold(0, (sum, b) => sum + b.total);
@@ -169,6 +176,27 @@ class LeaveProvider extends ChangeNotifier {
       return false;
     } finally {
       _isApplying = false;
+      notifyListeners();
+    }
+  }
+
+  /// Cancels a pending request, then reloads the balances and the list.
+  Future<bool> cancelLeave(LeaveRequestEntity request) async {
+    if (_cancellingId != null) return false;
+
+    _cancellingId = request.id;
+    _actionError = null;
+    notifyListeners();
+
+    try {
+      await _cancelLeave(request);
+      await load(silent: true);
+      return true;
+    } catch (e) {
+      _actionError = AppException.messageOf(e);
+      return false;
+    } finally {
+      _cancellingId = null;
       notifyListeners();
     }
   }

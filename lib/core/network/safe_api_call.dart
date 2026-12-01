@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../constants/app_strings.dart';
 import '../error/app_exception.dart';
@@ -17,16 +18,20 @@ Future<T> safeApiCall<T>(
     rethrow;
   } on DioException catch (e) {
     throw mapDioException(e, unauthorizedMessage: unauthorizedMessage);
-  } catch (_) {
-    // Unexpected JSON shape or parsing problem.
+  } catch (e) {
+    // Unexpected JSON shape or parsing problem. Only the error type is
+    // logged (debug builds only): never the reply, which holds user data.
+    if (kDebugMode) debugPrint('safeApiCall: unexpected ${e.runtimeType}');
     throw const AppException(AppStrings.unknowError);
   }
 }
 
 /// Converts a Dio error into a user-friendly [AppException].
 ///
-/// The server message (`error` or `message` in the JSON body) wins when
-/// present, for example "Admin only".
+/// The server message (`error` or `message` in the JSON body) is shown when
+/// it is a short, plain sentence (for example "Admin only"). Server errors
+/// (5xx), HTML pages and long technical text (stack traces, SQL) are never
+/// shown; the user gets a general message instead.
 AppException mapDioException(
   DioException e, {
   String unauthorizedMessage = AppStrings.sessionExpired,
@@ -38,11 +43,18 @@ AppException mapDioException(
       return const AppException(AppStrings.timeout);
     case DioExceptionType.connectionError:
       return const AppException(AppStrings.noInternet);
+    case DioExceptionType.badCertificate:
+      return const AppException(AppStrings.insecureConnection);
     default:
       break;
   }
 
   final status = e.response?.statusCode;
+
+  if (status != null && status >= 500) {
+    return AppException(AppStrings.serverError, statusCode: status);
+  }
+
   final serverMessage = _serverMessage(e.response?.data);
 
   if (status == 401) {
@@ -51,15 +63,24 @@ AppException mapDioException(
   if (serverMessage != null) {
     return AppException(serverMessage, statusCode: status);
   }
-  if (status != null && status >= 500) {
-    return AppException(AppStrings.serverError, statusCode: status);
-  }
   return AppException(AppStrings.unknowError, statusCode: status);
 }
+
+/// Longest server message shown as it is; anything longer is technical.
+const int _maxServerMessageLength = 200;
+
+final RegExp _technicalText = RegExp(
+  r'<[a-z!/]|SQLSTATE|Exception|Stack trace|\.php|\bat line\b',
+  caseSensitive: false,
+);
 
 String? _serverMessage(dynamic data) {
   if (data is! Map) return null;
   final value = data['error'] ?? data['message'];
-  if (value is String && value.trim().isNotEmpty) return value.trim();
-  return null;
+  if (value is! String) return null;
+  final text = value.trim();
+  if (text.isEmpty || text.length > _maxServerMessageLength || _technicalText.hasMatch(text)) {
+    return null;
+  }
+  return text;
 }

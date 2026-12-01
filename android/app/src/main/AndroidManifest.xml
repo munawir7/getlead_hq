@@ -2,15 +2,17 @@
     <!-- Needed in release builds; debug builds add it automatically, so a
          missing permission only shows up in the release APK. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Scanning asset QR labels. Not required, so phones without a camera
-         can still install the app. -->
-    <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
+    <!-- Security: no backups of app data (the login is in secure storage)
+         and HTTPS only. -->
     <application
         android:label="Getlead HQ"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -9,6 +9,7 @@ import 'package:getlead_hq/features/staff/data/datasources/staff_sample_datasour
 import 'package:getlead_hq/features/staff/data/repositories/attendance_repository_impl.dart';
 import 'package:getlead_hq/features/staff/data/repositories/staff_repository_impl.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/apply_leave_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/cancel_leave_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/change_pin_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/dashboard_usecases.dart';
@@ -35,6 +36,7 @@ class StaffTestProviders {
   late final leave = LeaveProvider(
     GetLeaveOverviewUseCase(staffRepository),
     ApplyLeaveUseCase(staffRepository),
+    CancelLeaveUseCase(staffRepository),
   );
   late final attendance = AttendanceProvider(
     GetTodayAttendanceUseCase(attendanceRepository),

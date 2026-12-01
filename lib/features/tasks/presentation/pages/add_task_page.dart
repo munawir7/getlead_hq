@@ -11,6 +11,7 @@ import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_dropdown.dart';
 import 'package:getlead_hq/core/widgets/app_text_field.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
+import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 
  class AddTaskPage extends StatefulWidget{
     const AddTaskPage({super.key});
@@ -62,7 +63,8 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
         priority: _priority,
         category: _category,
         dueDate: _dueDate,
-        projectId: _projectId,
+        // Only an admin can set the project.
+        projectId: context.read<HomeProvider>().isAdmin ? _projectId : null,
       );
       if (!mounted) return;
 
@@ -155,19 +157,23 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
                               }, 
                               onChanged: (c) => setState(() => _category =c),
                             ),
-                            const SizedBox(height: 16),
-                            AppDropdown<int?>(
-                              label: 'Project',
-                              fillColor: AppColors.inputFill,
-                              uppercaseLabel: false,
-                              value: _projectId,
-                              // Same list as the My Tasks "Project" filter.
-                              items: const {
-                                null: '— None —',
-                                ...TaskProjects.all,
-                              },
+                            // Only an admin can set the project (backend rule);
+                            // staff tasks are sent with project_id null.
+                            if (context.select<HomeProvider, bool>((h) => h.isAdmin)) ...[
+                              const SizedBox(height: 16),
+                              AppDropdown<int?>(
+                                label: 'Project',
+                                fillColor: AppColors.inputFill,
+                                uppercaseLabel: false,
+                                value: _projectId,
+                                // Same list as the My Tasks "Project" filter.
+                                items: const {
+                                  null: '— None —',
+                                  ...TaskProjects.all,
+                                },
                                 onChanged: (p) => setState(() => _projectId = p),
-                                ),
+                              ),
+                            ],
                             const SizedBox(height: 24),
                             AppButton(
                               label: 'Create Task', 

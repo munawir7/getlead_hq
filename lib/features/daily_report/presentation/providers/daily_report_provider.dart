@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 
 import '../../domain/entities/daily_report_entity.dart';
@@ -9,7 +10,7 @@ import '../../domain/usecases/submit_daily_report_usecase.dart';
 /// Result of looking up my report for a date before opening the form.
 typedef ReportLookup = ({bool ok, DailyReportEntity? report});
 
-class DailyReportProvider extends ChangeNotifier {
+class DailyReportProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetMyDailyReportUseCase _getMyReport;
   final GetMyRecentReportsUseCase _getMyRecentReports;
   final SubmitDailyReportUseCase _submitReport;

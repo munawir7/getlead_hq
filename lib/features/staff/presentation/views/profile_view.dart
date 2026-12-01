@@ -10,11 +10,11 @@ import '../../../../core/utils/name_helper.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_two_column_grid.dart';
 import '../../domain/entities/staff_profile_entity.dart';
 import '../providers/staff_profile_provider.dart';
 import '../widgets/change_pin_dialog.dart';
+import '../widgets/staff_skeletons.dart';
 import '../widgets/staff_tiles.dart';
 
 class ProfileView extends StatelessWidget {
@@ -26,10 +26,7 @@ class ProfileView extends StatelessWidget {
     final profile = provider.profile;
 
     if (provider.isLoading && profile == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: AppFullScreenLoader(),
-      );
+      return const StaffSkeleton(StaffSkeletonLayout.profile);
     }
     final error = provider.error;
     if (error != null && profile == null) {

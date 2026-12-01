@@ -1,3 +1,4 @@
+import 'package:getlead_hq/core/utils/time_helper.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_history_entity.dart';
 
 class TaskHistoryModel extends TaskHistoryEntity{
@@ -15,7 +16,7 @@ class TaskHistoryModel extends TaskHistoryEntity{
       staffName: json['staff_name'] ?? '', 
       action: json['action'] ?? '',
       newValue: json['new_value']?.toString(), 
-      createdAt: DateTime.parse(json['created_at']),
+      createdAt: parseApiDateTime(json['created_at']) ?? DateTime.now(),
       );
   }
 }

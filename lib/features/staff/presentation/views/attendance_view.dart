@@ -11,11 +11,12 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_compact_dropdown.dart';
 import '../../../../core/widgets/app_dialog.dart';
 import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_loader.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_two_column_grid.dart';
 import '../providers/attendance_provider.dart';
 import '../widgets/attendance_widgets.dart';
+import '../widgets/staff_skeletons.dart';
 
 class AttendanceView extends StatelessWidget {
   const AttendanceView({super.key});
@@ -54,10 +55,7 @@ class AttendanceView extends StatelessWidget {
     if (!provider.hasLoaded) {
       final error = provider.error;
       if (error != null) return AppErrorView(message: error, onRetry: provider.load);
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: AppFullScreenLoader(),
-      );
+      return const StaffSkeleton(StaffSkeletonLayout.attendance);
     }
 
     return Column(
@@ -150,9 +148,13 @@ class AttendanceView extends StatelessWidget {
 
   Widget _historyBody(BuildContext context, AttendanceProvider provider) {
     if (provider.isLoadingHistory) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: AppLoader()),
+      return AppShimmer(
+        child: Column(
+          children: [
+            for (var i = 0; i < 3; i++)
+              const Padding(padding: EdgeInsets.only(bottom: 14), child: AppSkeletonListTile()),
+          ],
+        ),
       );
     }
     final error = provider.historyError;

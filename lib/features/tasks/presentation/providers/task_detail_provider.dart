@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import '../../domain/entities/task_detail_entity.dart';
 import '../../domain/usecases/get_task_detail_usecase.dart';
@@ -6,7 +7,7 @@ import '../../domain/usecases/update_task_usecase.dart';
 import '../../domain/entities/task_entity.dart';
 import '../../domain/usecases/add_comment_usecase.dart';
 
- class TaskDetailProvider extends ChangeNotifier{
+ class TaskDetailProvider extends ChangeNotifier with SafeChangeNotifier {
    final GetTaskDetailUsecase getTaskDetailUsecase;
    final UpdateTaskUsecase updateTaskUseCase;
    final AddCommentUseCase addCommentUseCase;
@@ -30,21 +31,37 @@ import '../../domain/usecases/add_comment_usecase.dart';
    bool get isLoading => _isLoading; 
    String? get errorMessage => _errorMessage;
 
+   /// The task this provider is showing. One provider serves every task
+   /// page, so a late answer for a task that is no longer open is dropped
+   /// (it must never appear on another task's page).
+   int? _taskId;
+
+   /// Increases with every load, so only the newest answer is kept.
+   int _loadId = 0;
+
    Future<void> loadDetail(int id, {bool silent = false}) async {
-    if (!silent){
-    _detail = null;
-    _isLoading = true;
+    final loadId = ++_loadId;
+    // A silent refresh of another task still starts from a blank page.
+    final fresh = !silent || _taskId != id;
+    if (fresh) {
+      _detail = null;
+      _isLoading = true;
     }
+    _taskId = id;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _detail = await getTaskDetailUsecase(id);
+      final detail = await getTaskDetailUsecase(id);
+      if (loadId != _loadId) return;
+      _detail = detail;
     } catch (e) {
-       if (!silent) _errorMessage = AppException.messageOf(e);
-    }finally {
-      _isLoading = false;
-      notifyListeners();
+      if (loadId == _loadId && fresh) _errorMessage = AppException.messageOf(e);
+    } finally {
+      if (loadId == _loadId) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
    }
   
@@ -56,7 +73,7 @@ import '../../domain/usecases/add_comment_usecase.dart';
    } 
    ) async {
     final old = _detail;
-    if (old == null) return false;
+    if (old == null || _taskId != id) return false;
     _actionError = null;
 
     _detail = TaskDetailEntity(
@@ -74,7 +91,7 @@ import '../../domain/usecases/add_comment_usecase.dart';
         return true;
       } catch (e) {
         _actionError = AppException.messageOf(e);
-        _detail = old;
+        if (_taskId == id) _detail = old;
         notifyListeners();
         return false;
       }
@@ -82,7 +99,7 @@ import '../../domain/usecases/add_comment_usecase.dart';
    }
    Future<bool> addComment (int id, String text) async{
        final comment = text.trim();
-       if (comment.isEmpty) return false;
+       if (comment.isEmpty || _isPosting) return false;
 
        _isPosting = true;
        _actionError = null;

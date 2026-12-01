@@ -18,6 +18,9 @@ class _FakeTokenStorage extends TokenStorage {
 
   @override
   Future<String?> readStaffName() async => 'Munawir C';
+
+  @override
+  Future<String?> readStaffRole() async => 'junior_flutter_developer';
 }
 
 class _FakeDatasource extends DailyReportRemoteDatasource {
@@ -35,8 +38,9 @@ class _FakeDatasource extends DailyReportRemoteDatasource {
   }
 }
 
-DailyReportModel _report(String date, String name) => DailyReportModel.fromJson(
-      {'id': 1, 'name': name, 'role': 'dev', 'report_data': '{"tasks":"t"}', 'time': '17:54:00'},
+DailyReportModel _report(String date, String name, {String role = 'dev', String tasks = 't'}) =>
+    DailyReportModel.fromJson(
+      {'id': 1, 'name': name, 'role': role, 'report_data': '{"tasks":"$tasks"}', 'time': '5:30 PM'},
       date: date,
     );
 
@@ -50,7 +54,7 @@ void main() {
         'name': 'Munawir C',
         'role': 'dev',
         'report_data': '{"tasks":"Built login","decisions":"Use Provider","notes":"-"}',
-        'time': '17:54:00',
+        'time': '5:30 PM',
       }, date: '2026-11-24');
 
       expect(model.tasks, 'Built login');
@@ -69,7 +73,15 @@ void main() {
   });
 
   group('formatReportTime', () {
-    test('formats the common API time shapes', () {
+    test('shows the 12-hour time the report summary sends', () {
+      expect(formatReportTime('5:30 PM'), '5:30 PM');
+      expect(formatReportTime('01:00 PM'), '01:00 PM');
+      expect(formatReportTime(' 5: 30pm '), '5:30 PM');
+      expect(formatReportTime('9:05 a.m.'), '9:05 AM');
+      expect(formatReportTime('13:30 PM'), '13:30 PM'); // invalid: left as sent
+    });
+
+    test('still converts other time shapes', () {
       expect(formatReportTime('17:54:00'), '05:54 PM');
       expect(formatReportTime('09:05'), '09:05 AM');
       expect(formatReportTime('2026-11-24 17:54:00'), '05:54 PM');
@@ -115,6 +127,49 @@ void main() {
       );
 
       expect(repo.getMyRecentReports(days: 2), throwsA(isA<AppException>()));
+    });
+  });
+
+  group('DailyReportRepositoryImpl.getMyReport (same name → check role)', () {
+    final today = toApiDate(DateTime.now());
+
+    DailyReportRepositoryImpl repoWith(List<DailyReportModel> rows) =>
+        DailyReportRepositoryImpl(_FakeDatasource({today: rows}), _FakeTokenStorage());
+
+    test('a unique name is found even if the role text differs', () async {
+      final repo = repoWith([
+        _report(today, 'Someone Else', role: 'junior_flutter_developer'),
+        _report(today, 'Munawir C', role: 'dev', tasks: 'mine'),
+      ]);
+
+      expect((await repo.getMyReport(today))?.tasks, 'mine');
+    });
+
+    test('two people with my name: picks the one with my role', () async {
+      final repo = repoWith([
+        _report(today, 'Munawir C', role: 'sales_rep', tasks: 'salesman'),
+        _report(today, ' munawir c', role: 'Junior_Flutter_Developer', tasks: 'mine'),
+      ]);
+
+      expect((await repo.getMyReport(today))?.tasks, 'mine');
+    });
+
+    test('same name and same role: shows nothing rather than a wrong report', () async {
+      final repo = repoWith([
+        _report(today, 'Munawir C', role: 'junior_flutter_developer', tasks: 'a'),
+        _report(today, 'Munawir C', role: 'junior_flutter_developer', tasks: 'b'),
+      ]);
+
+      expect(await repo.getMyReport(today), isNull);
+    });
+
+    test('same name but none with my role: shows nothing', () async {
+      final repo = repoWith([
+        _report(today, 'Munawir C', role: 'sales_rep'),
+        _report(today, 'Munawir C', role: 'support'),
+      ]);
+
+      expect(await repo.getMyReport(today), isNull);
     });
   });
 }

@@ -11,20 +11,17 @@ import 'package:getlead_hq/features/assets/data/datasources/asset_sample_datasou
 import 'package:getlead_hq/features/assets/data/repositories/asset_repository_impl.dart';
 import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
 import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
-import 'package:getlead_hq/features/assets/presentation/pages/asset_list_page.dart';
+import 'package:getlead_hq/features/assets/presentation/pages/asset_detail_page.dart';
 import 'package:getlead_hq/features/assets/presentation/pages/assets_page.dart';
 import 'package:getlead_hq/features/assets/presentation/providers/asset_dashboard_provider.dart';
 import 'package:getlead_hq/features/assets/presentation/providers/asset_list_provider.dart';
 import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
-import 'package:getlead_hq/features/assets/domain/usecases/qr_usecases.dart';
-import 'package:getlead_hq/features/assets/presentation/providers/qr_provider.dart';
 import 'package:getlead_hq/features/assets/presentation/widgets/asset_widgets.dart';
+import 'package:getlead_hq/features/assets/presentation/widgets/my_assets_widgets.dart';
+import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 
 AssetRepositoryImpl _repository() =>
     AssetRepositoryImpl(AssetSampleDatasource(const TokenStorage(FlutterSecureStorage())));
-
-QrProvider _qrProvider(AssetRepositoryImpl repo) =>
-    QrProvider(GetQrLabelsUseCase(repo), FindAssetByQrUseCase(repo), MapQrUseCase(repo));
 
 AssetListProvider _listProvider([AssetRepositoryImpl? repo]) {
   final r = repo ?? _repository();
@@ -32,7 +29,8 @@ AssetListProvider _listProvider([AssetRepositoryImpl? repo]) {
 }
 
 void main() {
-  setUp(() => FlutterSecureStorage.setMockInitialValues({'staff_name': 'Test User'}));
+  // The company overview and charts are for admins.
+  setUp(() => FlutterSecureStorage.setMockInitialValues({'staff_name': 'Test User', 'staff_role': 'admin'}));
 
   group('formatInrCompact', () {
     test('uses lakh and crore like the web', () {
@@ -47,7 +45,7 @@ void main() {
   group('Asset summary', () {
     test('counts add up and My Assets contains the user\'s asset', () async {
       final dashboard = await GetAssetDashboardUseCase(_repository())();
-      final s = dashboard.summary;
+      final s = dashboard.summary!;
 
       expect(s.byType.fold<int>(0, (sum, e) => sum + e.value), s.totalAssets);
       expect(s.byStatus.values.fold<int>(0, (sum, v) => sum + v), s.totalAssets);
@@ -122,11 +120,15 @@ void main() {
             Provider<AssetRepository>.value(value: repo),
             ChangeNotifierProvider(create: (_) => AssetDashboardProvider(GetAssetDashboardUseCase(repo))),
             ChangeNotifierProvider(create: (_) => _listProvider(repo)),
-            ChangeNotifierProvider(create: (_) => _qrProvider(repo)),
+            ChangeNotifierProvider(create: (_) => HomeProvider(const TokenStorage(FlutterSecureStorage()))..start()),
           ],
           child: MaterialApp(home: Scaffold(body: home)),
         ),
       );
+      await tester.pumpAndSettle();
+      // The role arrives after the first frame and the page loads again for
+      // the admin view; let that second (sample-delayed) load finish too.
+      await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
     }
 
@@ -148,7 +150,7 @@ void main() {
     testWidgets('tapping the donut or a legend row shows "Status: n (x%)"', (tester) async {
       await pump(tester, const AssetsPage());
       final dashboard = await tester.runAsync(() => GetAssetDashboardUseCase(_repository())());
-      final byStatus = dashboard!.summary.byStatus;
+      final byStatus = dashboard!.summary!.byStatus;
       final total = byStatus.values.fold<int>(0, (s, v) => s + v);
       String share(AssetStatus s) =>
           AppStrings.statusShare(s.label, byStatus[s]!, byStatus[s]! * 100 / total);
@@ -164,7 +166,7 @@ void main() {
       expect(find.text(share(AssetStatus.active)), findsOneWidget);
 
       // Thin slices are easier from the legend.
-      await tester.tap(find.textContaining(AssetStatus.inRepair.label));
+      await tester.tap(find.textContaining('${AssetStatus.inRepair.label} ·')); // the legend row, not a card badge
       await tester.pump();
       expect(find.text(share(AssetStatus.inRepair)), findsOneWidget);
       expect(find.text(share(AssetStatus.active)), findsNothing);
@@ -179,7 +181,7 @@ void main() {
       // Real clock: the sample data has a short delay that the paused test
       // clock would otherwise never finish.
       final dashboard = await tester.runAsync(() => GetAssetDashboardUseCase(_repository())());
-      final top = dashboard!.summary.byType.first; // biggest type is the first bar
+      final top = dashboard!.summary!.byType.first; // biggest type is the first bar
 
       // The chart is below the screen; scroll to it before picking a bar.
       await tester.scrollUntilVisible(find.byType(AssetsByTypeChart), 300);
@@ -202,21 +204,20 @@ void main() {
       expect(find.textContaining(AppStrings.assetCount(top.value)), findsNothing);
     });
 
-    testWidgets('list loads more on scroll and opens details on tap', (tester) async {
-      await pump(tester, const AssetListPage());
-      final list = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable));
+    testWidgets('tapping one of My Assets opens its details', (tester) async {
+      await pump(tester, const AssetsPage());
+      final page = find.byType(Scrollable).first;
 
-      // Scrolling to the end loads the next pages until all 60 are shown.
-      final allShown = find.text(AppStrings.showingRange(60, 60));
-      await tester.scrollUntilVisible(allShown, 600, scrollable: list, maxScrolls: 100);
-      expect(allShown, findsOneWidget);
+      final card = find.byType(MyAssetCard);
+      await tester.scrollUntilVisible(card, 300, scrollable: page);
+      await tester.ensureVisible(card.first);
+      await tester.pumpAndSettle();
+      await tester.tap(card.first);
+      await tester.pumpAndSettle();
 
-      await tester.drag(find.byType(ListView), const Offset(0, 20000));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(AssetCard).first);
-      await tester.pumpAndSettle();
       // Opens the full detail page.
-      expect(find.text(AppStrings.serialShort.toUpperCase()), findsOneWidget);
+      expect(find.byType(AssetDetailPage), findsOneWidget);
+      expect(find.text(AppStrings.brand.toUpperCase()), findsOneWidget);
     });
   });
 }

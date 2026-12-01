@@ -15,22 +15,34 @@ import 'period_selectors.dart';
 
 extension AttendanceStatusX on AttendanceStatus {
   String get label => switch (this) {
-        AttendanceStatus.present => AppStrings.present,
-        AttendanceStatus.absent => AppStrings.absent,
-        AttendanceStatus.leave => AppStrings.leave,
-        AttendanceStatus.halfDay => AppStrings.halfDay,
-      };
+    AttendanceStatus.present => AppStrings.present,
+    AttendanceStatus.absent => AppStrings.absent,
+    AttendanceStatus.leave => AppStrings.leave,
+    AttendanceStatus.halfDay => AppStrings.halfDay,
+  };
 
   Color get color => switch (this) {
-        AttendanceStatus.present => AppColors.present,
-        AttendanceStatus.absent => AppColors.absent,
-        AttendanceStatus.leave => AppColors.onLeave,
-        AttendanceStatus.halfDay => AppColors.halfDay,
-      };
+    AttendanceStatus.present => AppColors.present,
+    AttendanceStatus.absent => AppColors.absent,
+    AttendanceStatus.leave => AppColors.onLeave,
+    AttendanceStatus.halfDay => AppColors.halfDay,
+  };
+
+  /// "Marked present today", shown when the day is already marked.
+  String get markedTodayText => switch (this) {
+    AttendanceStatus.present => AppStrings.markedPresentToday,
+    AttendanceStatus.halfDay => AppStrings.markedHalfDayToday,
+    AttendanceStatus.absent => AppStrings.markedAbsentToday,
+    AttendanceStatus.leave => AppStrings.onLeaveToday,
+  };
 }
 
 /// Today's date with Check In / Check Out. The next possible action is the
 /// filled button; the other one is disabled.
+///
+/// When the day is already marked without a check in time (by HR or the
+/// attendance device), the buttons are replaced by "Marked present today":
+/// the server would refuse a check in anyway.
 class TodayAttendanceCard extends StatelessWidget {
   final TodayAttendanceEntity today;
   final bool isMarking;
@@ -54,53 +66,68 @@ class TodayAttendanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(AppStrings.todaysAttendance, style: AppTextStyles.sectionTitle),
+          const Text(
+            AppStrings.todaysAttendance,
+            style: AppTextStyles.sectionTitle,
+          ),
           AppGap.h8,
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textMuted),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 16,
+                color: AppColors.textMuted,
+              ),
               AppGap.w8,
-              Expanded(child: Text(formatFullDate(today.date), style: AppTextStyles.bodyMuted)),
+              Expanded(
+                child: Text(
+                  formatFullDate(today.date),
+                  style: AppTextStyles.bodyMuted,
+                ),
+              ),
             ],
           ),
           AppGap.h16,
-          Row(
-            children: [
-              Expanded(
-                child: today.canCheckIn
-                    ? AppButton(
-                        expanded: false,
-                        label: AppStrings.checkIn,
-                        trailingIcon: Icons.login,
-                        backgroundColor: AppColors.checkIn,
-                        isLoading: isMarking,
-                        onPressed: onCheckIn,
-                      )
-                    : const AppSecondaryButton(
-                        label: AppStrings.checkIn,
-                        leadingIcon: Icons.login,
-                        onPressed: null,
-                      ),
-              ),
-              AppGap.w8,
-              Expanded(
-                child: today.canCheckOut
-                    ? AppButton(
-                        expanded: false,
-                        label: AppStrings.checkOut,
-                        trailingIcon: Icons.logout,
-                        backgroundColor: AppColors.primary,
-                        isLoading: isMarking,
-                        onPressed: onCheckOut,
-                      )
-                    : const AppSecondaryButton(
-                        label: AppStrings.checkOut,
-                        leadingIcon: Icons.logout,
-                        onPressed: null,
-                      ),
-              ),
-            ],
-          ),
+          if (today.isMarkedWithoutCheckIn)
+            _MarkedToday(status: today.status!)
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: today.canCheckIn
+                      ? AppButton(
+                          expanded: false,
+                          label: AppStrings.checkIn,
+                          trailingIcon: Icons.login,
+                          backgroundColor: AppColors.checkIn,
+                          isLoading: isMarking,
+                          onPressed: onCheckIn,
+                        )
+                      : const AppSecondaryButton(
+                          label: AppStrings.checkIn,
+                          leadingIcon: Icons.login,
+                          onPressed: null,
+                        ),
+                ),
+                AppGap.w8,
+                Expanded(
+                  child: today.canCheckOut
+                      ? AppButton(
+                          expanded: false,
+                          label: AppStrings.checkOut,
+                          trailingIcon: Icons.logout,
+                          backgroundColor: AppColors.primary,
+                          isLoading: isMarking,
+                          onPressed: onCheckOut,
+                        )
+                      : const AppSecondaryButton(
+                          label: AppStrings.checkOut,
+                          leadingIcon: Icons.logout,
+                          onPressed: null,
+                        ),
+                ),
+              ],
+            ),
           if (checkIn != null) ...[
             AppGap.h12,
             _TimeLine(
@@ -114,7 +141,8 @@ class TodayAttendanceCard extends StatelessWidget {
             _TimeLine(
               icon: Icons.logout,
               color: AppColors.primary,
-              text: '${AppStrings.checkedOutAt} ${formatClock(checkOut)}'
+              text:
+                  '${AppStrings.checkedOutAt} ${formatClock(checkOut)}'
                   '${checkIn != null ? '  ·  ${formatDuration(checkOut.difference(checkIn))}' : ''}',
             ),
           ],
@@ -129,7 +157,11 @@ class _TimeLine extends StatelessWidget {
   final Color color;
   final String text;
 
-  const _TimeLine({required this.icon, required this.color, required this.text});
+  const _TimeLine({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +202,11 @@ class AttendanceStatTile extends StatelessWidget {
         children: [
           Text(value, style: AppTextStyles.statValue.copyWith(color: color)),
           AppGap.h4,
-          Text(label, textAlign: TextAlign.center, style: AppTextStyles.bodyMuted),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMuted,
+          ),
         ],
       ),
     );
@@ -179,7 +215,15 @@ class AttendanceStatTile extends StatelessWidget {
 
 /// Month grid with a coloured circle for each day that has a record.
 class AttendanceCalendar extends StatelessWidget {
-  static const List<String> _weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  static const List<String> _weekdays = [
+    'Sun',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+  ];
 
   final DateTime month;
   final Map<int, AttendanceStatus> statusByDay;
@@ -208,7 +252,10 @@ class AttendanceCalendar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(AppStrings.attendanceCalendar, style: AppTextStyles.sectionTitle),
+          const Text(
+            AppStrings.attendanceCalendar,
+            style: AppTextStyles.sectionTitle,
+          ),
           AppGap.h12,
           MonthNavigator(
             label: formatMonthYear(month),
@@ -223,7 +270,10 @@ class AttendanceCalendar extends StatelessWidget {
                   child: Text(
                     day,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.tileLabel.copyWith(letterSpacing: 0, fontSize: 12),
+                    style: AppTextStyles.tileLabel.copyWith(
+                      letterSpacing: 0,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
             ],
@@ -232,7 +282,9 @@ class AttendanceCalendar extends StatelessWidget {
           if (monthError != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: Text(monthError, style: AppTextStyles.bodyMuted)),
+              child: Center(
+                child: Text(monthError, style: AppTextStyles.bodyMuted),
+              ),
             )
           else
             Stack(
@@ -254,7 +306,8 @@ class AttendanceCalendar extends StatelessWidget {
   }
 
   Widget _buildGrid() {
-    final firstWeekday = DateTime(month.year, month.month, 1).weekday % 7; // Sun = 0
+    final firstWeekday =
+        DateTime(month.year, month.month, 1).weekday % 7; // Sun = 0
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final cellCount = ((firstWeekday + daysInMonth) / 7).ceil() * 7;
     final now = DateTime.now();
@@ -277,7 +330,9 @@ class AttendanceCalendar extends StatelessWidget {
   }
 
   Widget _cell(int day, int daysInMonth, DateTime now) {
-    if (day < 1 || day > daysInMonth) return const SizedBox(height: AppSizes.calendarDay);
+    if (day < 1 || day > daysInMonth) {
+      return const SizedBox(height: AppSizes.calendarDay);
+    }
 
     final status = statusByDay[day];
     final isToday = isSameDay(DateTime(month.year, month.month, day), now);
@@ -299,7 +354,9 @@ class AttendanceCalendar extends StatelessWidget {
             color: status != null
                 ? AppColors.white
                 : (isToday ? AppColors.today : AppColors.dark),
-            fontWeight: status != null || isToday ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: status != null || isToday
+                ? FontWeight.w700
+                : FontWeight.w500,
           ),
         ),
       ),
@@ -323,7 +380,10 @@ class AttendanceLegend extends StatelessWidget {
               Container(
                 width: AppSizes.legendDot,
                 height: AppSizes.legendDot,
-                decoration: BoxDecoration(color: status.color, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: status.color,
+                  shape: BoxShape.circle,
+                ),
               ),
               const SizedBox(width: 6),
               Text(status.label, style: AppTextStyles.bodyMuted),
@@ -343,29 +403,29 @@ class AttendanceStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (status) {
       AttendanceStatus.present => const AppBadge(
-          label: AppStrings.present,
-          background: AppColors.completedBg,
-          border: AppColors.completedBorder,
-          textColor: AppColors.completedText,
-        ),
+        label: AppStrings.present,
+        background: AppColors.completedBg,
+        border: AppColors.completedBorder,
+        textColor: AppColors.completedText,
+      ),
       AttendanceStatus.absent => const AppBadge(
-          label: AppStrings.absent,
-          background: AppColors.overdueBg,
-          border: AppColors.overdueBorder,
-          textColor: AppColors.overdueText,
-        ),
+        label: AppStrings.absent,
+        background: AppColors.overdueBg,
+        border: AppColors.overdueBorder,
+        textColor: AppColors.overdueText,
+      ),
       AttendanceStatus.leave => const AppBadge(
-          label: AppStrings.leave,
-          background: AppColors.dueTodayBg,
-          border: AppColors.dueTodayBorder,
-          textColor: AppColors.dueTodayText,
-        ),
+        label: AppStrings.leave,
+        background: AppColors.dueTodayBg,
+        border: AppColors.dueTodayBorder,
+        textColor: AppColors.dueTodayText,
+      ),
       AttendanceStatus.halfDay => const AppBadge(
-          label: AppStrings.halfDay,
-          background: AppColors.orangeBg,
-          border: AppColors.orangeBg,
-          textColor: AppColors.orangeText,
-        ),
+        label: AppStrings.halfDay,
+        background: AppColors.orangeBg,
+        border: AppColors.orangeBg,
+        textColor: AppColors.orangeText,
+      ),
     };
   }
 }
@@ -381,7 +441,8 @@ class AttendanceHistoryRow extends StatelessWidget {
     final checkIn = record.checkIn;
     final checkOut = record.checkOut;
     final worked = record.worked;
-    final times = '${AppStrings.inLabel} ${checkIn == null ? AppStrings.noTime : formatClock(checkIn)}'
+    final times =
+        '${AppStrings.inLabel} ${checkIn == null ? AppStrings.noTime : formatClock(checkIn)}'
         '  ·  ${AppStrings.outLabel} ${checkOut == null ? AppStrings.noTime : formatClock(checkOut)}'
         '${worked == null ? '' : '  ·  ${formatDuration(worked)}'}';
 
@@ -398,14 +459,86 @@ class AttendanceHistoryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(formatShortDate(record.date), style: AppTextStyles.rowTitle),
+                Text(
+                  formatShortDate(record.date),
+                  style: AppTextStyles.rowTitle,
+                ),
                 AppGap.h4,
                 Text(times, style: AppTextStyles.taskMeta),
+                if (record.remarks != null) ...[
+                  AppGap.h4,
+                  Text(
+                    record.remarks!,
+                    style: AppTextStyles.taskMeta.copyWith(
+                      color: AppColors.amber,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
           AppGap.w8,
           AttendanceStatusBadge(status: record.status),
+        ],
+      ),
+    );
+  }
+}
+
+/// "✓ Marked present today / Recorded by HR. No check in needed."
+class _MarkedToday extends StatelessWidget {
+  final AttendanceStatus status;
+
+  const _MarkedToday({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = status.color;
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.cardPadding),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppSizes.rowRadius),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              status == AttendanceStatus.absent
+                  ? Icons.close_rounded
+                  : Icons.check_rounded,
+              size: 20,
+              color: color,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  status.markedTodayText,
+                  style: AppTextStyles.rowTitle.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                AppGap.h4,
+                const Text(
+                  AppStrings.markedByHr,
+                  style: AppTextStyles.taskMeta,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

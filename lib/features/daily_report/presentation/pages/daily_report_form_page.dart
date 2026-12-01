@@ -11,7 +11,6 @@ import 'package:getlead_hq/core/widgets/app_bar.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_card.dart';
 
-import '../../domain/entities/daily_report_entity.dart';
 import '../providers/daily_report_provider.dart';
 
 class _ReportStep {
@@ -21,13 +20,12 @@ class _ReportStep {
   const _ReportStep(this.emoji, this.question);
 }
 
-/// 3-step report form: key tasks (required), decisions (skippable), notes.
-/// Opens prefilled when [existing] is given (edit mode).
+/// 3-step form for a NEW report: key tasks (required), decisions and notes
+/// (optional). Existing reports are read-only (see DailyReportViewPage).
 class DailyReportFormPage extends StatefulWidget {
   final DateTime date;
-  final DailyReportEntity? existing;
 
-  const DailyReportFormPage({super.key, required this.date, this.existing});
+  const DailyReportFormPage({super.key, required this.date});
 
   @override
   State<DailyReportFormPage> createState() => _DailyReportFormPageState();
@@ -41,22 +39,12 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
   ];
   static const int _decisionsStep = 1;
 
-  late final List<TextEditingController> _controllers;
+  final List<TextEditingController> _controllers =
+      List.generate(_steps.length, (_) => TextEditingController());
   int _step = 0;
   String? _error;
 
   bool get _isLast => _step == _steps.length - 1;
-
-  @override
-  void initState() {
-    super.initState();
-    final existing = widget.existing;
-    _controllers = [
-      TextEditingController(text: existing?.tasks ?? ''),
-      TextEditingController(text: existing?.decisions ?? ''),
-      TextEditingController(text: existing?.notes ?? ''),
-    ];
-  }
 
   @override
   void dispose() {
@@ -119,11 +107,7 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
         if (!didPop && _step > 0 && !isSubmitting) _back();
       },
       child: Scaffold(
-        appBar: AppAppBar(
-          title: widget.existing == null
-              ? AppStrings.newReport
-              : AppStrings.editReport,
-        ),
+        appBar: const AppAppBar(title: AppStrings.newReport),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSizes.pagePadding),

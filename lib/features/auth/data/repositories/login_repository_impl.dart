@@ -1,3 +1,5 @@
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
 import 'package:getlead_hq/features/auth/data/datasources/login_remote_datasource.dart';
@@ -21,12 +23,23 @@ class LoginRepositoryImpl implements LoginRepository {
     required String pin,
   }) async {
     final result = await _remoteDataSource.login(mobile: mobile, pin: pin);
-    await _tokenStorage.saveToken(result.token);
-    await _tokenStorage.saveStaff(
-      name: result.staff.name,
-      role: result.staff.role,
-    );
-    await _recentMobileStorage.saveMobile(mobile);
+    try {
+      // The old user's name and role are replaced together with the token.
+      await _tokenStorage.saveToken(result.token);
+      await _tokenStorage.saveStaff(
+        name: result.staff.name,
+        role: result.staff.role,
+      );
+    } catch (_) {
+      // Never leave half a login on the phone (a token without its user).
+      await _tokenStorage.clearToken();
+      throw const AppException(AppStrings.storageError);
+    }
+    try {
+      await _recentMobileStorage.saveMobile(mobile);
+    } catch (_) {
+      // Only a convenience for the next login; not a reason to fail.
+    }
     return result;
   }
 

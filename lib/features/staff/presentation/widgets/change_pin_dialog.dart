@@ -177,6 +177,7 @@ class _PinField extends StatelessWidget {
       obscureText: true,
       obscuringCharacter: '•',
       enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
       autocorrect: false,
       keyboardType: TextInputType.number,
       inputFormatters: InputFormatters.digitsOnly,

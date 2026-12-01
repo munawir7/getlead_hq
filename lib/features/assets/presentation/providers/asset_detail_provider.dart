@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 
 import '../../domain/entities/asset_detail_entity.dart';
-import '../../domain/usecases/qr_usecases.dart';
+import '../../domain/usecases/asset_usecases.dart';
 
-/// One asset's detail page. Created per page, so opening an asset from a
-/// scan on top of another asset page keeps both pages correct.
-class AssetDetailProvider extends ChangeNotifier {
+/// One asset's detail page (one provider per opened page).
+class AssetDetailProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetAssetDetailUseCase _getDetail;
   final int assetId;
 

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -119,6 +120,18 @@ void main() {
       await tester.tap(apply);
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.leaveManagement), findsOneWidget);
+    });
+
+    testWidgets('quick action labels are never cut off (360 dp, 130% text)', (tester) async {
+      await pumpStaffPage(tester, textScale: 1.3);
+
+      for (final label in [AppStrings.applyForLeave, AppStrings.viewReports]) {
+        final text = find.text(label);
+        await tester.ensureVisible(text);
+        await tester.pumpAndSettle();
+        final paragraph = tester.renderObject<RenderParagraph>(text);
+        expect(paragraph.didExceedMaxLines, isFalse, reason: '"$label" is cut off');
+      }
     });
   });
 }

@@ -9,10 +9,10 @@ import '../../../../core/utils/date_helper.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_two_column_grid.dart';
 import '../providers/staff_dashboard_provider.dart';
 import '../widgets/period_selectors.dart';
+import '../widgets/staff_skeletons.dart';
 import '../widgets/staff_charts.dart';
 import '../widgets/staff_section_tabs.dart';
 import '../widgets/staff_tiles.dart';
@@ -30,10 +30,7 @@ class DashboardView extends StatelessWidget {
     if (!provider.hasLoaded) {
       final error = provider.error;
       if (error != null) return AppErrorView(message: error, onRetry: provider.load);
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: AppFullScreenLoader(),
-      );
+      return const StaffSkeleton(StaffSkeletonLayout.dashboard);
     }
 
     final summary = provider.summary;
@@ -92,24 +89,27 @@ class DashboardView extends StatelessWidget {
                 onPressed: () => onOpenTab(StaffTab.attendance),
               ),
               AppGap.h12,
-              Row(
-                children: [
-                  Expanded(
-                    child: AppSecondaryButton(
-                      label: AppStrings.applyForLeave,
-                      leadingIcon: Icons.note_add_outlined,
-                      onPressed: () => onOpenTab(StaffTab.leave),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: StaffQuickAction(
+                        icon: Icons.event_note_outlined,
+                        label: AppStrings.applyForLeave,
+                        onTap: () => onOpenTab(StaffTab.leave),
+                      ),
                     ),
-                  ),
-                  AppGap.w8,
-                  Expanded(
-                    child: AppSecondaryButton(
-                      label: AppStrings.viewReports,
-                      leadingIcon: Icons.bar_chart,
-                      onPressed: () => onOpenTab(StaffTab.attendance),
+                    AppGap.w8,
+                    Expanded(
+                      child: StaffQuickAction(
+                        icon: Icons.bar_chart_rounded,
+                        label: AppStrings.viewReports,
+                        onTap: () => onOpenTab(StaffTab.attendance),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

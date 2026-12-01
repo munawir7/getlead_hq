@@ -7,18 +7,15 @@ import '../../domain/entities/asset_detail_entity.dart';
 import '../../domain/entities/asset_entity.dart';
 import '../../domain/entities/asset_query.dart';
 import '../../domain/entities/asset_summary_entity.dart';
-import '../../domain/entities/qr_label_entity.dart';
 import 'asset_datasource.dart';
 
 /// Temporary in-memory assets so the Assets tab can be built and tested
 /// before the API is connected. Generic placeholder names only; one asset is
-/// assigned to the logged-in user so "My Assets" has something to show, and
-/// the first three assets have QR labels so scanning can be tried.
+/// assigned to the logged-in user so "My Assets" has something to show.
 /// Do not ship with this enabled.
 class AssetSampleDatasource implements AssetDatasource {
   static const Duration _latency = Duration(milliseconds: 400);
   static const int _count = 60;
-  static const int _labelCount = 200;
   static const int _checkupEveryDays = 90;
   static final DateFormat _slashDate = DateFormat('dd/MM/yyyy');
 
@@ -37,27 +34,10 @@ class AssetSampleDatasource implements AssetDatasource {
   final DateTime Function() _now;
   List<AssetEntity>? _assets;
 
-  /// Label code -> asset id.
-  final Map<String, int> _qrMappings = {'GL-0001': 1, 'GL-0002': 2, 'GL-0003': 3};
-
   AssetSampleDatasource(this._tokenStorage, {DateTime Function()? now})
       : _now = now ?? DateTime.now;
 
-  static String labelCode(int n) => 'GL-${n.toString().padLeft(4, '0')}';
-
-  String? _qrFor(int assetId) {
-    for (final entry in _qrMappings.entries) {
-      if (entry.value == assetId) return entry.key;
-    }
-    return null;
-  }
-
-  Future<List<AssetEntity>> _all() async {
-    final cached = _assets ?? await _build();
-    _assets = cached;
-    // Always reflect the latest QR mappings.
-    return [for (final a in cached) a.withQrCode(_qrFor(a.id))];
-  }
+  Future<List<AssetEntity>> _all() async => _assets ??= await _build();
 
   Future<List<AssetEntity>> _build() async {
     final myName = await _tokenStorage.readStaffName() ?? '';
@@ -172,7 +152,7 @@ class AssetSampleDatasource implements AssetDatasource {
     final assets = await _all();
     return AssetFilterOptions(
       types: (assets.map((a) => a.type).toSet().toList()..sort()),
-      owners: (assets.map((a) => a.ownerName).whereType<String>().toSet().toList()..sort()),
+      owners: {for (final name in assets.map((a) => a.ownerName).whereType<String>().toSet().toList()..sort()) name: name},
     );
   }
 
@@ -222,38 +202,5 @@ class AssetSampleDatasource implements AssetDatasource {
           ),
       ],
     );
-  }
-
-  @override
-  Future<List<QrLabelEntity>> getQrLabels() async {
-    await Future.delayed(_latency);
-    final byId = {for (final a in await _all()) a.id: a};
-    return [
-      for (var n = 1; n <= _labelCount; n++)
-        () {
-          final code = labelCode(n);
-          final asset = byId[_qrMappings[code]];
-          return QrLabelEntity(
-            code: code,
-            assetId: asset?.id,
-            assetTag: asset?.tag,
-            assetName: asset?.name,
-          );
-        }(),
-    ];
-  }
-
-  @override
-  Future<AssetEntity?> findAssetByQr(String code) async {
-    await Future.delayed(_latency);
-    final id = _qrMappings[code];
-    if (id == null) return null;
-    return (await _all()).where((a) => a.id == id).firstOrNull;
-  }
-
-  @override
-  Future<void> mapQr({required String code, required int assetId}) async {
-    await Future.delayed(_latency);
-    _qrMappings[code] = assetId;
   }
 }

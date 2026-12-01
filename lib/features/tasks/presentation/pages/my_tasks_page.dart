@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/widgets/app_error_view.dart';
-import 'package:getlead_hq/core/widgets/app_loader.dart';
 import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/task_detail_page.dart';
 
@@ -13,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/dashboard_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/add_task_page.dart';
+import '../widgets/task_board_skeleton.dart';
 import '../widgets/task_status_column.dart';
 import 'package:getlead_hq/core/widgets/app_search_field.dart';
 import '../widgets/priority_filter_menu.dart';
@@ -52,8 +52,14 @@ class _MyTasksPageState extends State<MyTasksPage> {
 
   @override
   Widget build(BuildContext context) {
-    final summary = context.watch<DashboardProvider>().summary;
+    final dashboard = context.watch<DashboardProvider>();
+    final summary = dashboard.summary;
     final tasksProvider = context.watch<TasksProvider>();
+    // Skeletons until the first data arrives (also during the opening
+    // frame, before the first load has started). A pull to refresh keeps
+    // the tasks on screen.
+    final summaryLoading = summary == null && dashboard.errorMessage == null;
+    final tasksLoading = !tasksProvider.hasLoaded && tasksProvider.errorMessage == null;
    // Uses the app's page background, the same as the Assets page.
    return Padding(
     padding: const EdgeInsets.all(AppSizes.pagePadding),
@@ -74,13 +80,14 @@ class _MyTasksPageState extends State<MyTasksPage> {
                     crossAxisAlignment: WrapCrossAlignment.end,
                     children: [
                       const Text(AppStrings.myTasks, style: AppTextStyles.pageTitle),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          AppStrings.taskCount(tasksProvider.tasks.length),
-                          style: AppTextStyles.pageCount,
+                      if (!tasksLoading)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            AppStrings.taskCount(tasksProvider.tasks.length),
+                            style: AppTextStyles.pageCount,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -110,7 +117,8 @@ class _MyTasksPageState extends State<MyTasksPage> {
                   caption: 'Past due', 
                   backgroundColor: AppColors.overdueBg, 
                   borderColor: AppColors.overdueBorder, 
-                  textColor: AppColors.overdueText
+                  textColor: AppColors.overdueText,
+                  isLoading: summaryLoading,
                   ),
                   TaskSummaryCard(
                     label: 'DUE TODAY', 
@@ -118,7 +126,8 @@ class _MyTasksPageState extends State<MyTasksPage> {
                     caption: 'Due today', 
                     backgroundColor: AppColors.dueTodayBg, 
                     borderColor: AppColors.dueTodayBorder, 
-                    textColor: AppColors.dueTodayText),
+                    textColor: AppColors.dueTodayText,
+                    isLoading: tasksLoading),
                   TaskSummaryCard(
                     label: 'IN PROGRESS',
                     count: tasksProvider.inProgressCount,
@@ -126,6 +135,7 @@ class _MyTasksPageState extends State<MyTasksPage> {
                     backgroundColor: AppColors.inProgressBg,
                     borderColor: AppColors.inProgressBorder,
                     textColor: AppColors.inProgressText,
+                    isLoading: tasksLoading,
                   ),
                   TaskSummaryCard(
                     label: 'COMPLETED',
@@ -134,6 +144,7 @@ class _MyTasksPageState extends State<MyTasksPage> {
                     backgroundColor: AppColors.completedBg,
                     borderColor: AppColors.completedBorder,
                     textColor: AppColors.completedText,
+                    isLoading: summaryLoading,
                   ),
               ],
               ),
@@ -171,12 +182,7 @@ class _MyTasksPageState extends State<MyTasksPage> {
               AppGap.h16,
               Consumer<TasksProvider>(
                 builder: (context, provider, _){
-                  if (provider.isLoading){
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: AppLoader()),
-                    );
-                  }
+                  if (tasksLoading) return const TaskBoardSkeleton();
                   final error = provider.errorMessage;
                   if (error != null){
                     return AppErrorView(message: error, onRetry: _onRefresh);

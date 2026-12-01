@@ -5,16 +5,16 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_loader.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../domain/entities/daily_report_entity.dart';
 import '../providers/daily_report_provider.dart';
 import 'recent_report_card.dart';
 
 /// "Recent Reports" list with loading, error and empty states.
 class RecentReportsSection extends StatelessWidget {
-  final ValueChanged<DailyReportEntity> onEdit;
+  final ValueChanged<DailyReportEntity> onView;
 
-  const RecentReportsSection({super.key, required this.onEdit});
+  const RecentReportsSection({super.key, required this.onView});
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +38,7 @@ class RecentReportsSection extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, DailyReportProvider provider) {
     if (provider.isLoadingRecent) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: AppLoader()),
-      );
+      return const AppListSkeleton(cards: 3);
     }
 
     final error = provider.recentError;
@@ -74,7 +71,7 @@ class RecentReportsSection extends StatelessWidget {
             key: ValueKey(report.date),
             date: report.reportDate,
             time: report.time,
-            onEdit: () => onEdit(report),
+            onView: () => onView(report),
           ),
       ],
     );

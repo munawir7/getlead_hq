@@ -63,7 +63,7 @@ String formatMediumDate(DateTime date) => _mediumDate.format(date);
 /// 14 October 2003
 String formatLongDate(DateTime date) => _longDate.format(date);
 
-const List<String> _timePatterns = ['HH:mm:ss', 'HH:mm', 'hh:mm a', 'h:mm a'];
+const List<String> _timePatterns = ['HH:mm:ss', 'HH:mm'];
 
 /// 2026-11-25 (format the API expects).
 String toApiDate(DateTime date) => _apiDate.format(date);
@@ -74,12 +74,26 @@ String formatDisplayDate(DateTime date) => _displayDate.format(date);
 /// Wed, 25 Nov
 String formatShortDate(DateTime date) => _shortDate.format(date);
 
-/// Turns any time the API sends ("17:54:00", "2026-11-24 17:54:00",
-/// ISO with timezone, "05:54 PM") into "05:54 PM".
-/// Falls back to the raw value so nothing is ever hidden.
+/// "5:30 PM", "05:30 pm", "5: 30PM" (spaces and case are tidied).
+final RegExp _twelveHour = RegExp(r'^(\d{1,2})\s*:\s*(\d{2})\s*([AaPp])\.?\s*[Mm]\.?$');
+
+/// The report summary sends a normal 12-hour time ("5:30 PM"), which is
+/// shown as sent, only tidied ("5: 30pm" → "5:30 PM").
+/// Other shapes ("17:54:00", "2026-11-24 17:54:00", ISO) are converted
+/// to "05:54 PM". Falls back to the raw value so nothing is ever hidden.
 String formatReportTime(String raw) {
   final value = raw.trim();
   if (value.isEmpty) return '';
+
+  final twelve = _twelveHour.firstMatch(value);
+  if (twelve != null) {
+    final hour = int.parse(twelve[1]!);
+    final minute = int.parse(twelve[2]!);
+    if (hour >= 1 && hour <= 12 && minute < 60) {
+      return '${twelve[1]}:${twelve[2]} ${twelve[3]!.toUpperCase()}M';
+    }
+    return value;
+  }
 
   final full = DateTime.tryParse(value);
   if (full != null) return _time.format(full.toLocal());

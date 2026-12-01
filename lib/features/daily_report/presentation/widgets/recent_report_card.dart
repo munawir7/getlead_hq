@@ -6,17 +6,18 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/date_helper.dart';
 
-/// One row in "Recent Reports": date on the left, time and Edit on the right.
+/// One row in "Recent Reports": date and time on the left, "View" on the
+/// right. Reports are read-only on mobile.
 class RecentReportCard extends StatelessWidget {
   final DateTime date;
   final String time;
-  final VoidCallback? onEdit;
+  final VoidCallback? onView;
 
   const RecentReportCard({
     super.key,
     required this.date,
     required this.time,
-    this.onEdit,
+    this.onView,
   });
 
   @override
@@ -29,12 +30,12 @@ class RecentReportCard extends StatelessWidget {
         color: AppColors.fieldFill,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
         child: InkWell(
-          onTap: onEdit,
+          onTap: onView,
           borderRadius: BorderRadius.circular(AppSizes.rowRadius),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             // Date and time stack on the left so the row still fits with a
-            // large system font; "Edit" always stays visible on the right.
+            // large system font; "View" always stays visible on the right.
             child: Row(
               children: [
                 Expanded(
@@ -50,9 +51,9 @@ class RecentReportCard extends StatelessWidget {
                   ),
                 ),
                 AppGap.w8,
-                const Text(AppStrings.edit, style: AppTextStyles.linkAction),
+                const Icon(Icons.visibility_outlined, size: 18, color: AppColors.primary),
                 const SizedBox(width: 4),
-                const Text('✏️', style: TextStyle(fontSize: AppSizes.emojiSmall)),
+                const Text(AppStrings.view, style: AppTextStyles.linkAction),
               ],
             ),
           ),

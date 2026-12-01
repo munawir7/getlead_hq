@@ -6,6 +6,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/date_helper.dart';
 import '../../../../core/widgets/app_badge.dart';
+import '../../../../core/widgets/app_loader.dart';
 import '../../domain/entities/leave_request_entity.dart';
 
 /// "Annual Leave  0 / 12  [progress]  12 days remaining"
@@ -94,13 +95,29 @@ class LeaveStatusBadge extends StatelessWidget {
 }
 
 /// Mobile card version of one row in the web "Leave Requests" table.
+///
+/// A pending request has a "Cancel" action (the web "Action" column) when
+/// [onCancel] is set; approved and rejected ones have none.
 class LeaveRequestCard extends StatelessWidget {
   final LeaveRequestEntity request;
 
   /// Row number, like the web table's "S.No" column.
   final int? serial;
 
-  const LeaveRequestCard({super.key, required this.request, this.serial});
+  final VoidCallback? onCancel;
+
+  /// This request is being cancelled: the action shows a spinner.
+  final bool isCancelling;
+
+  const LeaveRequestCard({
+    super.key,
+    required this.request,
+    this.serial,
+    this.onCancel,
+    this.isCancelling = false,
+  });
+
+  bool get _canCancel => request.status == LeaveStatus.pending && onCancel != null;
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +155,130 @@ class LeaveRequestCard extends StatelessWidget {
             AppGap.h8,
             Text(request.reason, style: AppTextStyles.body),
           ],
+          if (_canCancel) ...[
+            AppGap.h4,
+            Align(
+              alignment: Alignment.centerRight,
+              child: isCancelling
+                  ? const Padding(padding: EdgeInsets.all(8), child: AppLoader(size: 18))
+                  : TextButton.icon(
+                      onPressed: onCancel,
+                      style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      label: const Text(AppStrings.cancel, style: TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Cancel Leave Request" popup, like the web:
+///
+///   Cancel Leave Request                         ✕
+///   Are you sure you want to cancel this **Casual Leave** request?
+///   This cannot be undone.
+///                                [ Keep ] [ Cancel Request ]
+///
+/// Returns true when the user confirms.
+Future<bool> showCancelLeaveDialog(BuildContext context, LeaveRequestEntity request) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (_) => _CancelLeaveDialog(leaveType: request.leaveLabel),
+  );
+  return confirmed ?? false;
+}
+
+class _CancelLeaveDialog extends StatelessWidget {
+  final String leaveType;
+
+  const _CancelLeaveDialog({required this.leaveType});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppSizes.rowRadius);
+
+    return Dialog(
+      backgroundColor: AppColors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSizes.pagePadding),
+      shape: RoundedRectangleBorder(borderRadius: radius),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 8, 12),
+            child: Row(
+              children: [
+                const Expanded(child: Text(AppStrings.cancelLeaveTitle, style: AppTextStyles.sectionTitle)),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: AppColors.border),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text.rich(
+              TextSpan(
+                style: AppTextStyles.body.copyWith(height: 1.5),
+                children: [
+                  const TextSpan(text: 'Are you sure you want to cancel this '),
+                  TextSpan(text: leaveType, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const TextSpan(text: ' request? ${AppStrings.cannotBeUndone}'),
+                ],
+              ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.fieldFill,
+              border: const Border(top: BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.vertical(bottom: radius.bottomLeft),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.dark,
+                      backgroundColor: AppColors.white,
+                      side: const BorderSide(color: AppColors.border),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    ),
+                    child: const Text(AppStrings.keep, style: TextStyle(fontWeight: FontWeight.w600)),
+                  ),
+                ),
+                AppGap.w8,
+                Flexible(
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primaryDark,
+                      foregroundColor: AppColors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    ),
+                    child: const Text(
+                      AppStrings.cancelRequest,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 
 import '../../domain/entities/asset_entity.dart';
@@ -6,7 +7,7 @@ import '../../domain/entities/asset_query.dart';
 import '../../domain/usecases/asset_usecases.dart';
 
 /// "View All" asset list: search, filters and load-more paging.
-class AssetListProvider extends ChangeNotifier {
+class AssetListProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetAssetsUseCase _getAssets;
   final GetAssetFilterOptionsUseCase _getFilterOptions;
 
@@ -17,7 +18,7 @@ class AssetListProvider extends ChangeNotifier {
   int _page = 0;
   bool _hasMore = false;
   AssetFilter _filter = const AssetFilter();
-  AssetFilterOptions _options = const AssetFilterOptions(types: [], owners: []);
+  AssetFilterOptions _options = const AssetFilterOptions(types: [], owners: {});
 
   bool _isLoading = false;
   bool _isLoadingMore = false;

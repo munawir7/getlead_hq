@@ -5,6 +5,7 @@ import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/core/utils/name_helper.dart';
 import 'package:getlead_hq/core/widgets/app_badge.dart';
+import 'package:getlead_hq/core/widgets/app_initials_avatar.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_projects.dart';
 
@@ -59,20 +60,24 @@ class TaskCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 AppGap.h12,
+                // The badge takes all the free width (aligned left), so the
+                // avatar always sits at the card's right edge, in one straight
+                // line on every card, whatever the badge length.
                 Row(
                   children: [
-                    Flexible(child: TaskPriorityBadge(priority: task.priority)),
-                    const Spacer(),
-                    CircleAvatar(
-                      radius: _avatarRadius,
-                      backgroundColor: AppColors.avatarMutedBg,
-                      child: Text(
-                        getWordInitials(task.assigneeName),
-                        style: AppTextStyles.avatarInitials.copyWith(
-                          color: AppColors.avatarMutedText,
-                          fontSize: 11,
-                        ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: TaskPriorityBadge(priority: task.priority),
                       ),
+                    ),
+                    AppGap.w8,
+                    AppInitialsAvatar(
+                      initials: getWordInitials(task.assigneeName),
+                      radius: _avatarRadius,
+                      fontSize: 11,
+                      backgroundColor: AppColors.avatarMutedBg,
+                      textColor: AppColors.avatarMutedText,
                     ),
                   ],
                 ),

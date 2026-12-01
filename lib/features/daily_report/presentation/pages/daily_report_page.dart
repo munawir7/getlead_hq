@@ -17,6 +17,7 @@ import '../providers/daily_report_provider.dart';
 import '../widgets/recent_reports_section.dart';
 import '../widgets/report_date_field.dart';
 import 'daily_report_form_page.dart';
+import 'daily_report_view_page.dart';
 
 class DailyReportPage extends StatefulWidget {
   const DailyReportPage({super.key});
@@ -46,7 +47,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
     if (picked != null) setState(() => _selectedDate = picked);
   }
 
-  /// Opens the form for the selected date, prefilled if a report exists.
+  /// Reports can't be edited on mobile: if the selected date already has a
+  /// report it opens read-only, otherwise the form opens for a new report.
   Future<void> _continue() async {
     final provider = context.read<DailyReportProvider>();
     final lookup = await provider.findMyReport(toApiDate(_selectedDate));
@@ -56,20 +58,25 @@ class _DailyReportPageState extends State<DailyReportPage> {
       _showMessage(provider.actionError ?? AppStrings.unknowError, isError: true);
       return;
     }
-    _openForm(_selectedDate, lookup.report);
+    final existing = lookup.report;
+    if (existing != null) {
+      _openView(existing);
+    } else {
+      _openForm(_selectedDate);
+    }
   }
 
-  Future<void> _openForm(DateTime date, DailyReportEntity? existing) async {
-    final submitted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => DailyReportFormPage(date: date, existing: existing),
-      ),
+  void _openView(DailyReportEntity report) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => DailyReportViewPage(report: report)),
     );
-    if (submitted == true && mounted) {
-      _showMessage(
-        existing == null ? AppStrings.reportSubmitted : AppStrings.reportUpdated,
-      );
-    }
+  }
+
+  Future<void> _openForm(DateTime date) async {
+    final submitted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => DailyReportFormPage(date: date)),
+    );
+    if (submitted == true && mounted) _showMessage(AppStrings.reportSubmitted);
   }
 
   void _showMessage(String message, {bool isError = false}) =>
@@ -126,7 +133,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                 const Divider(color: AppColors.border, height: 1),
                 AppGap.h24,
                 RecentReportsSection(
-                  onEdit: (report) => _openForm(report.reportDate, report),
+                  onView: _openView,
                 ),
               ],
             ),

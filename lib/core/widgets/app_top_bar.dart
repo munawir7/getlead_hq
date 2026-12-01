@@ -5,6 +5,7 @@ import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/name_helper.dart';
+import 'package:getlead_hq/core/widgets/app_initials_avatar.dart';
 
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget{
   final String name;
@@ -47,11 +48,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget{
         child: InkWell(
           onTap: onAvatarTap,
           customBorder: const CircleBorder(),
-          child: CircleAvatar(
-            radius: 18,
-            backgroundColor: AppColors.primary,
-            child: Text(getInitials(name), style: AppTextStyles.avatarInitials),
-          ),
+          child: AppInitialsAvatar(initials: getInitials(name)),
         ),
         )
       ],

@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import '../../domain/entities/task_entity.dart';
 import '../../domain/usecases/get_tasks_usecase.dart';
 import '../../domain/usecases/create_task_usecase.dart';
 
-class TasksProvider extends ChangeNotifier{
+class TasksProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetTasksUsecase getTasksUsecase;
   final CreateTaskUseCase createTaskUseCase;
 
@@ -72,6 +73,10 @@ String _statusKey(TaskStatus s) {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
+  /// True once the task list has loaded at least once.
+  bool _hasLoaded = false;
+  bool get hasLoaded => _hasLoaded;
+
   /// Filtered tasks split into the four board columns, in web order.
   /// Every column is always present (an unselected status is just empty).
   Map<TaskStatus, List<TaskEntity>> get tasksByStatus {
@@ -103,6 +108,7 @@ String _statusKey(TaskStatus s) {
 
     try {
        _allTasks = await getTasksUsecase();
+       _hasLoaded = true;
 
 
     } catch (e) {
@@ -156,7 +162,8 @@ void clearFilters() {
 
    }) async {
     final cleanTitle = title.trim();
-    if (cleanTitle.isEmpty) return false;
+    // A second tap while saving must not create the task twice.
+    if (cleanTitle.isEmpty || _isCreating) return false;
 
     _isCreating = true;
     _actionError = null;

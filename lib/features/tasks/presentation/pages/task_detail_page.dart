@@ -3,6 +3,7 @@ import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:provider/provider.dart';
 
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/widgets/app_bar.dart';
@@ -11,7 +12,7 @@ import 'package:getlead_hq/core/widgets/app_badge.dart';
 import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/core/utils/time_helper.dart';
 import 'package:getlead_hq/core/widgets/app_error_view.dart';
-import 'package:getlead_hq/core/widgets/app_loader.dart';
+import 'package:getlead_hq/core/widgets/app_skeleton.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/task_card.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/task_comment_section.dart';
@@ -47,15 +48,38 @@ class TaskDetailPage extends StatefulWidget  {
       .read<TaskDetailProvider>()
       .updateTask(widget.task.id, status: status, priority: priority);
   if (!mounted) return;
+
+  final String message;
+  if (!ok) {
+    message = context.read<TaskDetailProvider>().actionError ?? AppStrings.taskUpdateTryAgain;
+  } else if (status != null) {
+    message = AppStrings.statusChangedTo(_statusLabels[status]!);
+  } else {
+    message = AppStrings.priorityChangedTo(_priorityLabels[priority] ?? priority ?? '');
+  }
+
   AppSnackBar.show(
     context,
-    ok
-        ? 'Updated'
-        : context.read<TaskDetailProvider>().actionError ??
-            'Could not update task. Please try again.',
+    message,
+    title: ok ? AppStrings.taskUpdated : AppStrings.taskUpdateFailed,
     isError: !ok,
+    atTop: true, // near the status / priority fields that were changed
   );
 }
+
+  // The same labels as the dropdowns, so the message matches what was picked.
+  static const Map<TaskStatus, String> _statusLabels = {
+    TaskStatus.pending: 'Pending',
+    TaskStatus.inProgress: 'Active',
+    TaskStatus.blocked: 'Blocked',
+    TaskStatus.done: 'Done',
+  };
+  static const Map<String, String> _priorityLabels = {
+    'urgent': 'Urgent',
+    'high': 'High',
+    'normal': 'Normal',
+    'low': 'Low',
+  };
 
 
   @override  
@@ -156,12 +180,7 @@ class TaskDetailPage extends StatefulWidget  {
                         fillColor: AppColors.inputFill,
                         uppercaseLabel: false,
                         value: task.status, 
-                        items: const {
-                          TaskStatus.pending: 'Pending',
-                          TaskStatus.inProgress: 'Active',
-                          TaskStatus.blocked: 'Blocked',
-                          TaskStatus.done: 'Done'
-                        }, 
+                        items: _statusLabels,
                         onChanged: (TaskStatus? s) {
                           if (s != null) _update(status: s);
                           },
@@ -172,16 +191,10 @@ class TaskDetailPage extends StatefulWidget  {
                             label: 'Priority',
                             fillColor: AppColors.inputFill,
                             uppercaseLabel: false,
-                            value: const ['urgent', 'high', 'normal', 'low']
-                                           .contains(task.priority)
-                                         ? task.priority
-                                         : 'normal',
-                            items: const {
-                              'urgent': 'Urgent',
-                              'high': 'High',
-                              'normal': 'Normal',
-                              'low': 'Low'
-                            }, 
+                            value: _priorityLabels.containsKey(task.priority)
+                                ? task.priority
+                                : 'normal',
+                            items: _priorityLabels,
                             onChanged: (String? p) {
                               if (p != null) _update(priority: p);
                               },
@@ -192,10 +205,7 @@ class TaskDetailPage extends StatefulWidget  {
                 Consumer<TaskDetailProvider>(
                   builder: (context, provider, _) {
                     if (provider.isLoading) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
-                        child: Center(child: AppLoader()),
-                      );
+                      return const AppListSkeleton(cards: 2, rows: 2);
                     }
                     final error = provider.errorMessage;
                     if (error != null) {

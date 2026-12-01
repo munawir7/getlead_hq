@@ -85,8 +85,8 @@ class StaffSampleDatasource implements StaffDatasource {
     return perMonth;
   }
 
-  /// Sample only: pretends the server saved it. The real PIN is not changed
-  /// until the HR API is connected.
+  /// Sample only (tests): pretends the server saved it. The app uses
+  /// StaffApiDatasource, which calls POST /auth/change-pin.
   @override
   Future<void> changePin({required String newPin}) async {
     await Future.delayed(_latency);
@@ -111,5 +111,12 @@ class StaffSampleDatasource implements StaffDatasource {
         status: LeaveStatus.pending,
       ),
     );
+  }
+
+  /// Sample only: removes the request, like the web "Cancel Request".
+  @override
+  Future<void> cancelLeave(int id) async {
+    await Future.delayed(_latency);
+    _requests.removeWhere((r) => r.id == id);
   }
 }

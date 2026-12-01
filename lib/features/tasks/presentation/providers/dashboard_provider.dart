@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/dashboard_summary_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/get_my_summary_usecase.dart';
@@ -7,7 +8,7 @@ enum DashboardStatus  {
   initial, loading, success, failure
 }
 
-class DashboardProvider extends ChangeNotifier{
+class DashboardProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetMySummaryUseCase _getMySummmaryUsecase;
 
   DashboardProvider(this._getMySummmaryUsecase);

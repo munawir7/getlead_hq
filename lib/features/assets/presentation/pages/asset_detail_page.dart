@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
@@ -12,15 +11,12 @@ import '../../../../core/widgets/app_badge.dart';
 import '../../../../core/widgets/app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_loader.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_two_column_grid.dart';
 import '../../domain/entities/asset_detail_entity.dart';
-import '../../domain/entities/asset_entity.dart';
 import '../../domain/repositories/asset_repository.dart';
-import '../../domain/usecases/qr_usecases.dart';
+import '../../domain/usecases/asset_usecases.dart';
 import '../providers/asset_detail_provider.dart';
-import '../providers/qr_provider.dart';
-import '../qr_flows.dart';
 import '../widgets/asset_widgets.dart';
 
 /// Full asset page (the web "eye" action).
@@ -28,6 +24,13 @@ class AssetDetailPage extends StatelessWidget {
   final int assetId;
 
   const AssetDetailPage({super.key, required this.assetId});
+
+  /// Opens the details of asset [assetId].
+  static Future<void> open(BuildContext context, int assetId) {
+    return Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => AssetDetailPage(assetId: assetId)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +46,6 @@ class AssetDetailPage extends StatelessWidget {
 
 class _AssetDetailView extends StatelessWidget {
   const _AssetDetailView();
-
-  Future<void> _mapQr(BuildContext context, AssetEntity asset) async {
-    final provider = context.read<AssetDetailProvider>();
-    final mapped = await QrFlows.scanAndMapTo(context, asset);
-    if (mapped) await provider.load(silent: true);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +64,10 @@ class _AssetDetailView extends StatelessWidget {
       if (error != null) {
         return SingleChildScrollView(child: AppErrorView(message: error, onRetry: provider.load));
       }
-      return const AppFullScreenLoader();
+      return const SingleChildScrollView(
+        padding: EdgeInsets.all(AppSizes.pagePadding),
+        child: AppListSkeleton(cards: 3, rows: 2),
+      );
     }
 
     final asset = detail.asset;
@@ -78,7 +78,6 @@ class _AssetDetailView extends StatelessWidget {
     final every = asset.checkupEveryDays;
     final remarks = asset.remarks;
     final notes = asset.notes;
-    final isMapping = context.select<QrProvider, bool>((p) => p.isWorking);
 
     String date(DateTime? d) => d == null ? '' : formatMediumDate(d);
 
@@ -112,12 +111,6 @@ class _AssetDetailView extends StatelessWidget {
                         textColor: AppColors.completedText,
                       ),
             ],
-          ),
-          AppGap.h16,
-          _QrCard(
-            code: asset.qrCode,
-            isMapping: isMapping,
-            onMap: () => _mapQr(context, asset),
           ),
           AppGap.h16,
           AppTwoColumnGrid(
@@ -213,58 +206,6 @@ class _AssetDetailView extends StatelessWidget {
                       c.checkedBy,
                       if (c.remarks != null && c.remarks!.isNotEmpty) c.remarks!,
                     ],
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Mapped QR (small code image) or "No QR mapped · Map a QR code →".
-class _QrCard extends StatelessWidget {
-  static const double _qrSize = 84;
-
-  final String? code;
-  final bool isMapping;
-  final VoidCallback onMap;
-
-  const _QrCard({required this.code, required this.isMapping, required this.onMap});
-
-  @override
-  Widget build(BuildContext context) {
-    final mapped = code;
-
-    return AppCard(
-      child: Row(
-        children: [
-          if (mapped != null)
-            QrImageView(data: mapped, size: _qrSize, padding: EdgeInsets.zero)
-          else
-            const Text('🏷️', style: TextStyle(fontSize: AppSizes.emojiMedium)),
-          AppGap.w16,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  mapped == null ? AppStrings.noQrMapped : AppStrings.qrMapped,
-                  style: AppTextStyles.bodyMuted,
-                ),
-                AppGap.h4,
-                if (mapped != null)
-                  Text(mapped, style: AppTextStyles.sectionTitle)
-                else if (isMapping)
-                  const AppLoader(size: 20)
-                else
-                  InkWell(
-                    onTap: onMap,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4),
-                      child: Text('${AppStrings.mapQrCode} →', style: AppTextStyles.linkAction),
-                    ),
                   ),
               ],
             ),

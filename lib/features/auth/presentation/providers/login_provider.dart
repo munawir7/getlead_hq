@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/features/auth/domain/usecases/check_session_usecase.dart';
 import 'package:getlead_hq/features/auth/domain/usecases/login_usecase.dart';
@@ -6,7 +7,7 @@ import 'package:getlead_hq/features/auth/domain/usecases/logout_usecase.dart';
 
 enum LoginStatus { initial, loading, success, failure }
 
-class LoginProvider extends ChangeNotifier {
+class LoginProvider extends ChangeNotifier with SafeChangeNotifier {
   final LoginUseCase _loginUseCase;
   final CheckSessionUseCase _checkSessionUseCase;
   final LogoutUseCase _logoutUseCase;
@@ -75,6 +76,9 @@ class LoginProvider extends ChangeNotifier {
 
     try {
       await _logoutUseCase();
+    } catch (_) {
+      // Logout always completes on the phone (the token is cleared in the
+      // repository even when the server call fails).
     } finally {
       _isLoggingOut = false;
       _status = LoginStatus.initial;

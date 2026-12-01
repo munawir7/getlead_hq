@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/navigation/app_navigator.dart';
 import 'package:getlead_hq/core/network/dio_client.dart';
+import 'package:getlead_hq/core/session/app_session.dart';
+import 'package:getlead_hq/core/widgets/app_error_fallback.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
 import 'package:getlead_hq/core/theme/app_theme.dart';
@@ -44,16 +47,15 @@ import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_recent_r
 import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_report_usecase.dart';
 import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
 
-import 'package:getlead_hq/features/assets/data/datasources/asset_sample_datasource.dart';
+import 'package:getlead_hq/features/assets/data/datasources/asset_api_datasource.dart';
 import 'package:getlead_hq/features/assets/data/repositories/asset_repository_impl.dart';
 import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
 import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
 import 'package:getlead_hq/features/assets/presentation/providers/asset_dashboard_provider.dart';
-import 'package:getlead_hq/features/assets/domain/usecases/qr_usecases.dart';
 import 'package:getlead_hq/features/assets/presentation/providers/asset_list_provider.dart';
-import 'package:getlead_hq/features/assets/presentation/providers/qr_provider.dart';
 
-import 'package:getlead_hq/features/staff/data/datasources/attendance_sample_datasource.dart';
+import 'package:getlead_hq/features/staff/data/datasources/attendance_api_datasource.dart';
+import 'package:getlead_hq/features/staff/data/datasources/staff_api_datasource.dart';
 import 'package:getlead_hq/features/staff/data/datasources/staff_sample_datasource.dart';
 import 'package:getlead_hq/features/staff/data/repositories/attendance_repository_impl.dart';
 import 'package:getlead_hq/features/staff/domain/repositories/attendance_repository.dart';
@@ -64,6 +66,7 @@ import 'package:getlead_hq/features/staff/presentation/providers/attendance_prov
 import 'package:getlead_hq/features/staff/data/repositories/staff_repository_impl.dart';
 import 'package:getlead_hq/features/staff/domain/repositories/staff_repository.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/apply_leave_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/cancel_leave_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/change_pin_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/get_leave_overview_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/get_my_profile_usecase.dart';
@@ -71,6 +74,20 @@ import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.
 import 'package:getlead_hq/features/staff/presentation/providers/staff_profile_provider.dart';
 
 void main() {
+  // Last line of defence: an unexpected error is logged (debug builds only)
+  // instead of closing the app. Error details never reach the screen.
+  FlutterError.onError = (details) {
+    if (kDebugMode) FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    if (kDebugMode) debugPrint('Unhandled error: ${error.runtimeType}');
+    return true;
+  };
+  if (kReleaseMode) {
+    // A broken widget shows a short note instead of a grey box.
+    ErrorWidget.builder = (_) => const AppErrorFallback();
+  }
+
   runApp(const MyApp());
 }
 
@@ -91,16 +108,10 @@ class MyApp extends StatelessWidget {
         Provider<Dio>(
           create: (context) => DioClient.create(
             context.read<TokenStorage>(),
-            onUnauthorized: () => AppNavigator.resetToLogin(
+            onUnauthorized: () => AppSession.end(
               message: AppStrings.sessionExpired,
             ),
           ),
-        ),
-
-        // ---- Repositories (one shared instance each) ----
-        Provider<TasksRepository>(
-          create: (context) =>
-              TasksRepositoryImpl(TasksRemoteDatasource(context.read<Dio>())),
         ),
 
         // ---- Auth ----
@@ -117,6 +128,26 @@ class MyApp extends StatelessWidget {
               LogoutUseCase(repository),
             );
           },
+        ),
+      ],
+      // Everything below holds the logged-in user's data. It is created
+      // again for every session (AppSession.generation), so nothing of the
+      // previous user is left after logout or an expired login.
+      child: ValueListenableBuilder<int>(
+        valueListenable: AppSession.generation,
+        builder: (context, generation, _) => _sessionScope(generation),
+      ),
+    );
+  }
+
+  Widget _sessionScope(int generation) {
+    return MultiProvider(
+      key: ValueKey(generation),
+      providers: [
+        // ---- Repositories (one shared instance each) ----
+        Provider<TasksRepository>(
+          create: (context) =>
+              TasksRepositoryImpl(TasksRemoteDatasource(context.read<Dio>())),
         ),
 
         // ---- Home ----
@@ -170,12 +201,13 @@ class MyApp extends StatelessWidget {
         ),
 
         // ---- Staff (HR) ----
-        // Sample data until the HR API is known: replace
-        // StaffSampleDatasource with StaffApiDatasource here and set
-        // AppConfig.useStaffSampleData to false.
+        // Live: profile, Change PIN, leave balances / requests / apply.
         Provider<StaffRepository>(
           create: (context) => StaffRepositoryImpl(
-            StaffSampleDatasource(context.read<TokenStorage>()),
+            StaffApiDatasource(
+              context.read<Dio>(),
+              fallback: StaffSampleDatasource(context.read<TokenStorage>()),
+            ),
           ),
         ),
         ChangeNotifierProvider<StaffProfileProvider>(
@@ -191,11 +223,14 @@ class MyApp extends StatelessWidget {
             return LeaveProvider(
               GetLeaveOverviewUseCase(repository),
               ApplyLeaveUseCase(repository),
+              CancelLeaveUseCase(repository),
             );
           },
         ),
+        // Live: GET /attendance/my (records, summary, today, yearly chart)
+        // and POST /attendance/check-in, /attendance/check-out.
         Provider<AttendanceRepository>(
-          create: (_) => AttendanceRepositoryImpl(AttendanceSampleDatasource()),
+          create: (context) => AttendanceRepositoryImpl(AttendanceApiDatasource(context.read<Dio>())),
         ),
         ChangeNotifierProvider<AttendanceProvider>(
           create: (context) {
@@ -222,27 +257,15 @@ class MyApp extends StatelessWidget {
         ),
 
         // ---- Assets ----
-        // Sample data until the Assets API is known: replace
-        // AssetSampleDatasource with AssetApiDatasource here and set
-        // AppConfig.useAssetSampleData to false.
+        // Live: My Assets, All Assets (admins), details and the dashboard.
         Provider<AssetRepository>(
           create: (context) => AssetRepositoryImpl(
-            AssetSampleDatasource(context.read<TokenStorage>()),
+            AssetApiDatasource(context.read<Dio>(), context.read<TokenStorage>()),
           ),
         ),
         ChangeNotifierProvider<AssetDashboardProvider>(
           create: (context) =>
               AssetDashboardProvider(GetAssetDashboardUseCase(context.read<AssetRepository>())),
-        ),
-        ChangeNotifierProvider<QrProvider>(
-          create: (context) {
-            final repository = context.read<AssetRepository>();
-            return QrProvider(
-              GetQrLabelsUseCase(repository),
-              FindAssetByQrUseCase(repository),
-              MapQrUseCase(repository),
-            );
-          },
         ),
         ChangeNotifierProvider<AssetListProvider>(
           create: (context) {

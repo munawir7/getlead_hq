@@ -9,13 +9,14 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_compact_dropdown.dart';
 import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_search_field.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_two_column_grid.dart';
 import '../../domain/entities/leave_request_entity.dart';
 import '../pages/apply_leave_page.dart';
 import '../providers/leave_provider.dart';
 import '../widgets/leave_widgets.dart';
+import '../widgets/staff_skeletons.dart';
 
 class LeaveView extends StatelessWidget {
   const LeaveView({super.key});
@@ -25,10 +26,7 @@ class LeaveView extends StatelessWidget {
     final provider = context.watch<LeaveProvider>();
 
     if (provider.isLoading && provider.balances.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: AppFullScreenLoader(),
-      );
+      return const StaffSkeleton(StaffSkeletonLayout.leave);
     }
     final error = provider.error;
     if (error != null && provider.balances.isEmpty) {
@@ -74,6 +72,19 @@ class _LeaveRequestsCard extends StatelessWidget {
     LeaveStatus.approved: AppStrings.approved,
     LeaveStatus.rejected: AppStrings.rejected,
   };
+
+  Future<void> _cancel(BuildContext context, LeaveRequestEntity request) async {
+    if (!await showCancelLeaveDialog(context, request) || !context.mounted) return;
+
+    final provider = context.read<LeaveProvider>();
+    final ok = await provider.cancelLeave(request);
+    if (!context.mounted) return;
+    AppSnackBar.show(
+      context,
+      ok ? AppStrings.leaveCancelled : (provider.actionError ?? AppStrings.unknowError),
+      isError: !ok,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +149,8 @@ class _LeaveRequestsCard extends StatelessWidget {
                 key: ValueKey(requests[i].id),
                 request: requests[i],
                 serial: provider.firstEntry + i,
+                onCancel: () => _cancel(context, requests[i]),
+                isCancelling: provider.cancellingId == requests[i].id,
               ),
           const Divider(color: AppColors.border, height: 1),
           AppGap.h12,

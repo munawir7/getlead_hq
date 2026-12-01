@@ -115,6 +115,7 @@ class _AppPinInputState extends State<AppPinInput> {
                         focusNode: _focusNodes[i],
                         obscureText: false,
                         enableSuggestions: false,
+                        enableIMEPersonalizedLearning: false,
                         autocorrect: false,
                         textAlign: TextAlign.center,
                         keyboardType: TextInputType.number,

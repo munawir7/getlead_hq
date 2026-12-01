@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
-import 'package:getlead_hq/core/navigation/app_navigator.dart';
+import 'package:getlead_hq/core/session/app_session.dart';
 import 'package:getlead_hq/core/widgets/app_dialog.dart';
 import 'package:getlead_hq/core/widgets/app_top_bar.dart';
 import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
@@ -47,7 +47,8 @@ class _HomePageState extends State<HomePage> {
     if (confirmed != true || !mounted) return;
 
     await context.read<LoginProvider>().logout();
-    AppNavigator.resetToLogin();
+    // Throws away every provider holding this user's data.
+    AppSession.end();
   }
 
   @override

@@ -21,6 +21,7 @@ import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_recent_r
 import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_report_usecase.dart';
 import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_form_page.dart';
 import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_page.dart';
+import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_view_page.dart';
 import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 
@@ -58,7 +59,7 @@ class _FakeReportRepository implements DailyReportRepository {
           tasks: 'Tasks $i',
           decisions: '',
           notes: '',
-          time: '17:54:00',
+          time: '5:30 PM',
         ),
     ];
   }
@@ -138,6 +139,26 @@ void main() {
     await _pump(tester, const DailyReportPage());
 
     expect(find.text(AppStrings.recentReports), findsOneWidget);
+  });
+
+  testWidgets('Recent reports offer View (no Edit) and open read-only', (tester) async {
+    await _pump(tester, const DailyReportPage());
+
+    final view = find.text(AppStrings.view).first;
+    await tester.ensureVisible(view);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsNothing);
+    expect(find.byIcon(Icons.visibility_outlined), findsWidgets);
+
+    await tester.tap(view);
+    await tester.pumpAndSettle();
+
+    // Read-only page: the answers are shown, there is no form or Submit.
+    expect(find.byType(DailyReportViewPage), findsOneWidget);
+    expect(find.text('Tasks 1'), findsOneWidget);
+    expect(find.text(AppStrings.notAdded), findsNWidgets(2)); // empty decisions + notes
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text(AppStrings.submit), findsNothing);
   });
 
   testWidgets('Daily Report shows Retry when recent reports fail', (tester) async {

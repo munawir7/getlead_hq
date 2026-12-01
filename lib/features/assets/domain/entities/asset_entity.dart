@@ -4,6 +4,14 @@ enum AssetStatus {
   maintenance,
   retired;
 
+  /// Value the API uses (`status=active` filter).
+  String get apiValue => switch (this) {
+        AssetStatus.active => 'active',
+        AssetStatus.inRepair => 'in_repair',
+        AssetStatus.maintenance => 'maintenance',
+        AssetStatus.retired => 'retired',
+      };
+
   static AssetStatus fromApi(String? value) => switch (value) {
         'in_repair' || 'repair' => AssetStatus.inRepair,
         'maintenance' => AssetStatus.maintenance,
@@ -36,8 +44,8 @@ class AssetEntity {
   final DateTime? nextCheckup;
   final int? checkupEveryDays;
 
-  /// QR label mapped to this asset, for example GL-0007.
-  final String? qrCode;
+  /// When the asset was given to its current owner.
+  final DateTime? assignedAt;
 
   const AssetEntity({
     required this.id,
@@ -58,30 +66,8 @@ class AssetEntity {
     this.notes,
     this.nextCheckup,
     this.checkupEveryDays,
-    this.qrCode,
+    this.assignedAt,
   });
-
-  AssetEntity withQrCode(String? code) => AssetEntity(
-        id: id,
-        tag: tag,
-        name: name,
-        type: type,
-        status: status,
-        brand: brand,
-        serialNumber: serialNumber,
-        ownerName: ownerName,
-        purchaseDate: purchaseDate,
-        purchaseValue: purchaseValue,
-        warrantyUntil: warrantyUntil,
-        remarks: remarks,
-        lastCheckup: lastCheckup,
-        model: model,
-        vendor: vendor,
-        notes: notes,
-        nextCheckup: nextCheckup,
-        checkupEveryDays: checkupEveryDays,
-        qrCode: code,
-      );
 
   bool isWarrantyExpired(DateTime today) {
     final until = warrantyUntil;

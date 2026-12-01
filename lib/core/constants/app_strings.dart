@@ -1,4 +1,3 @@
-
 abstract final class AppStrings {
   static const String appName = 'Getlead HQ';
   static const String appNameFirst = 'Getlead ';
@@ -23,6 +22,9 @@ abstract final class AppStrings {
   static const String noInternet = 'No internet connection. Please check your network.';
   static const String timeout = 'The server is taking too long. Please try again.';
   static const String serverError = 'Server error. Please try again later.';
+  static const String insecureConnection = 'Secure connection failed. Please check your network and try again.';
+  static const String somethingWentWrong = 'Something went wrong on this screen. Please go back and try again.';
+  static const String storageError = 'Could not save your login on this phone. Please try again.';
   static const String sessionExpired = 'Your session has expired. Please sign in again.';
   static const String invalidCredentials = 'Invalid mobile number or PIN.';
 
@@ -35,7 +37,7 @@ abstract final class AppStrings {
   static const String next = 'Next';
   static const String skip = 'Skip';
   static const String submit = 'Submit';
-  static const String edit = 'Edit';
+  static const String view = 'View';
   static const String continueLabel = 'Continue';
   static const String typeHere = 'Type here...';
 
@@ -45,13 +47,14 @@ abstract final class AppStrings {
   static const String recentReports = 'Recent Reports';
   static const String noRecentReports = 'No reports in the last 7 days.';
   static const String newReport = 'New report';
-  static const String editReport = 'Edit report';
+  static const String viewReport = 'Daily Report';
+  static const String notAdded = 'Not added';
+  static String submittedAt(String time) => 'Submitted at $time';
   static const String reportStepTasks = 'Key tasks completed today?';
   static const String reportStepDecisions = 'Key decisions made?';
   static const String reportStepNotes = 'Notes?';
   static const String reportTasksRequired = 'Please enter your key tasks';
   static const String reportSubmitted = 'Report submitted';
-  static const String reportUpdated = 'Report updated';
   static const String reportSubmitFailed = 'Could not submit report. Please try again.';
   static String stepOf(int step, int total) => 'Step $step of $total';
 
@@ -59,7 +62,8 @@ abstract final class AppStrings {
   static const String hrManagement = 'HR MANAGEMENT';
   static const String staffSection = 'Staff Section';
   static const String staffSubtitle = 'Your personal attendance, leave and activity overview';
-  static const String sampleDataBanner = 'Sample data – the HR API is not connected yet.';
+  static const String sampleDataBanner =
+      'Profile shows sample data until its API is connected.';
   static const String dashboard = 'Dashboard';
   static const String attendance = 'Attendance';
   static const String leave = 'Leave';
@@ -93,6 +97,13 @@ abstract final class AppStrings {
   static const String pinsDoNotMatch = 'The two PINs do not match.';
   static const String pinUpdateFailed = 'Could not update the PIN. Please try again.';
 
+  // Task details update message
+  static const String taskUpdated = 'Task updated';
+  static const String taskUpdateFailed = 'Update failed';
+  static const String taskUpdateTryAgain = 'Could not update the task. Please try again.';
+  static String statusChangedTo(String status) => 'Status changed to $status';
+  static String priorityChangedTo(String priority) => 'Priority changed to $priority';
+
   static const String leaveManagement = 'Leave Management';
   static const String applyForLeave = 'Apply for Leave';
   static const String totalLeave = 'Total';
@@ -106,6 +117,14 @@ abstract final class AppStrings {
   static const String previous = 'Previous';
   static const String nextPage = 'Next';
   static const String noLeaveRequests = 'No data available in table';
+
+  // Cancel leave (same texts as the web popup)
+  static const String keep = 'Keep';
+  static const String cancelLeaveTitle = 'Cancel Leave Request';
+  static const String cancelRequest = 'Cancel Request';
+  static const String cannotBeUndone = 'This cannot be undone.';
+  static const String leaveCancelled = 'Leave request cancelled';
+  static const String onlyPendingCanBeCancelled = 'Only a pending leave request can be cancelled.';
   static const String noMatchingRequests = 'No matching records found';
   static const String leaveType = 'Leave type';
   static const String fromDate = 'From date';
@@ -169,10 +188,20 @@ abstract final class AppStrings {
   static String dayLabel(int day) => 'Day $day';
 
   // Assets
-  static const String assetManagement = 'Asset Management';
+  static const String assetManagement = 'Assets';
+  static const String allAssets = 'All Assets';
+  static const String loadMore = 'Load more';
   static const String assets = 'Assets';
-  static const String assetSampleBanner = 'Sample data – the Assets API is not connected yet.';
-  static const String viewAll = 'View All';
+  static const String assetSampleBanner =
+      'All Assets shows sample data until its API is connected.';
+  static const String markedByHr = 'Recorded by HR. No check in needed.';
+  static const String markedPresentToday = 'Marked present today';
+  static const String markedHalfDayToday = 'Marked half day today';
+  static const String markedAbsentToday = 'Marked absent today';
+  static const String onLeaveToday = 'On leave today';
+  static const String assetOverview = 'Asset overview';
+  static const String assetDashboardUnavailable =
+      'Overview numbers are not available in the app yet.';
   static const String totalAssets = 'Total Assets';
   static const String activeValue = 'Active Value';
   static const String inRepair = 'In Repair';
@@ -183,6 +212,13 @@ abstract final class AppStrings {
   static const String statusBreakdown = 'Status Breakdown';
   static const String myAssets = 'My Assets';
   static const String noAssetsAssigned = 'No assets assigned to you';
+  static const String noAssetsAssignedHint =
+      'Laptops, phones and other items the company gives you will show here.';
+  static const String myAssetsSubtitle = 'Assets assigned to you by the company';
+  static const String myAssetsTotal = 'Total';
+  static const String myAssetsActive = 'Active';
+  static const String myAssetsNeedsCare = 'Needs care';
+  static String assignedSince(String date) => 'Since $date';
   static const String searchAssets = 'Search by name, brand, serial, tag…';
   static const String allTypes = 'All Types';
   static const String allStatus = 'All Status';
@@ -226,40 +262,9 @@ abstract final class AppStrings {
   static const String noRepairs = 'No repairs logged';
   static const String noCheckups = 'No checkups recorded';
   static const String current = 'current';
-  static const String noQrMapped = 'No QR mapped';
-  static const String mapQrCode = 'Map a QR code';
-  static const String qrMapped = 'QR mapped';
   static String everyDays(int days) => '$days days';
   static String oldAge(String age) => '$age old';
 
-  // QR
-  static const String scanQr = 'Scan QR';
-  static const String qrLabels = 'QR Labels';
-  static const String mapQr = 'Map QR';
-  static const String mapQrTitle = 'Map QR to Assets';
-  static const String noMappings = 'No mappings yet';
-  static const String scanAndMap = 'Scan & Map';
-  static const String scanHint = 'Point the camera at an asset QR label';
-  static const String torch = 'Torch';
-  static const String cameraPermissionNeeded =
-      'Camera access is needed to scan QR labels. Please allow it in your phone settings.';
-  static const String cameraUnavailable = 'The camera could not be started.';
-  static const String notAGetleadLabel = 'This is not a Getlead asset QR label.';
-  static const String allLabels = 'All labels';
-  static const String labelSmall = 'Small (3cm)';
-  static const String labelMedium = 'Medium (4cm)';
-  static const String labelLarge = 'Large (5cm)';
-  static const String mapped = 'Mapped';
-  static const String unmapped = 'Not mapped';
-  static const String mapToAsset = 'Map to an asset';
-  static const String openAsset = 'Open asset';
-  static const String chooseAsset = 'Choose asset';
-  static String qrCodesCount(int n) => '$n codes';
-  static String labelNotMapped(String code) => '$code is not mapped to any asset yet.';
-  static String qrMappedTo(String code, String tag) => '$code mapped to $tag';
-  static String assetAlreadyHasQr(String code) => 'This asset already has QR label $code.';
-  static String unknownLabel(String code) => '$code is not one of the printed labels.';
-  static String labelAlreadyMapped(String code, String tag) => '$code is already mapped to $tag.';
   static String assetCount(int n) => '$n ${n == 1 ? 'asset' : 'assets'}';
   /// "Active: 137 (95.1%)"
   static String statusShare(String label, int count, double percent) =>
