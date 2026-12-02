@@ -1,21 +1,10 @@
 import '../../domain/entities/asset_detail_entity.dart';
 import '../../domain/entities/asset_entity.dart';
-import '../../domain/entities/asset_query.dart';
-import '../../domain/entities/asset_summary_entity.dart';
 
-/// Source of asset data.
-///
-/// Today only [AssetSampleDatasource] implements this. When the Assets API
-/// is known, add `AssetApiDatasource` (Dio + safeApiCall + models) and switch
-/// it in main.dart.
+/// Source of asset data: AssetApiDatasource (live) or AssetSampleDatasource
+/// (tests).
 abstract class AssetDatasource {
-  Future<AssetSummaryEntity> getSummary();
-
   Future<List<AssetEntity>> getMyAssets();
-
-  Future<AssetPage> getAssets({required AssetFilter filter, required int page, required int pageSize});
-
-  Future<AssetFilterOptions> getFilterOptions();
 
   Future<AssetDetailEntity> getAssetDetail(int id);
 }

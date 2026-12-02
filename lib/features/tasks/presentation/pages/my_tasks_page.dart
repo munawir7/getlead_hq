@@ -16,7 +16,6 @@ import '../widgets/task_board_skeleton.dart';
 import '../widgets/task_status_column.dart';
 import 'package:getlead_hq/core/widgets/app_search_field.dart';
 import '../widgets/priority_filter_menu.dart';
-import '../widgets/project_filter_menu.dart';
 import '../widgets/status_filter_menu.dart';
 
 class MyTasksPage extends StatefulWidget {
@@ -31,11 +30,12 @@ class _MyTasksPageState extends State<MyTasksPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      
+      if (!mounted) return;
       context.read<DashboardProvider>().loadSummary();
-      context.read<TasksProvider>().loadTasks();  
+      context.read<TasksProvider>().loadTasks();
     });
   }
+
   Future<void> _onRefresh() async {
     await Future.wait([
       context.read<DashboardProvider>().loadSummary(),
@@ -151,20 +151,19 @@ class _MyTasksPageState extends State<MyTasksPage> {
               AppGap.h16,
               AppSearchField(
                 hintText: 'Search tasks...',
-                 onChanged: tasksProvider.search),
+                onChanged: tasksProvider.search,
+              ),
               AppGap.h16,
               Consumer<TasksProvider>(
   builder: (context, provider, _) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      // Status, Priority and Project share one row with equal widths.
+      // Status and Priority share one row with equal widths.
       const Row(
         children: [
           Expanded(child: StatusFilterMenu()),
           AppGap.w8,
           Expanded(child: PriorityFilterMenu()),
-          AppGap.w8,
-          Expanded(child: ProjectFilterMenu()),
         ],
       ),
       // Shown only after the user picks a filter, like the web.

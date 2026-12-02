@@ -75,7 +75,7 @@ class DioClient {
           final keepSession =
               error.requestOptions.extra[keepSessionOn401] == true;
 
-          if (error.response?.statusCode == 401 &&
+          if (error.response?.statusCode == 401 && 
               !isLoginRequest &&
               !keepSession &&
               !isEndingSession) {

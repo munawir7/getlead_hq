@@ -1,0 +1,45 @@
+import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
+
+import '../../domain/entities/asset_entity.dart';
+import '../../domain/usecases/asset_usecases.dart';
+
+/// Assets tab: the assets assigned to the logged-in staff member.
+class MyAssetsProvider extends ChangeNotifier with SafeChangeNotifier {
+  final GetMyAssetsUseCase _getMyAssets;
+
+  MyAssetsProvider(this._getMyAssets);
+
+  List<AssetEntity> _assets = [];
+  bool _hasLoaded = false;
+  bool _isLoading = false;
+  String? _error;
+
+  List<AssetEntity> get assets => _assets;
+  bool get hasLoaded => _hasLoaded;
+  bool get isLoading => _isLoading;
+
+  /// The first load failed (nothing to show yet).
+  String? get error => _error;
+
+  /// [silent]: refresh without the skeleton; a failure keeps the old list.
+  Future<void> load({bool silent = false}) async {
+    if (_isLoading) return;
+
+    _isLoading = true;
+    if (!silent) _error = null;
+    notifyListeners();
+
+    try {
+      _assets = await _getMyAssets();
+      _hasLoaded = true;
+      _error = null;
+    } catch (e) {
+      if (!silent || !_hasLoaded) _error = AppException.messageOf(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+}

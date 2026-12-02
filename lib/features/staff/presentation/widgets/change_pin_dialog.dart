@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/security/secure_screen.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -15,7 +16,8 @@ import '../providers/staff_profile_provider.dart';
 Future<void> showChangePinDialog(BuildContext context) async {
   final updated = await showDialog<bool>(
     context: context,
-    builder: (_) => const ChangePinDialog(),
+    // No screenshots while the new PIN is typed.
+    builder: (_) => const SecureScreen(child: ChangePinDialog()),
   );
   if (updated == true && context.mounted) {
     AppSnackBar.show(context, AppStrings.pinUpdated);

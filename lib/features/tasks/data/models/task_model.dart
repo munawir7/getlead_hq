@@ -13,7 +13,6 @@ class TaskModel extends TaskEntity{
     required super.assigneeName,
     required super.creatorName,
     required super.createdAt,
-    super.projectId,
   });
   factory TaskModel.fromJson(Map<String, dynamic> json){
     return TaskModel(
@@ -27,8 +26,6 @@ class TaskModel extends TaskEntity{
       assigneeName: json['assignee_name']?.toString() ?? '',
       creatorName: json['creator_name'] ?? '',
       createdAt: parseApiDateTime(json['created_at']) ?? DateTime.now(),
-      // Read when the API starts sending it; null = "No project".
-      projectId: (json['project_id'] as num?)?.toInt(),
     );
     }
 }

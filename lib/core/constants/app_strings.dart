@@ -188,29 +188,14 @@ abstract final class AppStrings {
   static String dayLabel(int day) => 'Day $day';
 
   // Assets
-  static const String assetManagement = 'Assets';
-  static const String allAssets = 'All Assets';
-  static const String loadMore = 'Load more';
   static const String assets = 'Assets';
-  static const String assetSampleBanner =
-      'All Assets shows sample data until its API is connected.';
   static const String markedByHr = 'Recorded by HR. No check in needed.';
   static const String markedPresentToday = 'Marked present today';
   static const String markedHalfDayToday = 'Marked half day today';
   static const String markedAbsentToday = 'Marked absent today';
   static const String onLeaveToday = 'On leave today';
   static const String assetOverview = 'Asset overview';
-  static const String assetDashboardUnavailable =
-      'Overview numbers are not available in the app yet.';
-  static const String totalAssets = 'Total Assets';
-  static const String activeValue = 'Active Value';
-  static const String inRepair = 'In Repair';
-  static const String warrantyAlerts = 'Warranty Alerts';
-  static const String acrossAllCategories = 'Across all categories';
-  static const String expiredWarranties = 'Expired warranties';
-  static const String assetsByType = 'Assets by Type';
-  static const String statusBreakdown = 'Status Breakdown';
-  static const String myAssets = 'My Assets';
+  static const String myAssets = 'Assets';
   static const String noAssetsAssigned = 'No assets assigned to you';
   static const String noAssetsAssignedHint =
       'Laptops, phones and other items the company gives you will show here.';
@@ -219,27 +204,13 @@ abstract final class AppStrings {
   static const String myAssetsActive = 'Active';
   static const String myAssetsNeedsCare = 'Needs care';
   static String assignedSince(String date) => 'Since $date';
-  static const String searchAssets = 'Search by name, brand, serial, tag…';
-  static const String allTypes = 'All Types';
-  static const String allStatus = 'All Status';
-  static const String allOwners = 'All Owners';
-  static const String clear = 'Clear';
   static const String clearAll = 'Clear all';
-  static const String noAssetsFound = 'No assets match your search.';
-  static const String unassigned = 'Unassigned';
   static const String assetActive = 'Active';
   static const String assetInRepair = 'In repair';
   static const String assetMaintenance = 'Maintenance';
   static const String assetRetired = 'Retired';
-  static const String tag = 'Tag';
-  static const String type = 'Type';
   static const String brand = 'Brand';
-  static const String serialNumber = 'Serial number';
-  static const String owner = 'Owner';
   static const String purchaseDate = 'Purchase date';
-  static const String purchaseValue = 'Purchase value';
-  static const String warrantyUntil = 'Warranty until';
-  static const String status = 'Status';
   static const String remarks = 'Remarks';
   static const String lastCheckup = 'Last checkup';
   // Asset detail
@@ -256,6 +227,7 @@ abstract final class AppStrings {
   static const String warrantyExpired = 'Warranty Expired';
   static const String notes = 'Notes';
   static const String assignmentHistory = 'Assignment History';
+
   static const String repairHistory = 'Repair History';
   static const String checkupHistory = 'Checkup History';
   static const String noAssignments = 'Never assigned';
@@ -265,20 +237,26 @@ abstract final class AppStrings {
   static String everyDays(int days) => '$days days';
   static String oldAge(String age) => '$age old';
 
-  static String assetCount(int n) => '$n ${n == 1 ? 'asset' : 'assets'}';
-  /// "Active: 137 (95.1%)"
-  static String statusShare(String label, int count, double percent) =>
-      '$label: $count (${percent.toStringAsFixed(1)}%)';
-  static String topN(int n) => 'Top $n';
-  static String statusCount(int n) => '$n ${n == 1 ? 'status' : 'statuses'}';
-  static String activeCount(int n) => '$n active';
-  static String repairCosts(String amount) => '$amount repair costs';
-  static String showingRange(int shown, int total) => 'Showing $shown of $total';
 
   static const String mobileRequired = 'Mobile number is required';
   static const String mobileInvalid = 'Enter a valid 10-digit mobile number';
   static const String pinRequired = 'PIN is required';
   static const String pinInvalid = 'Enter your 4-digit PIN';
 
+  // Task history
+  static const String history = 'History';
+  static const String noHistoryYet = 'No history yet';
+  static const String showLessHistory = 'Show less';
+  static String viewAllHistory(int count) => 'View all history ($count)';
 
+  // Offline banner
+  static const String offlineBanner = "You're offline. Showing the last loaded data.";
+  static const String backOnline = 'Back online';
+
+  // Daily report reminder (notification)
+  static const String reportReminderTitle = 'Daily report pending';
+  static const String reportReminderBody = "You checked in today but haven't submitted your daily report yet.";
+  static const String reportReminderChannel = 'Daily report reminder';
+  static const String reportReminderChannelDescription =
+      'Reminds you to submit your daily report on days you checked in.';
 }

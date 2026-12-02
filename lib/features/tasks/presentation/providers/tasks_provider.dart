@@ -30,15 +30,11 @@ class TasksProvider extends ChangeNotifier with SafeChangeNotifier {
   final Set<String> _selectedPriorities = {};
   Set<String> get selectedPriorities => _selectedPriorities;
 
-  /// Project ids chosen in the "Project" filter (empty = all projects).
-  final Set<int> _selectedProjects = {};
-  Set<int> get selectedProjects => _selectedProjects;
 
   /// "Clear all" is shown only when the user has chosen a filter.
   bool get hasActiveFilters =>
       _selectedStatuses.isNotEmpty ||
-      _selectedPriorities.isNotEmpty ||
-      _selectedProjects.isNotEmpty;
+      _selectedPriorities.isNotEmpty;
 
    List<TaskEntity> get tasks {
   final query = _searchQuery.trim().toLowerCase();
@@ -48,10 +44,17 @@ class TasksProvider extends ChangeNotifier with SafeChangeNotifier {
         (t.assigneeName ).toLowerCase().contains(query);
     final matchesPriority = _selectedPriorities.isEmpty ||
     _selectedPriorities.contains(t.priority);
-    final matchesProject = _selectedProjects.isEmpty ||
-        _selectedProjects.contains(t.projectId);
-    return _matchesStatus(t) && matchesSearch && matchesPriority && matchesProject;
+    return _matchesStatus(t) && matchesSearch && matchesPriority;
   }).toList();
+}
+
+static bool _isDueToday(TaskEntity t, DateTime now) {
+  final due = t.dueDate;
+  return due != null &&
+      t.status != TaskStatus.done &&
+      due.year == now.year &&
+      due.month == now.month &&
+      due.day == now.day;
 }
 
 bool _matchesStatus(TaskEntity t) =>
@@ -92,15 +95,9 @@ String _statusKey(TaskStatus s) {
 
   int get dueTodayCount {
     final now = DateTime.now();
-    return _allTasks.where((t){
-      final due = t.dueDate;
-      return due != null &&
-      t.status != TaskStatus.done &&
-      due.year == now.year &&
-      due.month == now.month &&
-      due.day == now.day;
-    }).length;
+    return _allTasks.where((t) => _isDueToday(t, now)).length;
   }
+
   Future<void> loadTasks({bool silent = false}) async {
     if (!silent) _isLoading = true;
     _errorMessage = null;
@@ -137,18 +134,11 @@ void toggleStatus(String status) {
   notifyListeners();
  }
 
-  void toggleProject(int projectId) {
-    if (!_selectedProjects.add(projectId)) {
-      _selectedProjects.remove(projectId);
-    }
-    notifyListeners();
-  }
 
-/// Back to the default: all statuses, priorities and projects.
+/// Back to the default: all statuses and priorities.
 void clearFilters() {
   _selectedPriorities.clear();
   _selectedStatuses.clear();
-  _selectedProjects.clear();
   notifyListeners();
 }
    
@@ -158,8 +148,6 @@ void clearFilters() {
     required String priority,
     required String category,
     DateTime? dueDate,
-    int? projectId,
-
    }) async {
     final cleanTitle = title.trim();
     // A second tap while saving must not create the task twice.
@@ -179,7 +167,8 @@ void clearFilters() {
         'priority' : priority,
         'due_date': dueDate?.toIso8601String().substring(0, 10),
         'category' : category,
-        'project_id': projectId,
+        // Staff cannot set a project (done by admins on the web).
+        'project_id': null,
       });
       await loadTasks(silent: true);
       return true;

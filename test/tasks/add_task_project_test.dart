@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:getlead_hq/core/storage/token_storage.dart';
-import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_detail_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/repositories/tasks_repository.dart';
@@ -28,19 +25,14 @@ class _Repo implements TasksRepository {
   Future<void> createTask(Map<String, dynamic> data) async => created = data;
 }
 
-Future<_Repo> _pump(WidgetTester tester, {required String role}) async {
-  FlutterSecureStorage.setMockInitialValues({'staff_name': 'Test User', 'staff_role': role});
+Future<_Repo> _pump(WidgetTester tester) async {
   tester.view.physicalSize = const Size(360, 1200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
   final repo = _Repo();
-  final home = HomeProvider(const TokenStorage(FlutterSecureStorage()));
-  await tester.runAsync(home.start);
-
   await tester.pumpWidget(MultiProvider(
     providers: [
-      ChangeNotifierProvider.value(value: home),
       ChangeNotifierProvider(create: (_) => TasksProvider(GetTasksUsecase(repo), CreateTaskUseCase(repo))),
     ],
     child: const MaterialApp(home: AddTaskPage()),
@@ -50,8 +42,8 @@ Future<_Repo> _pump(WidgetTester tester, {required String role}) async {
 }
 
 void main() {
-  testWidgets('staff: no Project field, the task is sent without a project', (tester) async {
-    final repo = await _pump(tester, role: 'junior_flutter_developer');
+  testWidgets('no Project field; the task is sent without a project', (tester) async {
+    final repo = await _pump(tester);
 
     expect(find.text('Project'), findsNothing);
 
@@ -61,10 +53,5 @@ void main() {
 
     expect(repo.created, isNotNull);
     expect(repo.created!['project_id'], isNull);
-  });
-
-  testWidgets('admin: the Project field is shown', (tester) async {
-    await _pump(tester, role: 'admin');
-    expect(find.text('Project'), findsOneWidget);
   });
 }

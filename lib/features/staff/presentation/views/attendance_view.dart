@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_two_column_grid.dart';
+import '../../../reminders/presentation/report_reminder_controller.dart';
 import '../providers/attendance_provider.dart';
 import '../widgets/attendance_widgets.dart';
 import '../widgets/staff_skeletons.dart';
@@ -23,7 +24,10 @@ class AttendanceView extends StatelessWidget {
 
   Future<void> _checkIn(BuildContext context) async {
     final provider = context.read<AttendanceProvider>();
+    final reminder = ReportReminderController.maybeOf(context);
     final ok = await provider.checkIn();
+    // Checked in: remind me this evening if the report is still missing.
+    if (ok) reminder?.sync();
     if (context.mounted) _showResult(context, ok, AppStrings.checkedInMessage, provider.actionError);
   }
 

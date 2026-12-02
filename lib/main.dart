@@ -6,7 +6,10 @@ import 'package:provider/provider.dart';
 
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/navigation/app_navigator.dart';
+import 'package:getlead_hq/core/network/connectivity_provider.dart';
 import 'package:getlead_hq/core/network/dio_client.dart';
+import 'package:getlead_hq/core/security/secure_screen.dart';
+import 'package:getlead_hq/core/widgets/app_offline_banner.dart';
 import 'package:getlead_hq/core/session/app_session.dart';
 import 'package:getlead_hq/core/widgets/app_error_fallback.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
@@ -42,6 +45,7 @@ import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.
 
 import 'package:getlead_hq/features/daily_report/data/datasources/daily_report_remote_datasource.dart';
 import 'package:getlead_hq/features/daily_report/data/repositories/daily_report_repository_impl.dart';
+import 'package:getlead_hq/features/daily_report/domain/repositories/daily_report_repository.dart';
 import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_daily_report.dart';
 import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_recent_reports_usecase.dart';
 import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_report_usecase.dart';
@@ -51,8 +55,11 @@ import 'package:getlead_hq/features/assets/data/datasources/asset_api_datasource
 import 'package:getlead_hq/features/assets/data/repositories/asset_repository_impl.dart';
 import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
 import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
-import 'package:getlead_hq/features/assets/presentation/providers/asset_dashboard_provider.dart';
-import 'package:getlead_hq/features/assets/presentation/providers/asset_list_provider.dart';
+import 'package:getlead_hq/features/assets/presentation/providers/my_assets_provider.dart';
+
+import 'package:getlead_hq/features/reminders/data/local_report_reminder_scheduler.dart';
+import 'package:getlead_hq/features/reminders/domain/usecases/sync_report_reminder_usecase.dart';
+import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
 
 import 'package:getlead_hq/features/staff/data/datasources/attendance_api_datasource.dart';
 import 'package:getlead_hq/features/staff/data/datasources/staff_api_datasource.dart';
@@ -104,6 +111,10 @@ class MyApp extends StatelessWidget {
         ),
         Provider<RecentMobileStorage>(
           create: (_) => RecentMobileStorage(const FlutterSecureStorage()),
+        ),
+        // Online / offline, for the offline banner on every screen.
+        ChangeNotifierProvider<ConnectivityProvider>(
+          create: (_) => ConnectivityProvider(),
         ),
         Provider<Dio>(
           create: (context) => DioClient.create(
@@ -186,12 +197,15 @@ class MyApp extends StatelessWidget {
         ),
 
         // ---- Daily report ----
+        Provider<DailyReportRepository>(
+          create: (context) => DailyReportRepositoryImpl(
+            DailyReportRemoteDatasource(context.read<Dio>()),
+            context.read<TokenStorage>(),
+          ),
+        ),
         ChangeNotifierProvider<DailyReportProvider>(
           create: (context) {
-            final repository = DailyReportRepositoryImpl(
-              DailyReportRemoteDatasource(context.read<Dio>()),
-              context.read<TokenStorage>(),
-            );
+            final repository = context.read<DailyReportRepository>();
             return DailyReportProvider(
               GetMyDailyReportUseCase(repository),
               GetMyRecentReportsUseCase(repository),
@@ -257,24 +271,35 @@ class MyApp extends StatelessWidget {
         ),
 
         // ---- Assets ----
-        // Live: My Assets, All Assets (admins), details and the dashboard.
+        // Live: my assets and their details (staff only; the rest is on the web).
         Provider<AssetRepository>(
           create: (context) => AssetRepositoryImpl(
             AssetApiDatasource(context.read<Dio>(), context.read<TokenStorage>()),
           ),
         ),
-        ChangeNotifierProvider<AssetDashboardProvider>(
-          create: (context) =>
-              AssetDashboardProvider(GetAssetDashboardUseCase(context.read<AssetRepository>())),
+        ChangeNotifierProvider<MyAssetsProvider>(
+          create: (context) => MyAssetsProvider(GetMyAssetsUseCase(context.read<AssetRepository>())),
         ),
-        ChangeNotifierProvider<AssetListProvider>(
+
+        // ---- Daily report reminder ----
+        // "Submit your daily report" at 6:30 PM on days I checked in and
+        // have not submitted yet. Removed when the session ends.
+        Provider<ReportReminderController>(
           create: (context) {
-            final repository = context.read<AssetRepository>();
-            return AssetListProvider(
-              GetAssetsUseCase(repository),
-              GetAssetFilterOptionsUseCase(repository),
+            final home = context.read<HomeProvider>();
+            final scheduler = LocalReportReminderScheduler(
+              onTap: () => home.changeTab(HomeProvider.dailyReportTab),
+            );
+            return ReportReminderController(
+              SyncReportReminderUseCase(
+                GetTodayAttendanceUseCase(context.read<AttendanceRepository>()),
+                GetMyDailyReportUseCase(context.read<DailyReportRepository>()),
+                scheduler,
+              ),
+              scheduler,
             );
           },
+          dispose: (_, reminder) => reminder.cancel(),
         ),
       ],
       child: MaterialApp(
@@ -284,9 +309,12 @@ class MyApp extends StatelessWidget {
         navigatorKey: AppNavigator.navigatorKey,
         scaffoldMessengerKey: AppNavigator.messengerKey,
         initialRoute: AppRoutes.splash,
+        // "You're offline" strip on top of every screen.
+        builder: (context, child) => AppOfflineBanner(child: child ?? const SizedBox.shrink()),
         routes: {
           AppRoutes.splash: (_) => const SplashPage(),
-          AppRoutes.login: (_) => const LoginPage(),
+          // No screenshots while the PIN is typed.
+          AppRoutes.login: (_) => const SecureScreen(child: LoginPage()),
           AppRoutes.home: (_) => const HomePage(),
         },
       ),

@@ -7,7 +7,6 @@ import 'package:getlead_hq/core/utils/name_helper.dart';
 import 'package:getlead_hq/core/widgets/app_badge.dart';
 import 'package:getlead_hq/core/widgets/app_initials_avatar.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
-import 'package:getlead_hq/features/tasks/domain/entities/task_projects.dart';
 
 /// Task card exactly like the web board:
 ///
@@ -29,11 +28,7 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final dueDate = task.dueDate;
     final radius = BorderRadius.circular(AppSizes.rowRadius);
-    final projectName = TaskProjects.nameOf(task.projectId);
-    final footer = [
-      if (projectName != null) projectName,
-      if (dueDate != null) formatCompactDate(dueDate),
-    ].join(' · ');
+    final footer = dueDate == null ? '' : formatCompactDate(dueDate);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSizes.gridSpacing),
@@ -81,8 +76,7 @@ class TaskCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                // "Getlead V3 · 25 Nov 2026" like the web. The project name is
-                // shown only when the API sends it.
+                // Due date, e.g. "25 Nov 2026".
                 if (footer.isNotEmpty) ...[
                   AppGap.h8,
                   Text(

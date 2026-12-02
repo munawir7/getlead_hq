@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:getlead_hq/features/tasks/data/models/task_model.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_detail_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/repositories/tasks_repository.dart';
@@ -51,7 +50,6 @@ Map<TaskStatus, int> _columnCounts(TasksProvider p) =>
 
 /// The same three steps as the web screenshots (9 tasks: 4/1/1/3).
 void main() {
-  projectFilterTests();
 
   late TasksProvider provider;
 
@@ -114,72 +112,5 @@ void main() {
 
     expect(provider.tasks, hasLength(9));
     expect(provider.hasActiveFilters, isFalse);
-  });
-}
-
-TaskEntity _withProject(int id, int? projectId) => TaskEntity(
-      id: id,
-      title: 'Task $id',
-      description: null,
-      priority: 'normal',
-      status: TaskStatus.pending,
-      dueDate: null,
-      category: 'other',
-      assigneeName: 'Test User',
-      creatorName: 'Test User',
-      createdAt: DateTime(2026, 11, 1),
-      projectId: projectId,
-    );
-
-class _ProjectRepo extends _Repo {
-  @override
-  Future<List<TaskEntity>> getTasks({int page = 1, int limit = 20, String? status}) async => [
-        _withProject(1, 3), // Getlead V3
-        _withProject(2, 3), // Getlead V3
-        _withProject(3, 4), // HR - Hiring
-        _withProject(4, null), // No project
-      ];
-}
-
-void projectFilterTests() {
-  group('Project filter (like the web)', () {
-    late TasksProvider provider;
-
-    setUp(() async {
-      final repo = _ProjectRepo();
-      provider = TasksProvider(GetTasksUsecase(repo), CreateTaskUseCase(repo));
-      await provider.loadTasks();
-    });
-
-    test('choosing projects shows only their tasks; Clear all resets', () {
-      expect(provider.tasks, hasLength(4));
-
-      provider.toggleProject(3);
-      expect(provider.tasks.map((t) => t.id), [1, 2]);
-      expect(provider.hasActiveFilters, isTrue);
-
-      provider.toggleProject(4);
-      expect(provider.tasks.map((t) => t.id), [1, 2, 3]);
-
-      provider.clearFilters();
-      expect(provider.tasks, hasLength(4));
-      expect(provider.selectedProjects, isEmpty);
-    });
-
-    test('a task without a project never matches a project filter', () {
-      provider.toggleProject(1); // Do Verify: no tasks
-      expect(provider.tasks, isEmpty);
-    });
-  });
-
-  test('the task model reads project_id when the API sends it', () {
-    final base = {
-      'id': 1,
-      'title': 'x',
-      'status': 'pending',
-      'created_at': '2026-11-01T00:00:00Z',
-    };
-    expect(TaskModel.fromJson({...base, 'project_id': 3}).projectId, 3);
-    expect(TaskModel.fromJson(base).projectId, isNull);
   });
 }

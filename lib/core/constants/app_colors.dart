@@ -85,8 +85,6 @@ abstract final class AppColors {
   static const Color today = Color(0xFF2563EB);
 
   // Assets
-  static const Color redLight = Color(0xFFF87171);
-  static const Color valueGreen = Color(0xFF059669);
   static const Color amber = Color(0xFFF59E0B);
 
 

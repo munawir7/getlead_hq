@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
-import 'package:getlead_hq/core/utils/role_helper.dart';
 
 class HomeProvider extends ChangeNotifier with SafeChangeNotifier {
+  /// Bottom tab indexes (My Tasks, Daily Report, Assets, Staff).
+  static const int dailyReportTab = 1;
+
   final TokenStorage _tokenStorage;
 
   HomeProvider(this._tokenStorage);
@@ -15,8 +17,6 @@ class HomeProvider extends ChangeNotifier with SafeChangeNotifier {
   String get staffName => _staffName;
   String get staffRole => _staffRole;
 
-  /// Admin-only options (for example the owner filter on Assets).
-  bool get isAdmin => isAdminRole(_staffRole);
   int get currentIndex => _currentIndex;
 
   /// Called every time Home opens (after login or app start), so a new

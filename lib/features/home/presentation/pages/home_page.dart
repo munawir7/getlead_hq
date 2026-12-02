@@ -11,6 +11,7 @@ import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report
 import 'package:getlead_hq/features/assets/presentation/pages/assets_page.dart';
 import 'package:getlead_hq/features/staff/presentation/pages/staff_page.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
+import '../../../reminders/presentation/report_reminder_controller.dart';
 import '../providers/home_provider.dart';
 
 class HomePage extends StatefulWidget {
@@ -20,7 +21,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   static const List<Widget> _tabs = [
     MyTasksPage(),
     DailyReportPage(),
@@ -31,9 +32,32 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<HomeProvider>().start();
-    });
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  Future<void> _start() async {
+    final home = context.read<HomeProvider>();
+    final reminder = ReportReminderController.maybeOf(context);
+    await home.start();
+    // Opened by tapping "Daily report pending": go straight to Daily Report.
+    if (await reminder?.openedFromReminder() ?? false) {
+      home.changeTab(HomeProvider.dailyReportTab);
+    }
+    reminder?.sync();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back in the app (maybe checked in or reported on the web meanwhile):
+  /// check the reminder again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ReportReminderController.maybeOf(context)?.sync();
   }
 
   Future<void> _confirmLogout() async {

@@ -23,7 +23,6 @@ import 'package:getlead_hq/features/tasks/presentation/providers/dashboard_provi
 import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/priority_filter_menu.dart';
-import 'package:getlead_hq/features/tasks/presentation/widgets/project_filter_menu.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/status_filter_menu.dart';
 
 const _long = 'Prepare the quarterly onboarding presentation for the new enterprise '
@@ -167,20 +166,16 @@ void main() {
       expect(find.text('—', skipOffstage: false), findsNWidgets(4));
     });
 
-    testWidgets('Status, Priority and Project chips share one row', (tester) async {
+    testWidgets('Status and Priority chips share one row', (tester) async {
       await _pump(tester, _FakeTasksRepository(tasks: _boardTasks), const MyTasksPage());
 
       final status = tester.getRect(find.byType(StatusFilterMenu));
       final priority = tester.getRect(find.byType(PriorityFilterMenu));
-      final project = tester.getRect(find.byType(ProjectFilterMenu));
 
       // Same row, left to right, equal widths.
       expect(priority.top, status.top);
-      expect(project.top, status.top);
       expect(status.right, lessThan(priority.left));
-      expect(priority.right, lessThan(project.left));
       expect(priority.width, closeTo(status.width, 0.5));
-      expect(project.width, closeTo(status.width, 0.5));
     });
 
     testWidgets('Status filter works like the web', (tester) async {

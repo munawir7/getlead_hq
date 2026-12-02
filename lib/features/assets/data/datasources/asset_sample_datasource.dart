@@ -5,12 +5,10 @@ import '../../../../core/error/app_exception.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../domain/entities/asset_detail_entity.dart';
 import '../../domain/entities/asset_entity.dart';
-import '../../domain/entities/asset_query.dart';
-import '../../domain/entities/asset_summary_entity.dart';
 import 'asset_datasource.dart';
 
 /// Temporary in-memory assets so the Assets tab can be built and tested
-/// before the API is connected. Generic placeholder names only; one asset is
+/// in tests. Generic placeholder names only; one asset is
 /// assigned to the logged-in user so "My Assets" has something to show.
 /// Do not ship with this enabled.
 class AssetSampleDatasource implements AssetDatasource {
@@ -84,76 +82,11 @@ class AssetSampleDatasource implements AssetDatasource {
   }
 
   @override
-  Future<AssetSummaryEntity> getSummary() async {
-    await Future.delayed(_latency);
-    final assets = await _all();
-    final active = assets.where((a) => a.status == AssetStatus.active);
-
-    final byType = <String, int>{};
-    final byStatus = <AssetStatus, int>{};
-    for (final a in assets) {
-      byType[a.type] = (byType[a.type] ?? 0) + 1;
-      byStatus[a.status] = (byStatus[a.status] ?? 0) + 1;
-    }
-    final sortedTypes = byType.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-
-    return AssetSummaryEntity(
-      totalAssets: assets.length,
-      activeAssets: active.length,
-      activeValue: active.fold(0, (sum, a) => sum + (a.purchaseValue ?? 0)),
-      inRepair: byStatus[AssetStatus.inRepair] ?? 0,
-      repairCost: 0,
-      expiredWarranties: assets.where((a) => a.isWarrantyExpired(_now())).length,
-      byType: sortedTypes,
-      byStatus: byStatus,
-    );
-  }
-
-  @override
   Future<List<AssetEntity>> getMyAssets() async {
     await Future.delayed(_latency);
     final myName = (await _tokenStorage.readStaffName() ?? '').trim().toLowerCase();
     if (myName.isEmpty) return [];
     return (await _all()).where((a) => a.ownerName?.trim().toLowerCase() == myName).toList();
-  }
-
-  @override
-  Future<AssetPage> getAssets({
-    required AssetFilter filter,
-    required int page,
-    required int pageSize,
-  }) async {
-    await Future.delayed(_latency);
-    final query = filter.query.trim().toLowerCase();
-
-    final matches = (await _all()).where((a) {
-      final matchesQuery = query.isEmpty ||
-          [a.name, a.brand, a.serialNumber, a.tag]
-              .any((field) => field?.toLowerCase().contains(query) ?? false);
-      return matchesQuery &&
-          (filter.type == null || a.type == filter.type) &&
-          (filter.status == null || a.status == filter.status) &&
-          (filter.owner == null || a.ownerName == filter.owner);
-    }).toList()
-      ..sort((a, b) => b.id.compareTo(a.id)); // newest first, like the web
-
-    final start = (page - 1) * pageSize;
-    return AssetPage(
-      items: start >= matches.length ? [] : matches.skip(start).take(pageSize).toList(),
-      total: matches.length,
-      page: page,
-      pageSize: pageSize,
-    );
-  }
-
-  @override
-  Future<AssetFilterOptions> getFilterOptions() async {
-    await Future.delayed(_latency);
-    final assets = await _all();
-    return AssetFilterOptions(
-      types: (assets.map((a) => a.type).toSet().toList()..sort()),
-      owners: {for (final name in assets.map((a) => a.ownerName).whereType<String>().toSet().toList()..sort()) name: name},
-    );
   }
 
   @override

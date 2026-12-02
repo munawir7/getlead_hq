@@ -11,6 +11,7 @@ import 'package:getlead_hq/core/widgets/app_bar.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_card.dart';
 
+import '../../../reminders/presentation/report_reminder_controller.dart';
 import '../providers/daily_report_provider.dart';
 
 class _ReportStep {
@@ -78,6 +79,7 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final provider = context.read<DailyReportProvider>();
+    final reminder = ReportReminderController.maybeOf(context);
 
     final ok = await provider.submit(
       date: toApiDate(widget.date),
@@ -88,6 +90,8 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
     if (!mounted) return;
 
     if (ok) {
+      // Report done: no reminder needed tonight.
+      reminder?.sync();
       Navigator.of(context).pop(true);
       return;
     }

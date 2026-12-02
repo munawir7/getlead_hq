@@ -4,7 +4,8 @@ abstract final class AppConfig {
   /// so no sample-data banner.
   static const bool useStaffSampleData = false;
 
-  /// Assets tab: everything shown is live (overview, My Assets, All Assets
-  /// for admins), so no sample-data banner.
-  static const bool useAssetSampleData = false;
+  /// Daily report reminder time (24 h): 6:30 PM, if checked in today and
+  /// today's report is not submitted yet.
+  static const int reportReminderHour = 18;
+  static const int reportReminderMinute = 30;
 }
