@@ -125,6 +125,19 @@ void main() {
       });
     });
 
+    test('apply without a reason: sent as an empty reason', () async {
+      final (dio, requests) = _dio((_) => {'ok': true, 'message': 'Leave request submitted', 'leave': _leave});
+
+      await StaffApiDatasource(dio, fallback: fallback).applyLeave(
+        leaveType: 'Casual Leave',
+        fromDate: DateTime(2026, 12, 7),
+        toDate: DateTime(2026, 12, 7),
+        reason: '',
+      );
+
+      expect((requests.single.data as Map)['reason'], '');
+    });
+
     test('apply refused: the server reason is shown', () async {
       final (dio, _) = _dio((_) => {'ok': false, 'error': 'Leave dates overlap an existing request'});
 

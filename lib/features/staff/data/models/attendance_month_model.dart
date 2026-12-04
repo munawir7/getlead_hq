@@ -1,6 +1,7 @@
 import '../../../../core/utils/time_helper.dart';
 import '../../domain/entities/attendance_record_entity.dart';
 import '../../domain/entities/attendance_summary_entity.dart';
+import '../../domain/entities/today_attendance_entity.dart';
 
 /// One month from `GET /api/attendance/my?month=10&year=2026`:
 ///
@@ -50,6 +51,30 @@ class AttendanceMonthModel {
       checkOut: _time(date, row['check_out']),
       status: _status(row['status']?.toString()),
       remarks: remarks.isEmpty ? null : remarks,
+    );
+  }
+
+  /// Today from a check in / check out success reply:
+  ///
+  /// ```json
+  /// {"ok": true, "message": "Checked out successfully", "date": "2026-12-03",
+  ///  "check_in": "09:35", "check_out": "16:49", "hours": 7.25}
+  /// ```
+  ///
+  /// Null when the reply has no date or no check in time, so the caller
+  /// reads today from `/attendance/my` instead.
+  static TodayAttendanceEntity? todayFromMarkReply(Object? data) {
+    if (data is! Map) return null;
+    final parsed = DateTime.tryParse(data['date']?.toString().trim() ?? '');
+    if (parsed == null) return null;
+    final date = DateTime(parsed.year, parsed.month, parsed.day);
+    final checkIn = _time(date, data['check_in']);
+    if (checkIn == null) return null;
+    return TodayAttendanceEntity(
+      date: date,
+      checkIn: checkIn,
+      checkOut: _time(date, data['check_out']),
+      status: AttendanceStatus.present,
     );
   }
 

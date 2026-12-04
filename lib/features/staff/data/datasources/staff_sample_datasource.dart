@@ -39,14 +39,11 @@ class StaffSampleDatasource implements StaffDatasource {
       designation: role,
       employeeId: 'GL 000',
       department: 'Development',
-      location: 'Cyber Park',
       joinedDate: DateTime(2026, 10, 1),
       email: 'staff@example.com',
       phone: '91 0000000000',
       dateOfBirth: null,
       gender: '',
-      maritalStatus: '',
-      workLocation: 'Cyber Park',
     );
   }
 

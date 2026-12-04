@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../home/presentation/home_tab_reselect.dart';
+import '../../../home/presentation/providers/home_provider.dart';
 import '../../../../core/constants/app_config.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -25,7 +27,10 @@ class StaffPage extends StatefulWidget {
   State<StaffPage> createState() => _StaffPageState();
 }
 
-class _StaffPageState extends State<StaffPage> {
+class _StaffPageState extends State<StaffPage> with HomeTabReselect {
+  @override
+  int get homeTab => HomeProvider.staffTab;
+
   StaffTab _tab = StaffTab.dashboard;
 
   @override
@@ -59,12 +64,38 @@ class _StaffPageState extends State<StaffPage> {
     }
   }
 
+  /// Reloads the open section. Its error view shows the reason only when
+  /// it has nothing to show yet; otherwise the old data stays, so the
+  /// reason is returned for a message.
+  @override
+  Future<String?> refreshTab() async {
+    final tab = _tab;
+    await _load(tab, force: true);
+    if (!mounted) return null;
+    switch (tab) {
+      case StaffTab.profile:
+        final p = context.read<StaffProfileProvider>();
+        return p.profile != null ? p.error : null;
+      case StaffTab.leave:
+        final p = context.read<LeaveProvider>();
+        return p.balances.isNotEmpty ? p.error : null;
+      case StaffTab.attendance:
+        final p = context.read<AttendanceProvider>();
+        return p.hasLoaded ? p.error : null;
+      case StaffTab.dashboard:
+        final p = context.read<StaffDashboardProvider>();
+        return p.hasLoaded ? p.error : null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
+      key: refreshKey,
       color: AppColors.primary,
-      onRefresh: () => _load(_tab, force: true),
+      onRefresh: handleRefresh,
       child: ListView(
+        controller: scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSizes.pagePadding),
         children: [

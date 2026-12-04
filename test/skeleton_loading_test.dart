@@ -75,11 +75,13 @@ void main() {
 
     expect(find.byType(TaskBoardSkeleton), findsOneWidget);
     expect(find.byType(AppShimmer), findsWidgets);
-    // The four summary numbers shimmer instead of showing a fake "0".
-    expect(
-      find.descendant(of: find.byType(TaskSummaryCard), matching: find.byType(AppSkeletonBox)),
-      findsNWidgets(4),
-    );
+    // Each of the four summary cards is one full shimmering box, the same
+    // size as the card (no fake "0").
+    final boxes = find.descendant(of: find.byType(TaskSummaryCard), matching: find.byType(AppSkeletonBox));
+    expect(boxes, findsNWidgets(4));
+    for (var i = 0; i < 4; i++) {
+      expect(tester.getSize(boxes.at(i)), tester.getSize(find.byType(TaskSummaryCard).at(i)));
+    }
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
     summary.summary.complete(const DashboardSummaryEntity(tasksOpen: 1, tasksOverdue: 2, tasksCompletedWeek: 3));

@@ -5,9 +5,10 @@ class DailyReportEntity {
   final String date;
   final String name;
   final String role;
-  final String tasks;
-  final String decisions;
-  final String notes;
+
+  /// The answers (`report_data`), keyed like the web's report questions:
+  /// "tasks", "calls_made", "payments"... See ReportForms.
+  final Map<String, dynamic> data;
 
   /// Submit time exactly as the API sends it. Format it in the UI.
   final String time;
@@ -17,9 +18,7 @@ class DailyReportEntity {
     required this.date,
     required this.name,
     required this.role,
-    required this.tasks,
-    required this.decisions,
-    required this.notes,
+    required this.data,
     required this.time,
   });
 

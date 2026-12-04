@@ -74,9 +74,7 @@ const _report = DailyReportEntity(
   date: '2026-12-02',
   name: 'Test User',
   role: 'developer',
-  tasks: 'x',
-  decisions: '',
-  notes: '',
+  data: {'tasks': 'x', 'decisions': '', 'notes': ''},
   time: '05:00 PM',
 );
 

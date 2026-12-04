@@ -160,11 +160,11 @@ class AttendanceProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<bool> checkIn() => _mark(() => _checkIn(_today));
+  Future<bool> checkIn() => _mark(() => _checkIn(_today), checkingIn: true);
 
-  Future<bool> checkOut() => _mark(() => _checkOut(_today));
+  Future<bool> checkOut() => _mark(() => _checkOut(_today), checkingIn: false);
 
-  Future<bool> _mark(Future<TodayAttendanceEntity> Function() action) async {
+  Future<bool> _mark(Future<TodayAttendanceEntity> Function() action, {required bool checkingIn}) async {
     if (_isMarking) return false;
 
     _isMarking = true;
@@ -174,6 +174,17 @@ class AttendanceProvider extends ChangeNotifier with SafeChangeNotifier {
     try {
       _today = await action();
       await _refreshCurrentMonthQuietly();
+      return true;
+    } on AttendanceMarkedNotReloaded {
+      // The server accepted it; show the time it was marked for now.
+      final now = DateTime.now();
+      final before = _today;
+      _today = TodayAttendanceEntity(
+        date: DateTime(now.year, now.month, now.day),
+        checkIn: checkingIn ? now : before?.checkIn,
+        checkOut: checkingIn ? before?.checkOut : now,
+        status: before?.status,
+      );
       return true;
     } catch (e) {
       _actionError = AppException.messageOf(e);

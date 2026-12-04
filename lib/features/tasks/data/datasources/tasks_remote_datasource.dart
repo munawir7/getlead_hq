@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:getlead_hq/core/constants/api_constants.dart';
 import 'package:getlead_hq/core/network/safe_api_call.dart';
+import 'package:getlead_hq/core/utils/json_helper.dart';
 import '../models/task_detail_model.dart';
 import '../models/task_model.dart';
 
@@ -24,10 +25,9 @@ class TasksRemoteDatasource {
         },
       );
 
-      final list = response.data['tasks'] as List? ?? [];
-      return list
-          .map((e) => TaskModel.fromJson(e as Map<String, dynamic>))
-          .toList();
+      final data = response.data;
+      // One odd task is skipped instead of hiding every task.
+      return parseRows(data is Map ? data['tasks'] : null, TaskModel.fromJson);
     });
   }
 

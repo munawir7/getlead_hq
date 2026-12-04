@@ -184,12 +184,10 @@ class _ApplyLeavePageState extends State<ApplyLeavePage> {
                 AppGap.h16,
                 AppTextField(
                   controller: _reasonController,
-                  label: AppStrings.reason,
+                  label: AppStrings.reasonOptional,
                   hint: AppStrings.reasonHint,
                   maxLines: 4,
                   keyboardType: TextInputType.multiline,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? AppStrings.reasonRequired : null,
                 ),
                 AppGap.h24,
                 AppButton(

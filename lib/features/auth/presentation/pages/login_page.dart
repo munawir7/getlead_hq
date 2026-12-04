@@ -131,6 +131,7 @@ class LoginPage extends StatefulWidget{
                       AppAssets.logoFull,
                       fit: BoxFit.contain,
                       semanticLabel: AppStrings.company,
+                      errorBuilder: (_, _, _) => const Text(AppStrings.appName, style: AppTextStyles.pageTitle),
                     ),
                   ),
                   AppGap.h24,

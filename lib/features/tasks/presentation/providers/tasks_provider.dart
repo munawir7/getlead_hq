@@ -27,6 +27,9 @@ class TasksProvider extends ChangeNotifier with SafeChangeNotifier {
   final Set<String> _selectedStatuses = {};
   Set<String> get selectedStatuses => _selectedStatuses;
   String _searchQuery = '';
+
+  /// The search box text, trimmed ('' = no search).
+  String get searchQuery => _searchQuery.trim();
   final Set<String> _selectedPriorities = {};
   Set<String> get selectedPriorities => _selectedPriorities;
 

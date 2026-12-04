@@ -23,6 +23,10 @@ class MyAssetsProvider extends ChangeNotifier with SafeChangeNotifier {
   /// The first load failed (nothing to show yet).
   String? get error => _error;
 
+  /// The last refresh failed while the old list is still shown.
+  String? _refreshError;
+  String? get refreshError => _refreshError;
+
   /// [silent]: refresh without the skeleton; a failure keeps the old list.
   Future<void> load({bool silent = false}) async {
     if (_isLoading) return;
@@ -35,8 +39,14 @@ class MyAssetsProvider extends ChangeNotifier with SafeChangeNotifier {
       _assets = await _getMyAssets();
       _hasLoaded = true;
       _error = null;
+      _refreshError = null;
     } catch (e) {
-      if (!silent || !_hasLoaded) _error = AppException.messageOf(e);
+      final message = AppException.messageOf(e);
+      if (_hasLoaded) {
+        _refreshError = message;
+      } else {
+        _error = message;
+      }
     } finally {
       _isLoading = false;
       notifyListeners();

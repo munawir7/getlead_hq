@@ -22,20 +22,21 @@ class TaskSummaryCard extends StatelessWidget {
   final Color borderColor;
   final Color textColor;
 
-  /// While loading, the number is a shimmering placeholder. The card keeps
-  /// its colours, label and size, so nothing jumps when the data arrives.
+  /// While loading, the whole card is a shimmering placeholder of the same
+  /// size and shape.
   final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     final countStyle = AppTextStyles.cardCount.copyWith(color: textColor);
+    final radius = BorderRadius.circular(AppSizes.radius);
 
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.all(AppSizes.cardPadding),
       decoration: BoxDecoration(
         color: backgroundColor,
         border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(AppSizes.radius),
+        borderRadius: radius,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,27 +44,33 @@ class TaskSummaryCard extends StatelessWidget {
         children: [
           Text(label, style: AppTextStyles.cardLabel.copyWith(color: textColor)),
           AppGap.h6,
-          if (isLoading)
-            // A hidden "0" keeps the exact height of the number.
-            Stack(
-              alignment: Alignment.centerLeft,
-              children: [
-                Visibility(
-                  visible: false,
-                  maintainSize: true,
-                  maintainAnimation: true,
-                  maintainState: true,
-                  child: Text('0', style: countStyle),
-                ),
-                const AppShimmer(child: AppSkeletonBox(width: 40, height: 26)),
-              ],
-            )
-          else
-            Text('$count', style: countStyle),
+          Text('$count', style: countStyle),
           AppGap.h4,
           Text(caption, style: AppTextStyles.cardCaption.copyWith(color: textColor)),
         ],
       ),
+    );
+
+    if (!isLoading) return card;
+
+    // Loading: the whole card is one shimmering rounded block. The hidden
+    // card underneath keeps the exact size, so nothing jumps when the
+    // numbers arrive.
+    return Stack(
+      children: [
+        Visibility(
+          visible: false,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: card,
+        ),
+        const Positioned.fill(
+          child: AppShimmer(
+            child: AppSkeletonBox(height: double.infinity, radius: AppSizes.radius),
+          ),
+        ),
+      ],
     );
   }
 }

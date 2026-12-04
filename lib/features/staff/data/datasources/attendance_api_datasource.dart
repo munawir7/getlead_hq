@@ -92,21 +92,35 @@ class AttendanceApiDatasource implements AttendanceDatasource {
 
   /// `POST /api/attendance/check-in`. A refusal comes back as
   /// `{"ok": false, "error": "Attendance already marked as present for today"}`
-  /// and is shown as it is. On success, today is read again from
-  /// `/attendance/my` so the screen shows the server's check-in time.
+  /// and is shown as it is.
   @override
   Future<TodayAttendanceEntity> checkIn() => _markAndReload(ApiConstants.checkIn);
 
-  /// `POST /api/attendance/check-out`. Refusal example:
-  /// `{"ok": false, "error": "You have not checked in today"}`.
+  /// `POST /api/attendance/check-out`. Success:
+  /// `{"ok": true, "date": "2026-12-03", "check_in": "09:35", "check_out": "16:49", "hours": 7.25}`.
+  /// Refusal example: `{"ok": false, "error": "You have not checked in today"}`.
   @override
   Future<TodayAttendanceEntity> checkOut() => _markAndReload(ApiConstants.checkOut);
 
+  /// Today's times come from the success reply itself; only when the reply
+  /// has no usable date / check in time is today read again from
+  /// `/attendance/my`.
   Future<TodayAttendanceEntity> _markAndReload(String path) async {
-    await safeApiCall(() => dio.post(path));
+    // A refusal here ("already marked"...) is a real failure.
+    final response = await safeApiCall(() => dio.post(path));
     final now = _now();
+    // The month list (history, summary) must show the new times next time.
     _months.remove('${now.year}-${now.month}');
-    return getToday();
+
+    final fromReply = AttendanceMonthModel.todayFromMarkReply(response.data);
+    if (fromReply != null) return fromReply;
+
+    try {
+      return await getToday();
+    } catch (_) {
+      // Marked, only the reload failed: not an error for the user.
+      throw const AttendanceMarkedNotReloaded();
+    }
   }
 
   bool _isCurrentMonth(int year, int month) {

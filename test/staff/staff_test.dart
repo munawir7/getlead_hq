@@ -48,10 +48,10 @@ void main() {
     final useCase = ApplyLeaveUseCase(StaffRepositoryImpl(StaffSampleDatasource(_storage)));
     const balance = LeaveBalanceEntity(type: 'sick', label: 'Sick Leave', used: 4, total: 5);
 
-    test('rejects an empty reason', () {
-      expect(
-        () => useCase(leaveType: 'sick', fromDate: DateTime(2026, 12, 1), toDate: DateTime(2026, 12, 1), reason: '  '),
-        throwsA(isA<AppException>().having((e) => e.message, 'message', AppStrings.reasonRequired)),
+    test('the reason is optional', () async {
+      await expectLater(
+        useCase(leaveType: 'sick', fromDate: DateTime(2026, 12, 1), toDate: DateTime(2026, 12, 1), reason: '  '),
+        completes,
       );
     });
 

@@ -56,9 +56,7 @@ class _FakeReportRepository implements DailyReportRepository {
           date: '2026-11-${(28 - i).toString().padLeft(2, '0')}',
           name: 'Test User',
           role: 'dev',
-          tasks: 'Tasks $i',
-          decisions: '',
-          notes: '',
+          data: {'tasks': 'Tasks $i', 'decisions': '', 'notes': ''},
           time: '5:30 PM',
         ),
     ];
@@ -67,9 +65,7 @@ class _FakeReportRepository implements DailyReportRepository {
   @override
   Future<void> submitReport({
     required String date,
-    required String tasks,
-    required String decisions,
-    required String notes,
+    required Map<String, dynamic> data,
   }) async {}
 }
 
@@ -179,32 +175,113 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Finished the staff section');
     await tester.tap(find.text(AppStrings.next));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.reportStepDecisions), findsOneWidget);
+    expect(find.text('Key decisions made?'), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.skip));
+    await tester.tap(find.text(AppStrings.next));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.reportStepNotes), findsOneWidget);
+    expect(find.text('Notes?'), findsOneWidget);
     expect(find.text(AppStrings.submit), findsOneWidget);
   });
 
-  testWidgets('Key tasks is required; Key decisions can be left empty', (tester) async {
+  testWidgets('every step is optional, like the web; no Skip button', (tester) async {
     await _pump(tester, DailyReportFormPage(date: DateTime(2026, 11, 28)));
 
-    // Step 1 empty: error, stays on step 1.
+    // Step 1 empty: Next moves on, no error.
+    expect(find.text('Skip'), findsNothing);
     await tester.tap(find.text(AppStrings.next));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.reportTasksRequired), findsOneWidget);
-    expect(find.text(AppStrings.reportStepTasks), findsOneWidget);
+    expect(find.text('Key decisions made?'), findsOneWidget);
 
-    // Step 1 filled: moves on.
-    await tester.enterText(find.byType(TextField), 'Finished the staff section');
+    // Step 2 empty: Next moves on as well.
     await tester.tap(find.text(AppStrings.next));
+    await tester.pumpAndSettle();
+    expect(find.text('Notes?'), findsOneWidget);
+
+    // Last step: Submit.
+    expect(find.text(AppStrings.submit), findsOneWidget);
+  });
+
+  testWidgets('sales form: two numbers side by side fit on a small phone', (tester) async {
+    await _pump(tester, DailyReportFormPage(date: DateTime(2026, 11, 28), role: 'sales_rep'));
+
+    expect(find.text('How many calls did you make today?'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text(AppStrings.next));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Demos scheduled / completed?'), findsOneWidget);
+    expect(find.text('Scheduled'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+  });
+
+  testWidgets('secretary form: payment rows can be added and removed', (tester) async {
+    await _pump(tester, DailyReportFormPage(date: DateTime(2026, 11, 28), role: 'secretary'));
+
+    expect(find.text('Payments received today?'), findsOneWidget);
+    expect(find.text('Customer'), findsOneWidget);
+    expect(find.text('Amount ₹'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget); // the type starts on "new"
+    expect(find.text(AppStrings.removeRow), findsNothing); // one row cannot be removed
+
+    await tester.ensureVisible(find.text(AppStrings.addAnotherRow));
+    await tester.tap(find.text(AppStrings.addAnotherRow));
+    await tester.pumpAndSettle();
+    expect(find.text('Customer'), findsNWidgets(2));
+    expect(find.text(AppStrings.removeRow), findsNWidgets(2));
+
+    await tester.ensureVisible(find.text(AppStrings.removeRow).last);
+    await tester.tap(find.text(AppStrings.removeRow).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Customer'), findsOneWidget);
+  });
+
+  testWidgets('a sales report opens read-only with its own questions', (tester) async {
+    await _pump(
+      tester,
+      const DailyReportViewPage(
+        report: DailyReportEntity(
+          id: 9,
+          date: '2026-12-03',
+          name: 'Test User',
+          role: '',
+          data: {'calls_made': 12, 'demos_scheduled': 3, 'notes': ''},
+          time: '2026-12-03 18:10:00',
+        ),
+      ),
+    );
+
+    expect(find.text('How many calls did you make today?'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('Scheduled: 3'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('the back arrow leaves the form from any step', (tester) async {
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(
+            builder: (_) => DailyReportFormPage(date: DateTime(2026, 11, 28), role: 'sales_rep'),
+          )),
+          child: const Text('Open form'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open form'));
     await tester.pumpAndSettle();
 
-    // Step 2 empty: "Next" still moves on (optional), no error.
-    await tester.tap(find.text(AppStrings.next));
+    // Go to step 3, then tap the app bar arrow.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text(AppStrings.next));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Demos scheduled / completed?'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.reportStepNotes), findsOneWidget);
-    expect(find.text(AppStrings.reportTasksRequired), findsNothing);
+
+    expect(find.byType(DailyReportFormPage), findsNothing);
+    expect(find.text('Open form'), findsOneWidget);
   });
 }

@@ -12,69 +12,67 @@ import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_card.dart';
 
 import '../../../reminders/presentation/report_reminder_controller.dart';
+import '../../domain/entities/report_step.dart';
+import '../../domain/report_forms.dart';
 import '../providers/daily_report_provider.dart';
+import '../widgets/report_step_answer.dart';
 
-class _ReportStep {
-  final String emoji;
-  final String question;
-
-  const _ReportStep(this.emoji, this.question);
-}
-
-/// 3-step form for a NEW report: key tasks (required), decisions and notes
-/// (optional). Existing reports are read-only (see DailyReportViewPage).
+/// Step-by-step form for a NEW report, one question per step. The
+/// questions depend on the staff role, like the web (see ReportForms);
+/// every answer is optional. Existing reports are read-only (see
+/// DailyReportViewPage).
 class DailyReportFormPage extends StatefulWidget {
   final DateTime date;
 
-  const DailyReportFormPage({super.key, required this.date});
+  /// The logged-in staff role ("sales_rep", "hr"...), which picks the questions.
+  final String role;
+
+  const DailyReportFormPage({super.key, required this.date, this.role = ''});
 
   @override
   State<DailyReportFormPage> createState() => _DailyReportFormPageState();
 }
 
 class _DailyReportFormPageState extends State<DailyReportFormPage> {
-  static const _steps = [
-    _ReportStep('✅', AppStrings.reportStepTasks),
-    _ReportStep('🎯', AppStrings.reportStepDecisions),
-    _ReportStep('📝', AppStrings.reportStepNotes),
-  ];
-  static const int _decisionsStep = 1;
+  late final List<ReportStep> _steps = ReportForms.forRole(widget.role);
 
-  final List<TextEditingController> _controllers =
-      List.generate(_steps.length, (_) => TextEditingController());
+  /// Text boxes by input key, created when first shown and kept while
+  /// moving between steps.
+  final Map<String, TextEditingController> _boxes = {};
+
+  /// Rows of each list question (starting with one empty row).
+  late final Map<String, List<ReportListRow>> _rows = {
+    for (final step in _steps)
+      if (step.kind == ReportStepKind.list) step.key: [ReportListRow(step.inputs)],
+  };
+
   int _step = 0;
-  String? _error;
 
   bool get _isLast => _step == _steps.length - 1;
 
+  TextEditingController _box(String key) => _boxes.putIfAbsent(key, TextEditingController.new);
+
+  void _addRow(ReportStep step) => setState(() => _rows[step.key]!.add(ReportListRow(step.inputs)));
+
+  void _removeRow(ReportStep step, int index) =>
+      setState(() => _rows[step.key]!.removeAt(index).dispose());
+
   @override
   void dispose() {
-    for (final c in _controllers) {
-      c.dispose();
+    for (final box in _boxes.values) {
+      box.dispose();
+    }
+    for (final rows in _rows.values) {
+      for (final row in rows) {
+        row.dispose();
+      }
     }
     super.dispose();
   }
 
-  void _next() {
-    if (_step == 0 && _controllers[0].text.trim().isEmpty) {
-      setState(() => _error = AppStrings.reportTasksRequired);
-      return;
-    }
-    setState(() {
-      _error = null;
-      _step++;
-    });
-  }
+  void _next() => setState(() => _step++);
 
-  void _back() => setState(() {
-        _error = null;
-        _step--;
-      });
-
-  void _skip() {
-    _controllers[_step].clear();
-    _next();
-  }
+  void _back() => setState(() => _step--);
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
@@ -83,9 +81,11 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
 
     final ok = await provider.submit(
       date: toApiDate(widget.date),
-      tasks: _controllers[0].text,
-      decisions: _controllers[1].text,
-      notes: _controllers[2].text,
+      steps: _steps,
+      values: {for (final e in _boxes.entries) e.key: e.value.text},
+      rows: {
+        for (final e in _rows.entries) e.key: [for (final row in e.value) row.values],
+      },
     );
     if (!mounted) return;
 
@@ -111,7 +111,15 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
         if (!didPop && _step > 0 && !isSubmitting) _back();
       },
       child: Scaffold(
-        appBar: const AppAppBar(title: AppStrings.newReport),
+        appBar: AppAppBar(
+          title: AppStrings.newReport,
+          boldTitle: true,
+          // The arrow always goes back to Daily Report, from any step
+          // (the Back button below moves between steps).
+          onBackPressed: () {
+            if (!isSubmitting) Navigator.of(context).pop();
+          },
+        ),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSizes.pagePadding),
@@ -153,21 +161,23 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
                         style: AppTextStyles.question,
                       ),
                       AppGap.h16,
-                      _ReportTextArea(
+                      ReportStepAnswer(
                         key: ValueKey(_step),
-                        controller: _controllers[_step],
-                        errorText: _error,
+                        step: step,
+                        controllerFor: _box,
+                        rows: _rows[step.key] ?? const [],
                         enabled: !isSubmitting,
-                        onChanged: (_) {
-                          if (_error != null) setState(() => _error = null);
-                        },
+                        onAddRow: () => _addRow(step),
+                        onRemoveRow: (i) => _removeRow(step, i),
+                        onChoice: (i, key, value) =>
+                            setState(() => _rows[step.key]![i].choices[key] = value),
                       ),
                     ],
                   ),
                 ),
                 AppGap.h24,
                 // Buttons share the width (labels shrink with "…" if needed),
-                // so Back / Skip / Next always fit on small phones.
+                // so Back / Next always fit on small phones.
                 Row(
                   children: [
                     if (_step > 0) ...[
@@ -181,16 +191,6 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
                       AppGap.w8,
                     ] else
                       const Spacer(),
-                    if (_step == _decisionsStep) ...[
-                      TextButton(
-                        onPressed: _skip,
-                        child: const Text(
-                          AppStrings.skip,
-                          style: AppTextStyles.stepLabel,
-                        ),
-                      ),
-                      AppGap.w8,
-                    ],
                     Expanded(
                       child: AppButton(
                         expanded: false,
@@ -209,56 +209,6 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ReportTextArea extends StatelessWidget {
-  final TextEditingController controller;
-  final String? errorText;
-  final bool enabled;
-  final ValueChanged<String> onChanged;
-
-  const _ReportTextArea({
-    super.key,
-    required this.controller,
-    required this.errorText,
-    required this.enabled,
-    required this.onChanged,
-  });
-
-  static OutlineInputBorder _border(Color color, [double width = 1]) {
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.rowRadius),
-      borderSide: BorderSide(color: color, width: width),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      enabled: enabled,
-      autofocus: true,
-      minLines: 5,
-      maxLines: 10,
-      keyboardType: TextInputType.multiline,
-      textCapitalization: TextCapitalization.sentences,
-      style: AppTextStyles.body,
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        hintText: AppStrings.typeHere,
-        hintStyle: AppTextStyles.bodyMuted,
-        errorText: errorText,
-        filled: true,
-        fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.all(16),
-        enabledBorder: _border(AppColors.border),
-        disabledBorder: _border(AppColors.border),
-        focusedBorder: _border(AppColors.primary, 1.5),
-        errorBorder: _border(AppColors.error),
-        focusedErrorBorder: _border(AppColors.error, 1.5),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
@@ -12,7 +14,10 @@ import '../../domain/usecases/get_leave_overview_usecase.dart';
 /// Each chart has its own month/year selector and loading state, so
 /// changing one chart never blanks the rest of the page.
 class StaffDashboardProvider extends ChangeNotifier with SafeChangeNotifier {
+  /// Data starts in 2025, but the chart year dropdowns always offer at
+  /// least [minYearsShown] years (this year and the 4 before it).
   static const int firstYear = 2025;
+  static const int minYearsShown = 5;
 
   final GetAttendanceMonthUseCase _getMonth;
   final GetLeaveOverviewUseCase _getLeaveOverview;
@@ -78,8 +83,13 @@ class StaffDashboardProvider extends ChangeNotifier with SafeChangeNotifier {
   bool get hasLoaded => _hasLoaded;
   String? get error => _error;
 
-  List<int> get availableYears =>
-      [for (var y = DateTime.now().year; y >= firstYear; y--) y];
+  /// Newest first: this year back to [firstYear], and never fewer than
+  /// [minYearsShown] years (2026 → 2026, 2025, 2024, 2023, 2022).
+  List<int> get availableYears {
+    final thisYear = DateTime.now().year;
+    final oldest = math.min(firstYear, thisYear - (minYearsShown - 1));
+    return [for (var y = thisYear; y >= oldest; y--) y];
+  }
 
   Future<void> load({bool silent = false}) async {
     if (_isLoading) return;

@@ -3,8 +3,11 @@ import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
 
 class HomeProvider extends ChangeNotifier with SafeChangeNotifier {
-  /// Bottom tab indexes (My Tasks, Daily Report, Assets, Staff).
+  /// Bottom tab indexes.
+  static const int myTasksTab = 0;
   static const int dailyReportTab = 1;
+  static const int assetsTab = 2;
+  static const int staffTab = 3;
 
   final TokenStorage _tokenStorage;
 
@@ -33,9 +36,19 @@ class HomeProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
   }
 
+  /// How often each tab was tapped while already open. The open page
+  /// watches its own count and refreshes when it goes up.
+  final Map<int, int> _reselects = {};
+
+  int reselectCount(int tab) => _reselects[tab] ?? 0;
+
+  /// Opens [index]; tapping the tab that is already open refreshes it.
   void changeTab(int index) {
-    if (index == _currentIndex) return;
-    _currentIndex = index;
+    if (index == _currentIndex) {
+      _reselects[index] = reselectCount(index) + 1;
+    } else {
+      _currentIndex = index;
+    }
     notifyListeners();
   }
 }

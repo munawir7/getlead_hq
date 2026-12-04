@@ -10,6 +10,7 @@ import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/core/utils/name_helper.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_card.dart';
+import 'package:getlead_hq/features/home/presentation/home_tab_reselect.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 
 import '../../domain/entities/daily_report_entity.dart';
@@ -26,7 +27,10 @@ class DailyReportPage extends StatefulWidget {
   State<DailyReportPage> createState() => _DailyReportPageState();
 }
 
-class _DailyReportPageState extends State<DailyReportPage> {
+class _DailyReportPageState extends State<DailyReportPage> with HomeTabReselect {
+  @override
+  int get homeTab => HomeProvider.dailyReportTab;
+
   DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
 
   @override
@@ -35,6 +39,13 @@ class _DailyReportPageState extends State<DailyReportPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<DailyReportProvider>().loadRecent();
     });
+  }
+
+  /// Recent reports show their own error (with Retry) in their section.
+  @override
+  Future<String?> refreshTab() async {
+    await context.read<DailyReportProvider>().loadRecent();
+    return null;
   }
 
   Future<void> _pickDate() async {
@@ -66,15 +77,20 @@ class _DailyReportPageState extends State<DailyReportPage> {
     }
   }
 
+  /// The staff role picks the report questions (see ReportForms).
+  String get _role => context.read<HomeProvider>().staffRole;
+
   void _openView(DailyReportEntity report) {
+    final role = _role;
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => DailyReportViewPage(report: report)),
+      MaterialPageRoute(builder: (_) => DailyReportViewPage(report: report, role: role)),
     );
   }
 
   Future<void> _openForm(DateTime date) async {
+    final role = _role;
     final submitted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => DailyReportFormPage(date: date)),
+      MaterialPageRoute(builder: (_) => DailyReportFormPage(date: date, role: role)),
     );
     if (submitted == true && mounted) _showMessage(AppStrings.reportSubmitted);
   }
@@ -90,9 +106,11 @@ class _DailyReportPageState extends State<DailyReportPage> {
     final subtitle = role.isEmpty ? home.staffName : '${home.staffName} · $role';
 
     return RefreshIndicator(
+      key: refreshKey,
       color: AppColors.primary,
-      onRefresh: () => context.read<DailyReportProvider>().loadRecent(),
+      onRefresh: handleRefresh,
       child: ListView(
+        controller: scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSizes.pagePadding),
         children: [

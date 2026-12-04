@@ -30,6 +30,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget{
             width: AppSizes.logoSmall,
             height: AppSizes.logoSmall,
             semanticLabel: AppStrings.appName,
+            // The name next to it is enough if the image cannot load.
+            errorBuilder: (_, _, _) => const SizedBox(width: AppSizes.logoSmall),
           ),
           const SizedBox(width: 10),
           const Text.rich(

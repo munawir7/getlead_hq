@@ -6,6 +6,8 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_error_view.dart';
+import '../../../home/presentation/home_tab_reselect.dart';
+import '../../../home/presentation/providers/home_provider.dart';
 import '../providers/my_assets_provider.dart';
 import '../widgets/my_assets_widgets.dart';
 import 'asset_detail_page.dart';
@@ -19,7 +21,10 @@ class AssetsPage extends StatefulWidget {
   State<AssetsPage> createState() => _AssetsPageState();
 }
 
-class _AssetsPageState extends State<AssetsPage> {
+class _AssetsPageState extends State<AssetsPage> with HomeTabReselect {
+  @override
+  int get homeTab => HomeProvider.assetsTab;
+
   @override
   void initState() {
     super.initState();
@@ -30,16 +35,24 @@ class _AssetsPageState extends State<AssetsPage> {
     });
   }
 
-  Future<void> _refresh() => context.read<MyAssetsProvider>().load(silent: true);
+  @override
+  Future<String?> refreshTab() async {
+    final provider = context.read<MyAssetsProvider>();
+    await provider.load(silent: true);
+    // Before the first load, the error view on the page shows the reason.
+    return provider.refreshError;
+  }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MyAssetsProvider>();
 
     return RefreshIndicator(
+      key: refreshKey,
       color: AppColors.primary,
-      onRefresh: _refresh,
+      onRefresh: handleRefresh,
       child: ListView(
+        controller: scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSizes.pagePadding),
         children: [

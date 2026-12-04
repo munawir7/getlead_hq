@@ -1,4 +1,4 @@
-package com.example.getlead_hq
+package com.getleadcrm.hq
 
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity

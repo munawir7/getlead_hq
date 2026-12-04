@@ -200,7 +200,6 @@ class MyApp extends StatelessWidget {
         Provider<DailyReportRepository>(
           create: (context) => DailyReportRepositoryImpl(
             DailyReportRemoteDatasource(context.read<Dio>()),
-            context.read<TokenStorage>(),
           ),
         ),
         ChangeNotifierProvider<DailyReportProvider>(

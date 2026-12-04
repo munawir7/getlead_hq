@@ -5,9 +5,21 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/features/staff/presentation/widgets/staff_charts.dart';
 
+import 'package:getlead_hq/features/staff/presentation/providers/staff_dashboard_provider.dart';
+
 import 'staff_test_helpers.dart';
 
 void main() {
+  test('chart year dropdowns offer at least 5 years, newest first', () {
+    final years = StaffTestProviders().dashboard.availableYears;
+    final thisYear = DateTime.now().year;
+
+    expect(years.length, greaterThanOrEqualTo(StaffDashboardProvider.minYearsShown));
+    expect(years.first, thisYear);
+    expect(years.take(5), [for (var y = thisYear; y > thisYear - 5; y--) y]);
+    expect(years.last, lessThanOrEqualTo(StaffDashboardProvider.firstYear)); // 2025 data stays reachable
+  });
+
   setUp(() => FlutterSecureStorage.setMockInitialValues({'staff_name': 'Test User'}));
 
   group('StaffDashboardProvider', () {

@@ -55,13 +55,6 @@ void main() {
     expect(p.email, ''); // null -> "Not available" on screen
   });
 
-  test('home city is not used as the work location; missing fields are empty', () {
-    final p = StaffProfileModel.fromJson(_reply);
-    expect(p.location, '');
-    expect(p.workLocation, '');
-    expect(p.maritalStatus, '');
-  });
-
   test('without an employee record: login name, role and mobile', () {
     final p = StaffProfileModel.fromJson({
       'ok': true,

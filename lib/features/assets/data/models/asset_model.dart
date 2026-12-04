@@ -1,4 +1,5 @@
 import '../../domain/entities/asset_entity.dart';
+import '../../../../core/utils/json_helper.dart';
 
 /// One row of `GET /api/assets/my`:
 ///
@@ -64,7 +65,7 @@ class AssetModel extends AssetEntity {
 
   factory AssetModel.fromMyAssetsJson(Map<String, dynamic> json, {String? ownerName}) {
     return AssetModel(
-      id: (json['id'] as num).toInt(),
+      id: jsonInt(json['id']) ?? (throw const FormatException('Asset without id')),
       tag: _text(json['asset_tag']) ?? '',
       name: _text(json['name']) ?? '',
       // The web uses mixed case ("Mouse", "other", "Other"); one style here.
@@ -84,12 +85,11 @@ class AssetModel extends AssetEntity {
 
   /// The `assets` list of the `/assets/my` reply.
   static List<AssetModel> listFromMyAssets(Object? body, {String? ownerName}) {
-    final list = body is Map ? body['assets'] : null;
-    if (list is! List) return const [];
-    return [
-      for (final item in list)
-        if (item is Map<String, dynamic>) AssetModel.fromMyAssetsJson(item, ownerName: ownerName),
-    ];
+    // One odd asset is skipped instead of hiding all of them.
+    return parseRows(
+      body is Map ? body['assets'] : null,
+      (row) => AssetModel.fromMyAssetsJson(row, ownerName: ownerName),
+    );
   }
 
   static String? _text(Object? value) {

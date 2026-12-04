@@ -24,6 +24,8 @@ import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_pro
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/priority_filter_menu.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/status_filter_menu.dart';
+import 'package:getlead_hq/features/tasks/presentation/widgets/task_status_column.dart';
+import 'package:getlead_hq/features/tasks/presentation/widgets/task_search_result.dart';
 
 const _long = 'Prepare the quarterly onboarding presentation for the new enterprise '
     'customers including the full product walkthrough and pricing details';
@@ -257,6 +259,49 @@ void main() {
       await tester.tap(retry);
       await tester.pumpAndSettle();
       expect(find.textContaining('Comments'), findsOneWidget);
+    });
+  });
+
+  group('My Tasks search', () {
+    Finder searchBox() => find.byType(TextField).first;
+
+    testWidgets('shows how many tasks match', (tester) async {
+      await _pump(tester, _FakeTasksRepository(tasks: _boardTasks), const MyTasksPage());
+
+      // No search: no count line.
+      expect(find.byType(TaskSearchCount), findsNothing);
+
+      await tester.enterText(searchBox(), 'Task 12');
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.searchResultCount(1, 'Task 12')), findsOneWidget);
+
+      await tester.enterText(searchBox(), 'Task 1');
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.searchResultCount(4, 'Task 1')), findsOneWidget);
+    });
+
+    testWidgets('nothing found: one message instead of four empty columns', (tester) async {
+      await _pump(tester, _FakeTasksRepository(tasks: _boardTasks), const MyTasksPage());
+
+      await tester.enterText(searchBox(), 'zzz');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TaskNoResults), findsOneWidget);
+      expect(find.text(AppStrings.noSearchResults('zzz')), findsOneWidget);
+      expect(find.byType(TaskStatusColumn), findsNothing);
+
+      // Emptying the box brings the board back.
+      await tester.enterText(searchBox(), '');
+      await tester.pumpAndSettle();
+      expect(find.byType(TaskNoResults), findsNothing);
+      expect(find.byType(TaskStatusColumn), findsNWidgets(4));
+    });
+
+    testWidgets('scrolling hides the keyboard', (tester) async {
+      await _pump(tester, _FakeTasksRepository(tasks: _boardTasks), const MyTasksPage());
+
+      final scroll = tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView).first);
+      expect(scroll.keyboardDismissBehavior, ScrollViewKeyboardDismissBehavior.onDrag);
     });
   });
 }

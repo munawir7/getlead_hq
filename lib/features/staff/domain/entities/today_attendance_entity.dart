@@ -25,3 +25,11 @@ class TodayAttendanceEntity {
   bool get canCheckOut => checkIn != null && checkOut == null;
   bool get isComplete => checkIn != null && checkOut != null;
 }
+
+/// Check in / out was accepted by the server, but today's row could not be
+/// read again afterwards (for example the connection dropped). It is still
+/// a success: the screen shows the time it was marked until the next
+/// refresh brings the server's time.
+class AttendanceMarkedNotReloaded implements Exception {
+  const AttendanceMarkedNotReloaded();
+}

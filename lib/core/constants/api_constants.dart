@@ -14,7 +14,7 @@ abstract final class ApiConstants {
   static const String tasks = '/tasks';
   static String taskComment(int id) => '/tasks/$id/comment';
   static const String reports = '/reports';
-  static const String reportsSummary = '/reports/summary';
+  static const String myReports = '/reports/my';
   static const String myAssets = '/assets/my';
   static String assetDetail(int id) => '/assets/$id';
   static const String myAttendance = '/attendance/my';

@@ -70,7 +70,7 @@ class TaskDetailPage extends StatefulWidget  {
   // The same labels as the dropdowns, so the message matches what was picked.
   static const Map<TaskStatus, String> _statusLabels = {
     TaskStatus.pending: 'Pending',
-    TaskStatus.inProgress: 'Active',
+    TaskStatus.inProgress: 'In progress',
     TaskStatus.blocked: 'Blocked',
     TaskStatus.done: 'Done',
   };

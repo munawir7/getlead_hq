@@ -92,7 +92,8 @@ void main() {
         AppStrings.unknowError,
       );
       expect(mapDioException(_error(400, {'message': 'x' * 500})).message, AppStrings.unknowError);
-      expect(mapDioException(_error(404, '<html>Not found</html>')).message, AppStrings.unknowError);
+      // HTML is never shown; a 404 gets its own clear sentence.
+      expect(mapDioException(_error(404, '<html>Not found</html>')).message, AppStrings.notFound);
     });
 
     test('a parsing problem becomes a safe AppException', () {
@@ -171,7 +172,7 @@ void main() {
       'staff_name': 'Test User',
       'staff_role': 'junior_flutter_developer',
     });
-
+    
     await tester.pumpWidget(const MyApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

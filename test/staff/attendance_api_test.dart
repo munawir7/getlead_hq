@@ -148,6 +148,51 @@ void main() {
       expect(today.checkIn, DateTime(2026, 11, 30, 9, 30), reason: 'fresh, not the cached month');
     });
 
+    test('check out: the times come from the reply, no second request', () async {
+      final requests = <RequestOptions>[];
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
+      dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+        requests.add(options);
+        handler.resolve(Response(requestOptions: options, statusCode: 200, data: {
+          'ok': true,
+          'message': 'Checked out successfully',
+          'date': '2026-11-30',
+          'check_in': '09:35',
+          'check_out': '16:49',
+          'hours': 7.25,
+        }));
+      }));
+
+      final today = await AttendanceApiDatasource(dio, now: () => now).checkOut();
+
+      expect(requests.single.path, '/attendance/check-out');
+      expect(today.date, DateTime(2026, 11, 30));
+      expect(today.checkIn, DateTime(2026, 11, 30, 9, 35));
+      expect(today.checkOut, DateTime(2026, 11, 30, 16, 49));
+      expect(today.isComplete, isTrue);
+    });
+
+    test('check in: the time comes from the reply, check out still open', () {
+      final today = AttendanceMonthModel.todayFromMarkReply({
+        'ok': true,
+        'message': 'Checked in successfully',
+        'date': '2026-11-30',
+        'check_in': '17:22',
+        'late_minutes': 472,
+      })!;
+
+      expect(today.checkIn, DateTime(2026, 11, 30, 17, 22));
+      expect(today.checkOut, isNull);
+      expect(today.canCheckOut, isTrue);
+      expect(today.canCheckIn, isFalse);
+    });
+
+    test('a reply without times is read again from /attendance/my', () {
+      expect(AttendanceMonthModel.todayFromMarkReply({'ok': true}), isNull);
+      expect(AttendanceMonthModel.todayFromMarkReply({'date': '2026-11-30', 'check_in': null}), isNull);
+      expect(AttendanceMonthModel.todayFromMarkReply('<html>'), isNull);
+    });
+
     for (final (name, path, error) in [
       ('check in', '/attendance/check-in', 'Attendance already marked as present for today'),
       ('check out', '/attendance/check-out', 'You have not checked in today'),

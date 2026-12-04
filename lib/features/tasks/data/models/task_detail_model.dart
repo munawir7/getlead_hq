@@ -1,3 +1,4 @@
+import 'package:getlead_hq/core/utils/json_helper.dart';
 import 'package:getlead_hq/features/tasks/data/models/task_comment_model.dart';
 import 'package:getlead_hq/features/tasks/data/models/task_history_model.dart';
 import 'package:getlead_hq/features/tasks/data/models/task_model.dart';
@@ -12,15 +13,12 @@ class TaskDetailModel extends TaskDetailEntity {
   });
 
   factory TaskDetailModel.fromJson(Map<String, dynamic> json){
-    final comments = (json['comments'] as List? ?? [])
-    .map((c)=> TaskCommentModel.fromJson(c))
-    .toList();
-    final history = (json['history'] as List? ?? [])
-    .map((h)=> TaskHistoryModel.fromJson(h))
-    .toList();
+    // One odd comment or history row is skipped, not the whole page.
+    final comments = parseRows(json['comments'], TaskCommentModel.fromJson);
+    final history = parseRows(json['history'], TaskHistoryModel.fromJson);
 
     return TaskDetailModel(
-      task: TaskModel.fromJson(json['task']), 
+      task: TaskModel.fromJson(json['task'] as Map<String, dynamic>),
       comments: comments, 
       history: history);
   }

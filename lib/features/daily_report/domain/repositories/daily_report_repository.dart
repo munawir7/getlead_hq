@@ -11,8 +11,6 @@ abstract class DailyReportRepository {
   /// Creates or updates the logged-in staff member's report for [date].
   Future<void> submitReport({
     required String date,
-    required String tasks,
-    required String decisions,
-    required String notes,
+    required Map<String, dynamic> data,
   });
 }

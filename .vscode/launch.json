@@ -1,0 +1,19 @@
+{
+  // F5 / Run ▶ always starts the app (lib/main.dart), whichever file is open.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Getlead HQ",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "Getlead HQ (release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release"
+    }
+  ]
+}

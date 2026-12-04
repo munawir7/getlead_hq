@@ -5,7 +5,7 @@ import '../entities/leave_request_entity.dart';
 import '../repositories/staff_repository.dart';
 
 /// Business rules for a leave request:
-/// - reason is required
+/// - reason is optional (sent empty when not given)
 /// - to date cannot be before from date
 /// - cannot ask for more days than the remaining balance (when known)
 class ApplyLeaveUseCase {
@@ -21,9 +21,6 @@ class ApplyLeaveUseCase {
     LeaveBalanceEntity? balance,
   }) {
     final cleanReason = reason.trim();
-    if (cleanReason.isEmpty) {
-      throw const AppException(AppStrings.reasonRequired);
-    }
     if (toDate.isBefore(DateTime(fromDate.year, fromDate.month, fromDate.day))) {
       throw const AppException(AppStrings.toBeforeFrom);
     }

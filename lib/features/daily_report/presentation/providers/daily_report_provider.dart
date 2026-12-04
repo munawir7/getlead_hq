@@ -3,6 +3,7 @@ import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 
 import '../../domain/entities/daily_report_entity.dart';
+import '../../domain/entities/report_step.dart';
 import '../../domain/usecases/get_my_daily_report.dart';
 import '../../domain/usecases/get_my_recent_reports_usecase.dart';
 import '../../domain/usecases/submit_daily_report_usecase.dart';
@@ -83,9 +84,9 @@ class DailyReportProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<bool> submit({
     required String date,
-    required String tasks,
-    required String decisions,
-    required String notes,
+    required List<ReportStep> steps,
+    Map<String, String> values = const {},
+    Map<String, List<Map<String, String>>> rows = const {},
   }) async {
     if (_isSubmitting) return false;
 
@@ -96,9 +97,9 @@ class DailyReportProvider extends ChangeNotifier with SafeChangeNotifier {
     try {
       await _submitReport(
         date: date,
-        tasks: tasks,
-        decisions: decisions,
-        notes: notes,
+        steps: steps,
+        values: values,
+        rows: rows,
       );
       loadRecent(silent: true);
       return true;

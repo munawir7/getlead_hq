@@ -20,23 +20,12 @@ The app sends `{"date": "2026-11-25", "data": {...}}`. The Postman request sends
 What is the date field called? Can staff submit a report for a missed past day?
 Answer:
 
-**2.4 ⚠️ "My recent reports"**
-There is only `/reports/summary?date=` (all staff, one date). The app calls it 7 times and finds the user's report by **name**, then by **role** if two staff share a name. It still fails if two staff have the same name and role. The `id` in each row is the **report** id, not the staff id.
-Can we get `GET /api/reports/my?days=7`, or at least a `staff_id` on each report row?
-Answer:
-
-**2.6 ❓ Report fields differ by role**
-`report_data` depends on the role — secretary: `payments, tickets_handled, license_updates, followups, notes`; support: `tickets_handled, tickets_resolved, avg_response_time, escalation_count, escalation_details, notes`. The mobile form only has the developer fields (`tasks, decisions, notes`).
-Can we get the report fields for each role (or an endpoint that returns the form fields for the logged-in user)? Which roles will use the mobile app?
+**2.6 ❓ Number answers in the role report forms**
+The app now uses the web's `STEPS` and saves the same `report_data` keys. (Agreed: a role with no `STEPS` list, for example `junior_flutter_developer`, gets the `admin` form for now.)
+- **Number answers** are sent as numbers (`"calls_made": 12`, `"payments_amount": 1500.5`), and an empty number is left out. Is that fine, or should they be sent as text / `0`?
 Answer:
 
 ## 3. Staff Section (HR)
-
-**3.1 ⚠️ HR details still missing**
-- `GET /api/profile`: please add **marital status** and the **work/office location** (`city`/`state` are the home address).
-- `POST /api/attendance/check-in` and `/check-out`: please share a sample **success** reply (only refusals have been seen).
-
-Answer:
 
 **3.7 ❓ Present is more than working days**
 The web shows Present 22 against Working Days 20. Is that intended or a bug?

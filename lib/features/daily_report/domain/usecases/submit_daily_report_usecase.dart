@@ -1,5 +1,5 @@
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/error/app_exception.dart';
+import '../entities/report_step.dart';
+import '../report_forms.dart';
 import '../repositories/daily_report_repository.dart';
 
 class SubmitDailyReportUseCase {
@@ -7,24 +7,18 @@ class SubmitDailyReportUseCase {
 
   const SubmitDailyReportUseCase(this.repository);
 
-  /// Business rule: "Key tasks completed today" is required.
-  /// "Key decisions" and "Notes" are optional and may be empty.
+  /// Sends the answers to [steps] (the staff member's role form). Every
+  /// answer is optional, like the web: empty text is sent as "", empty
+  /// numbers are left out. See ReportForms.buildData.
   Future<void> call({
     required String date,
-    required String tasks,
-    String decisions = '',
-    String notes = '',
+    required List<ReportStep> steps,
+    Map<String, String> values = const {},
+    Map<String, List<Map<String, String>>> rows = const {},
   }) {
-    final cleanTasks = tasks.trim();
-    if (cleanTasks.isEmpty) {
-      // Same message as the form, so the user always sees the real reason.
-      throw const AppException(AppStrings.reportTasksRequired);
-    }
     return repository.submitReport(
       date: date,
-      tasks: cleanTasks,
-      decisions: decisions.trim(),
-      notes: notes.trim(),
+      data: ReportForms.buildData(steps, values: values, rows: rows),
     );
   }
 }

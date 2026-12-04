@@ -63,7 +63,16 @@ AppException mapDioException(
   if (serverMessage != null) {
     return AppException(serverMessage, statusCode: status);
   }
-  return AppException(AppStrings.unknowError, statusCode: status);
+  // No usable reason from the server: a clear sentence per common case.
+  final fallback = switch (status) {
+    403 => AppStrings.noPermission,
+    404 => AppStrings.notFound,
+    408 => AppStrings.timeout,
+    422 => AppStrings.checkDetails,
+    429 => AppStrings.tooManyRequests,
+    _ => AppStrings.unknowError,
+  };
+  return AppException(fallback, statusCode: status);
 }
 
 /// Longest server message shown as it is; anything longer is technical.

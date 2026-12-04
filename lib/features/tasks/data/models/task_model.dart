@@ -1,3 +1,4 @@
+import 'package:getlead_hq/core/utils/json_helper.dart';
 import 'package:getlead_hq/core/utils/time_helper.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 
@@ -16,7 +17,8 @@ class TaskModel extends TaskEntity{
   });
   factory TaskModel.fromJson(Map<String, dynamic> json){
     return TaskModel(
-      id: (json['id']as num).toInt(), 
+      // A task without an id cannot be opened: the row is skipped.
+      id: jsonInt(json['id']) ?? (throw const FormatException('Task without id')),
       title: json['title']?.toString() ?? '', 
       description: json['description']?.toString(), 
       priority: json['priority']?.toString() ?? 'normal',

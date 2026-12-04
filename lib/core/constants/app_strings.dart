@@ -22,6 +22,10 @@ abstract final class AppStrings {
   static const String noInternet = 'No internet connection. Please check your network.';
   static const String timeout = 'The server is taking too long. Please try again.';
   static const String serverError = 'Server error. Please try again later.';
+  static const String noPermission = "You don't have permission to do this.";
+  static const String notFound = 'This item was not found. It may have been removed.';
+  static const String checkDetails = 'Please check the details and try again.';
+  static const String tooManyRequests = 'Too many attempts. Please wait a moment and try again.';
   static const String insecureConnection = 'Secure connection failed. Please check your network and try again.';
   static const String somethingWentWrong = 'Something went wrong on this screen. Please go back and try again.';
   static const String storageError = 'Could not save your login on this phone. Please try again.';
@@ -35,7 +39,6 @@ abstract final class AppStrings {
   static String taskCount(int count) => '$count ${count == 1 ? 'task' : 'tasks'}';
   static const String back = 'Back';
   static const String next = 'Next';
-  static const String skip = 'Skip';
   static const String submit = 'Submit';
   static const String view = 'View';
   static const String continueLabel = 'Continue';
@@ -50,10 +53,8 @@ abstract final class AppStrings {
   static const String viewReport = 'Daily Report';
   static const String notAdded = 'Not added';
   static String submittedAt(String time) => 'Submitted at $time';
-  static const String reportStepTasks = 'Key tasks completed today?';
-  static const String reportStepDecisions = 'Key decisions made?';
-  static const String reportStepNotes = 'Notes?';
-  static const String reportTasksRequired = 'Please enter your key tasks';
+  static const String addAnotherRow = 'Add another';
+  static const String removeRow = 'Remove';
   static const String reportSubmitted = 'Report submitted';
   static const String reportSubmitFailed = 'Could not submit report. Please try again.';
   static String stepOf(int step, int total) => 'Step $step of $total';
@@ -71,8 +72,6 @@ abstract final class AppStrings {
 
   static const String employeeId = 'Employee ID';
   static const String department = 'Department';
-  static const String location = 'Location';
-  static const String joined = 'Joined';
   static const String contactInformation = 'Contact Information';
   static const String emailAddress = 'Email Address';
   static const String phoneNumber = 'Phone Number';
@@ -80,9 +79,7 @@ abstract final class AppStrings {
   static const String fullName = 'Full Name';
   static const String dateOfBirth = 'Date of Birth';
   static const String gender = 'Gender';
-  static const String maritalStatus = 'Marital Status';
   static const String dateOfJoining = 'Date of Joining';
-  static const String workLocation = 'Work Location';
   static const String notAvailable = '—';
 
   // Change Password (= change login PIN, like the web)
@@ -129,7 +126,7 @@ abstract final class AppStrings {
   static const String leaveType = 'Leave type';
   static const String fromDate = 'From date';
   static const String toDate = 'To date';
-  static const String reason = 'Reason';
+  static const String reasonOptional = 'Reason (optional)';
   static const String reasonHint = 'Why do you need leave?';
   static const String selectDate = 'Select date';
   static const String submitRequest = 'Submit Request';
@@ -138,7 +135,6 @@ abstract final class AppStrings {
   static const String fromDateRequired = 'Please select the from date';
   static const String toDateRequired = 'Please select the to date';
   static const String toBeforeFrom = 'To date cannot be before from date';
-  static const String reasonRequired = 'Please enter a reason';
   /// "Showing 1 to 10 of 23 entries" (web table wording).
   static String showingEntries(int from, int to, int total) =>
       'Showing $from to $to of $total entries';
@@ -259,4 +255,10 @@ abstract final class AppStrings {
   static const String reportReminderChannel = 'Daily report reminder';
   static const String reportReminderChannelDescription =
       'Reminds you to submit your daily report on days you checked in.';
+
+  // Task search results
+  static String searchResultCount(int count, String query) =>
+      count == 1 ? '1 task matches "$query"' : '$count tasks match "$query"';
+  static String noSearchResults(String query) => 'No tasks match "$query"';
+  static const String noSearchResultsHint = 'Check the spelling or try another word.';
 }

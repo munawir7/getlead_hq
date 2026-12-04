@@ -84,7 +84,7 @@ class ProfileView extends StatelessWidget {
                 iconColor: AppColors.orangeText,
                 iconBackground: AppColors.orangeBg,
                 label: AppStrings.dateOfBirth,
-                value: _date(profile.dateOfBirth, long: true),
+                value: _date(profile.dateOfBirth),
               ),
               AppGap.h12,
               StaffInfoTile(
@@ -96,27 +96,11 @@ class ProfileView extends StatelessWidget {
               ),
               AppGap.h12,
               StaffInfoTile(
-                icon: Icons.favorite_border,
-                iconColor: AppColors.pinkText,
-                iconBackground: AppColors.pinkBg,
-                label: AppStrings.maritalStatus,
-                value: profile.maritalStatus,
-              ),
-              AppGap.h12,
-              StaffInfoTile(
                 icon: Icons.calendar_today_outlined,
                 iconColor: AppColors.blueText,
                 iconBackground: AppColors.blueBg,
                 label: AppStrings.dateOfJoining,
-                value: _date(profile.joinedDate, long: true),
-              ),
-              AppGap.h12,
-              StaffInfoTile(
-                icon: Icons.location_on_outlined,
-                iconColor: AppColors.tealText,
-                iconBackground: AppColors.tealBg,
-                label: AppStrings.workLocation,
-                value: profile.workLocation,
+                value: _date(profile.joinedDate),
               ),
             ],
           ),
@@ -126,10 +110,8 @@ class ProfileView extends StatelessWidget {
   }
 }
 
-String _date(DateTime? date, {bool long = false}) {
-  if (date == null) return '';
-  return long ? formatLongDate(date) : formatMediumDate(date);
-}
+/// "15 January 2020", or '' (shown as "Not available").
+String _date(DateTime? date) => date == null ? '' : formatLongDate(date);
 
 class _ProfileHeaderCard extends StatelessWidget {
   final StaffProfileEntity profile;
@@ -222,20 +204,6 @@ class _ProfileHeaderCard extends StatelessWidget {
                       background: AppColors.greenBg,
                       label: AppStrings.department,
                       value: profile.department,
-                    ),
-                    StaffHighlightTile(
-                      icon: Icons.location_on_outlined,
-                      color: AppColors.purpleText,
-                      background: AppColors.purpleBg,
-                      label: AppStrings.location,
-                      value: profile.location,
-                    ),
-                    StaffHighlightTile(
-                      icon: Icons.event_outlined,
-                      color: AppColors.orangeText,
-                      background: AppColors.orangeBg,
-                      label: AppStrings.joined,
-                      value: _date(profile.joinedDate),
                     ),
                   ],
                 ),
