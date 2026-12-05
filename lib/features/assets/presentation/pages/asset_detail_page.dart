@@ -142,74 +142,21 @@ class _AssetDetailView extends StatelessWidget {
             AppGap.h16,
             _RemarksCard(text: remarks),
           ],
+          // Repair, checkup and assignment history are not shown on mobile
+          // (agreed 4 Dec 2026); staff see them on the web if needed.
           if (notes != null && notes.isNotEmpty) ...[
             AppGap.h16,
-            _HistoryCard(
-              title: AppStrings.notes,
-              child: Text(notes, style: AppTextStyles.body),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(AppStrings.notes, style: AppTextStyles.sectionTitle),
+                  AppGap.h12,
+                  Text(notes, style: AppTextStyles.body),
+                ],
+              ),
             ),
           ],
-          AppGap.h16,
-          _HistoryCard(
-            title: AppStrings.assignmentHistory,
-            emptyText: detail.assignments.isEmpty ? AppStrings.noAssignments : null,
-            child: Column(
-              children: [
-                for (final a in detail.assignments)
-                  _HistoryRow(
-                    title: a.staffName,
-                    lines: [
-                      '${formatMediumDate(a.assignedOn)} → '
-                          '${a.returnedOn == null ? AppStrings.notAvailable : formatMediumDate(a.returnedOn!)}',
-                      '${formatElapsed(a.assignedOn, a.returnedOn ?? now)}'
-                          '${a.isCurrent ? ' (${AppStrings.current})' : ''}',
-                    ],
-                  ),
-              ],
-            ),
-          ),
-          AppGap.h16,
-          _HistoryCard(
-            title: AppStrings.repairHistory,
-            icon: '🔧',
-            emptyText: detail.repairs.isEmpty ? AppStrings.noRepairs : null,
-            child: Column(
-              children: [
-                for (final r in detail.repairs)
-                  _HistoryRow(
-                    title: r.issue,
-                    trailing: r.status,
-                    lines: [
-                      [
-                        formatMediumDate(r.date),
-                        if (r.cost != null) formatInrCompact(r.cost!),
-                        if (r.vendor != null) r.vendor!,
-                      ].join('  ·  '),
-                      if (r.notes != null && r.notes!.isNotEmpty) r.notes!,
-                    ],
-                  ),
-              ],
-            ),
-          ),
-          AppGap.h16,
-          _HistoryCard(
-            title: AppStrings.checkupHistory,
-            icon: '🔍',
-            emptyText: detail.checkups.isEmpty ? AppStrings.noCheckups : null,
-            child: Column(
-              children: [
-                for (final c in detail.checkups)
-                  _HistoryRow(
-                    title: c.condition,
-                    trailing: formatMediumDate(c.date),
-                    lines: [
-                      c.checkedBy,
-                      if (c.remarks != null && c.remarks!.isNotEmpty) c.remarks!,
-                    ],
-                  ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -280,79 +227,6 @@ class _RemarksCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _HistoryCard extends StatelessWidget {
-  final String title;
-  final String? icon;
-  final String? emptyText;
-  final Widget child;
-
-  const _HistoryCard({required this.title, required this.child, this.icon, this.emptyText});
-
-  @override
-  Widget build(BuildContext context) {
-    final empty = emptyText;
-    final emoji = icon;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(emoji == null ? title : '$emoji $title', style: AppTextStyles.sectionTitle),
-          AppGap.h12,
-          if (empty != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Center(child: Text(empty, style: AppTextStyles.bodyMuted)),
-            )
-          else
-            child,
-        ],
-      ),
-    );
-  }
-}
-
-/// One history entry: bold title, optional right label, muted lines.
-class _HistoryRow extends StatelessWidget {
-  final String title;
-  final String? trailing;
-  final List<String> lines;
-
-  const _HistoryRow({required this.title, required this.lines, this.trailing});
-
-  @override
-  Widget build(BuildContext context) {
-    final end = trailing;
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(AppSizes.cardPadding),
-      decoration: BoxDecoration(
-        color: AppColors.fieldFill,
-        borderRadius: BorderRadius.circular(AppSizes.rowRadius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: Text(title, style: AppTextStyles.bodyStrong)),
-              if (end != null) ...[
-                AppGap.w8,
-                Text(end, style: AppTextStyles.bodyMuted),
-              ],
-            ],
-          ),
-          for (final line in lines) ...[
-            AppGap.h4,
-            Text(line, style: AppTextStyles.taskMeta),
-          ],
-        ],
       ),
     );
   }

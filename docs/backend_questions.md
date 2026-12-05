@@ -15,9 +15,9 @@ Answer:
 
 ## 2. Daily Report
 
-**2.2 ❓ Report date**
-The app sends `{"date": "2026-11-25", "data": {...}}`. The Postman request sends no date. (Reports cannot be edited after submitting.)
-What is the date field called? Can staff submit a report for a missed past day?
+**2.2 ❓ Report date field name**
+Agreed: staff can submit a report for a missed past day (the app allows any date up to today).
+The app sends the chosen day as `{"date": "2026-11-25", "data": {...}}`, but the Postman request sends no date. Please confirm the field is `date`, so a past-day report is saved on the right day and not on today.
 Answer:
 
 **2.6 ❓ Number answers in the role report forms**
@@ -29,12 +29,6 @@ Answer:
 
 **3.7 ❓ Present is more than working days**
 The web shows Present 22 against Working Days 20. Is that intended or a bug?
-Answer:
-
-## 4. Assets
-
-**4.1 ❓ Asset details sample**
-`GET /api/assets/{id}` (one of my assets): please share a sample with **repairs** and **checkups** rows (both were empty). Is there an assignment history (only the current `assigned_to` is sent)?
 Answer:
 
 ## 5. Security

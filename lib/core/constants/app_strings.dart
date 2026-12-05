@@ -222,14 +222,7 @@ abstract final class AppStrings {
   static const String warrantyActive = 'Warranty Active';
   static const String warrantyExpired = 'Warranty Expired';
   static const String notes = 'Notes';
-  static const String assignmentHistory = 'Assignment History';
 
-  static const String repairHistory = 'Repair History';
-  static const String checkupHistory = 'Checkup History';
-  static const String noAssignments = 'Never assigned';
-  static const String noRepairs = 'No repairs logged';
-  static const String noCheckups = 'No checkups recorded';
-  static const String current = 'current';
   static String everyDays(int days) => '$days days';
   static String oldAge(String age) => '$age old';
 

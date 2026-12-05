@@ -98,6 +98,9 @@ void main() {
 
     expect(find.byType(AssetDetailPage), findsOneWidget);
     expect(find.text(AppStrings.brand.toUpperCase()), findsOneWidget);
+    // Repair, checkup and assignment history are not shown on mobile.
+    expect(find.textContaining('History'), findsNothing);
+    expect(find.textContaining('repairs'), findsNothing);
   });
 
   test('type icons', () {

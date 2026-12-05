@@ -93,7 +93,7 @@ class TaskDetailPage extends StatefulWidget  {
         // White like the web task popup, so white inputs and grey boxes
         // look the same as on the web.
         backgroundColor: AppColors.white,
-        appBar: const AppAppBar(title: 'Task details', backgroundColor: AppColors.white),
+        appBar: const AppAppBar(title: 'Task details', backgroundColor: AppColors.white, boldTitle: true),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSizes.pagePadding),

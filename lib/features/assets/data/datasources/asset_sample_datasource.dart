@@ -29,11 +29,9 @@ class AssetSampleDatasource implements AssetDatasource {
   };
 
   final TokenStorage _tokenStorage;
-  final DateTime Function() _now;
   List<AssetEntity>? _assets;
 
-  AssetSampleDatasource(this._tokenStorage, {DateTime Function()? now})
-      : _now = now ?? DateTime.now;
+  AssetSampleDatasource(this._tokenStorage);
 
   Future<List<AssetEntity>> _all() async => _assets ??= await _build();
 
@@ -95,45 +93,6 @@ class AssetSampleDatasource implements AssetDatasource {
     final asset = (await _all()).where((a) => a.id == id).firstOrNull;
     if (asset == null) throw const AppException(AppStrings.unknowError, statusCode: 404);
 
-    final purchase = asset.purchaseDate ?? DateTime(2020);
-    final owner = asset.ownerName;
-    final assignments = <AssetAssignmentEntity>[
-      if (owner != null && id % 6 == 0)
-        AssetAssignmentEntity(
-          staffName: 'Staff Member ${(id % 4) + 1}',
-          assignedOn: purchase.add(const Duration(days: 1)),
-          returnedOn: purchase.add(const Duration(days: 120)),
-        ),
-      if (owner != null)
-        AssetAssignmentEntity(
-          staffName: owner,
-          assignedOn: purchase.add(Duration(days: id % 6 == 0 ? 121 : 1)),
-        ),
-    ];
-
-    final today = _now();
-    return AssetDetailEntity(
-      asset: asset,
-      assignments: assignments.reversed.toList(), // newest first
-      repairs: [
-        if (asset.status == AssetStatus.inRepair)
-          AssetRepairEntity(
-            date: today.subtract(const Duration(days: 10)),
-            issue: 'Not powering on',
-            cost: 0,
-            vendor: 'Local service centre',
-            status: 'In progress',
-          ),
-      ],
-      checkups: [
-        if (asset.lastCheckup != null)
-          AssetCheckupEntity(
-            date: asset.lastCheckup!,
-            checkedBy: 'Admin',
-            condition: 'Good',
-            remarks: 'Working fine',
-          ),
-      ],
-    );
+    return AssetDetailEntity(asset: asset);
   }
 }

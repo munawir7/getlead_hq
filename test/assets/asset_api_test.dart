@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
 import 'package:getlead_hq/features/assets/data/datasources/asset_api_datasource.dart';
-import 'package:getlead_hq/features/assets/data/models/asset_detail_model.dart';
 import 'package:getlead_hq/features/assets/data/models/asset_model.dart';
 import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
 
@@ -163,30 +162,6 @@ void main() {
       expect(a.purchaseDate, DateTime(2018, 11, 21));
       expect(a.checkupEveryDays, 90);
       expect(a.remarks, isNull); // ""
-      expect(detail.assignments.single.staffName, 'Test Owner');
-      expect(detail.assignments.single.assignedOn, DateTime(2026, 2, 20));
-      expect(detail.repairs, isEmpty);
-      expect(detail.checkups, isEmpty);
-    });
-
-    test('repairs and checkups rows (field names not confirmed yet)', () {
-      final detail = AssetDetailModel.fromJson({
-        'ok': true,
-        'asset': {
-          ..._detailReply['asset'] as Map<String, dynamic>,
-          'repairs': [
-            {'repair_date': '2025-05-01', 'issue': 'Screen flicker', 'cost': '1500.00', 'vendor': 'Test Service', 'status': 'completed'},
-            {'date': 'unknown'},
-          ],
-          'checkups': [
-            {'checkup_date': '2026-01-10', 'checked_by': 'Test Admin', 'condition': 'good', 'remarks': 'OK'},
-          ],
-        },
-      });
-      expect(detail.repairs.single.issue, 'Screen flicker');
-      expect(detail.repairs.single.cost, 1500);
-      expect(detail.checkups.single.checkedBy, 'Test Admin');
-      expect(detail.checkups.single.date, DateTime(2026, 1, 10));
     });
 
     test('a server error becomes a readable AppException', () async {
