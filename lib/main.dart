@@ -281,7 +281,7 @@ class MyApp extends StatelessWidget {
         ),
 
         // ---- Daily report reminder ----
-        // "Submit your daily report" at 6:30 PM on days I checked in and
+        // "Submit your daily report" at 6:15 PM on days I checked in and
         // have not submitted yet. Removed when the session ends.
         Provider<ReportReminderController>(
           create: (context) {

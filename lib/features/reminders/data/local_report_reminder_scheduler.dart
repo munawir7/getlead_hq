@@ -76,6 +76,8 @@ class LocalReportReminderScheduler implements ReportReminderScheduler {
           channelDescription: AppStrings.reportReminderChannelDescription,
           importance: Importance.high,
           priority: Priority.high,
+          // Shows both lines when the notification is expanded.
+          styleInformation: BigTextStyleInformation(AppStrings.reportReminderBody),
         ),
         iOS: DarwinNotificationDetails(),
       ),

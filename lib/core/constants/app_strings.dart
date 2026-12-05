@@ -244,7 +244,8 @@ abstract final class AppStrings {
 
   // Daily report reminder (notification)
   static const String reportReminderTitle = 'Daily report pending';
-  static const String reportReminderBody = "You checked in today but haven't submitted your daily report yet.";
+  static const String reportReminderBody = "You checked in today but haven't submitted your daily report yet.\n"
+      'The portal will not accept submissions after 6:30 PM.';
   static const String reportReminderChannel = 'Daily report reminder';
   static const String reportReminderChannelDescription =
       'Reminds you to submit your daily report on days you checked in.';

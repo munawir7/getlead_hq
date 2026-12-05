@@ -96,10 +96,10 @@ const _report = DailyReportEntity(
 void main() {
 
   group('daily report reminder', () {
-    test('checked in, no report yet: reminder at 6:30 PM', () async {
+    test('checked in, no report yet: reminder at 6:15 PM', () async {
       final r = _reminder(_today(checkIn: DateTime(2026, 12, 2, 9, 30)));
       expect(await r.sync(), ReminderState.scheduled);
-      expect(r.scheduler.scheduledAt, DateTime(2026, 12, 2, 18, 30));
+      expect(r.scheduler.scheduledAt, DateTime(2026, 12, 2, 18, 15));
     });
 
     test('marked present by HR (no check-in time) also counts', () async {
@@ -122,10 +122,14 @@ void main() {
       expect(r.scheduler.scheduledAt, isNull);
     });
 
-    test('after 6:30 PM nothing is scheduled', () async {
-      final r = _reminder(_today(checkIn: DateTime(2026, 12, 2, 9)), now: DateTime(2026, 12, 2, 19));
+    test('after 6:15 PM nothing is scheduled', () async {
+      final r = _reminder(_today(checkIn: DateTime(2026, 12, 2, 9)), now: DateTime(2026, 12, 2, 18, 20));
       expect(await r.sync(), ReminderState.tooLate);
       expect(r.scheduler.scheduledAt, isNull);
+    });
+
+    test('the notice says the portal closes at 6:30 PM', () {
+      expect(AppStrings.reportReminderBody, contains('The portal will not accept submissions after 6:30 PM.'));
     });
 
     test('the controller never throws (e.g. offline) and cancels at session end', () async {
