@@ -14,17 +14,25 @@ void main() {
   (Dio, List<RequestOptions>) dioReturning(Object? body, {int statusCode = 200}) {
     final requests = <RequestOptions>[];
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-    dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) {
-        requests.add(options);
-        final response = Response(requestOptions: options, data: body, statusCode: statusCode);
-        if (statusCode >= 400) {
-          handler.reject(DioException.badResponse(statusCode: statusCode, requestOptions: options, response: response));
-        } else {
-          handler.resolve(response);
-        }
-      },
-    ));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          requests.add(options);
+          final response = Response(requestOptions: options, data: body, statusCode: statusCode);
+          if (statusCode >= 400) {
+            handler.reject(
+              DioException.badResponse(
+                statusCode: statusCode,
+                requestOptions: options,
+                response: response,
+              ),
+            );
+          } else {
+            handler.resolve(response);
+          }
+        },
+      ),
+    );
     return (dio, requests);
   }
 
@@ -40,10 +48,10 @@ void main() {
   });
 
   test('a rejected change shows the server reason', () async {
-    final (dio, _) = dioReturning(
-      {'ok': false, 'message': 'The new pin must be 4 digits.'},
-      statusCode: 422,
-    );
+    final (dio, _) = dioReturning({
+      'ok': false,
+      'message': 'The new pin must be 4 digits.',
+    }, statusCode: 422);
 
     expect(
       StaffApiDatasource(dio, fallback: fallback).changePin(newPin: '1234'),

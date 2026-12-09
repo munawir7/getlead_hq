@@ -6,17 +6,17 @@ import 'package:getlead_hq/features/tasks/domain/repositories/tasks_repository.d
 import 'package:getlead_hq/features/tasks/domain/usecases/get_tasks_usecase.dart';
 
 TaskEntity _task(int id, TaskStatus status) => TaskEntity(
-      id: id,
-      title: 'Task $id',
-      description: null,
-      priority: 'normal',
-      status: status,
-      dueDate: null,
-      category: 'other',
-      assigneeName: 'Test User',
-      creatorName: 'Test User',
-      createdAt: DateTime(2026, 11, 1),
-    );
+  id: id,
+  title: 'Task $id',
+  description: null,
+  priority: 'normal',
+  status: status,
+  dueDate: null,
+  category: 'other',
+  assigneeName: 'Test User',
+  creatorName: 'Test User',
+  createdAt: DateTime(2026, 11, 1),
+);
 
 /// Serves [total] tasks in pages, like `GET /api/tasks?page=&limit=`.
 /// With [ignoresPage] it always sends page 1 (a server without paging).

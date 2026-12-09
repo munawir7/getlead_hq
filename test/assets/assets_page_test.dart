@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
@@ -16,6 +14,7 @@ import 'package:getlead_hq/features/assets/presentation/pages/asset_detail_page.
 import 'package:getlead_hq/features/assets/presentation/pages/assets_page.dart';
 import 'package:getlead_hq/features/assets/presentation/providers/my_assets_provider.dart';
 import 'package:getlead_hq/features/assets/presentation/widgets/my_assets_widgets.dart';
+import 'package:provider/provider.dart';
 
 const _storage = TokenStorage(FlutterSecureStorage());
 
@@ -34,7 +33,10 @@ class _Datasource extends AssetSampleDatasource {
 }
 
 Future<void> _pump(WidgetTester tester, {bool empty = false, bool fails = false}) async {
-  FlutterSecureStorage.setMockInitialValues({'staff_name': 'Test User', 'staff_role': 'junior_flutter_developer'});
+  FlutterSecureStorage.setMockInitialValues({
+    'staff_name': 'Test User',
+    'staff_role': 'junior_flutter_developer',
+  });
   tester.view.physicalSize = const Size(360, 780);
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -46,13 +48,15 @@ Future<void> _pump(WidgetTester tester, {bool empty = false, bool fails = false}
   // Real clock: the sample data has a short delay.
   await tester.runAsync(provider.load);
 
-  await tester.pumpWidget(MultiProvider(
-    providers: [
-      Provider<AssetRepository>.value(value: repo),
-      ChangeNotifierProvider.value(value: provider),
-    ],
-    child: const MaterialApp(home: Scaffold(body: AssetsPage())),
-  ));
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        Provider<AssetRepository>.value(value: repo),
+        ChangeNotifierProvider.value(value: provider),
+      ],
+      child: const MaterialApp(home: Scaffold(body: AssetsPage())),
+    ),
+  );
   await tester.pump();
 }
 

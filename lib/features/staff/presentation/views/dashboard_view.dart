@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/core/widgets/app_button.dart';
+import 'package:getlead_hq/core/widgets/app_card.dart';
+import 'package:getlead_hq/core/widgets/app_error_view.dart';
+import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
+import 'package:getlead_hq/features/staff/presentation/pages/apply_leave_page.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/staff_dashboard_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/period_selectors.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_charts.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_section_tabs.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_skeletons.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_tiles.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_two_column_grid.dart';
-import '../providers/staff_dashboard_provider.dart';
-import '../widgets/period_selectors.dart';
-import '../widgets/staff_skeletons.dart';
-import '../widgets/staff_charts.dart';
-import '../widgets/staff_section_tabs.dart';
-import '../widgets/staff_tiles.dart';
 
 class DashboardView extends StatelessWidget {
   /// Switches the Staff Section to another tab (used by quick actions).
@@ -97,14 +97,18 @@ class DashboardView extends StatelessWidget {
                       child: StaffQuickAction(
                         icon: Icons.event_note_outlined,
                         label: AppStrings.applyForLeave,
-                        onTap: () => onOpenTab(StaffTab.leave),
+                        // Opens the form straight away; after a request is
+                        // sent, the Leave section shows it in the list.
+                        onTap: () async {
+                          if (await openApplyLeave(context)) onOpenTab(StaffTab.leave);
+                        },
                       ),
                     ),
                     AppGap.w8,
                     Expanded(
                       child: StaffQuickAction(
                         icon: Icons.bar_chart_rounded,
-                        label: AppStrings.viewReports,
+                        label: AppStrings.viewAttendance,
                         onTap: () => onOpenTab(StaffTab.attendance),
                       ),
                     ),
@@ -190,7 +194,9 @@ class _StatCard extends StatelessWidget {
             children: [
               IconChip(icon: icon, color: color, background: background),
               AppGap.w8,
-              Expanded(child: Text(label, style: AppTextStyles.bodyMuted.copyWith(color: AppColors.dark))),
+              Expanded(
+                child: Text(label, style: AppTextStyles.bodyMuted.copyWith(color: AppColors.dark)),
+              ),
             ],
           ),
           AppGap.h12,
@@ -198,9 +204,7 @@ class _StatCard extends StatelessWidget {
             TextSpan(
               text: value,
               style: AppTextStyles.statValue,
-              children: [
-                if (end != null) TextSpan(text: end, style: AppTextStyles.statTotal),
-              ],
+              children: [if (end != null) TextSpan(text: end, style: AppTextStyles.statTotal)],
             ),
           ),
         ],

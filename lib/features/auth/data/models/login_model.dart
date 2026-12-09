@@ -2,11 +2,7 @@ import 'package:getlead_hq/core/utils/json_helper.dart';
 import 'package:getlead_hq/features/auth/domain/entities/login_entity.dart';
 
 class StaffModel extends StaffEntity {
-  const StaffModel({
-    required super.id,
-    required super.name,
-    required super.role,
-  });
+  const StaffModel({required super.id, required super.name, required super.role});
 
   factory StaffModel.fromJson(Map<String, dynamic> json) {
     return StaffModel(

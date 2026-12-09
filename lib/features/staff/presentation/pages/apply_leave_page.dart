@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/widgets/app_bar.dart';
+import 'package:getlead_hq/core/widgets/app_button.dart';
+import 'package:getlead_hq/core/widgets/app_date_field.dart';
+import 'package:getlead_hq/core/widgets/app_dropdown.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
+import 'package:getlead_hq/core/widgets/app_text_field.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/domain/leave_dates.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_date_field.dart';
-import '../../../../core/widgets/app_dropdown.dart';
-import '../../../../core/widgets/app_snack_bar.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../domain/entities/leave_request_entity.dart';
-import '../providers/leave_provider.dart';
 
 /// Opens Apply for Leave from anywhere (Leave tab, Dashboard quick action).
 /// Makes sure leave balances are loaded first, and shows the result.
@@ -28,9 +28,9 @@ Future<bool> openApplyLeave(BuildContext context) async {
     }
   }
 
-  final submitted = await Navigator.of(context).push<bool>(
-    MaterialPageRoute(builder: (_) => const ApplyLeavePage()),
-  );
+  final submitted = await Navigator.of(
+    context,
+  ).push<bool>(MaterialPageRoute(builder: (_) => const ApplyLeavePage()));
   if (submitted == true && context.mounted) {
     AppSnackBar.show(context, AppStrings.leaveApplied);
     return true;
@@ -73,22 +73,17 @@ class _ApplyLeavePageState extends State<ApplyLeavePage> {
       context: context,
       initialDate: initial ?? (first.isAfter(now) ? first : now),
       firstDate: first,
-      lastDate: DateTime(now.year + 1, now.month, now.day),
+      lastDate: LeaveDates.latest(now),
     );
   }
 
   Future<void> _pickFrom() async {
-    final now = DateTime.now();
-    final picked = await _pick(
-      initial: _fromDate,
-      first: DateTime(now.year, now.month, now.day).subtract(const Duration(days: 30)),
-    );
+    final picked = await _pick(initial: _fromDate, first: LeaveDates.earliestFrom(DateTime.now()));
     if (picked == null) return;
     setState(() {
       _fromDate = picked;
       _fromError = null;
-      final to = _toDate;
-      if (to != null && to.isBefore(picked)) _toDate = null;
+      _toDate = LeaveDates.keepToDate(_toDate, picked);
     });
   }
 
@@ -233,9 +228,7 @@ class _DaysSummary extends StatelessWidget {
           AppGap.w8,
           Expanded(
             child: Text(
-              tooMany
-                  ? AppStrings.notEnoughLeave(left, 'this leave')
-                  : AppStrings.dayCount(days),
+              tooMany ? AppStrings.notEnoughLeave(left, 'this leave') : AppStrings.dayCount(days),
               style: AppTextStyles.rowTitle.copyWith(
                 color: tooMany ? AppColors.overdueText : AppColors.blueText,
               ),

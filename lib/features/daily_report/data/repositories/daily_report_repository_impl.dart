@@ -1,6 +1,6 @@
-import '../../domain/entities/daily_report_entity.dart';
-import '../../domain/repositories/daily_report_repository.dart';
-import '../datasources/daily_report_remote_datasource.dart';
+import 'package:getlead_hq/features/daily_report/data/datasources/daily_report_remote_datasource.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
+import 'package:getlead_hq/features/daily_report/domain/repositories/daily_report_repository.dart';
 
 /// The logged-in staff member's daily reports, from `GET /api/reports/my`.
 /// The server picks the reports from the login token, so the app never has
@@ -30,13 +30,7 @@ class DailyReportRepositoryImpl implements DailyReportRepository {
   }
 
   @override
-  Future<void> submitReport({
-    required String date,
-    required Map<String, dynamic> data,
-  }) {
-    return remoteDatasource.submitReport(
-      date: date,
-      data: data,
-    );
+  Future<void> submitReport({required String date, required Map<String, dynamic> data}) {
+    return remoteDatasource.submitReport(date: date, data: data);
   }
 }

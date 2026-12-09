@@ -1,33 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
-import 'package:getlead_hq/features/tasks/domain/entities/dashboard_summary_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_comment_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_detail_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_history_entity.dart';
-import 'package:getlead_hq/features/tasks/domain/repositories/dashboard_repository.dart';
 import 'package:getlead_hq/features/tasks/domain/repositories/tasks_repository.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/add_comment_usecase.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/create_task_usecase.dart';
-import 'package:getlead_hq/features/tasks/domain/usecases/get_my_summary_usecase.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/get_task_detail_usecase.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/get_tasks_usecase.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/update_task_usecase.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/task_detail_page.dart';
-import 'package:getlead_hq/features/tasks/presentation/providers/dashboard_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/priority_filter_menu.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/status_filter_menu.dart';
-import 'package:getlead_hq/features/tasks/presentation/widgets/task_status_column.dart';
+import 'package:getlead_hq/features/tasks/presentation/widgets/task_board_empty.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/task_search_result.dart';
+import 'package:getlead_hq/features/tasks/presentation/widgets/task_status_column.dart';
+import 'package:provider/provider.dart';
 
-const _long = 'Prepare the quarterly onboarding presentation for the new enterprise '
+const _long =
+    'Prepare the quarterly onboarding presentation for the new enterprise '
     'customers including the full product walkthrough and pricing details';
 
 final _longTask = TaskEntity(
@@ -44,17 +41,17 @@ final _longTask = TaskEntity(
 );
 
 TaskEntity _task(int id, TaskStatus status) => TaskEntity(
-      id: id,
-      title: 'Task $id',
-      description: null,
-      priority: 'normal',
-      status: status,
-      dueDate: null,
-      category: 'other',
-      assigneeName: 'Test User',
-      creatorName: 'Test User',
-      createdAt: DateTime(2026, 11, 1),
-    );
+  id: id,
+  title: 'Task $id',
+  description: null,
+  priority: 'normal',
+  status: status,
+  dueDate: null,
+  category: 'other',
+  assigneeName: 'Test User',
+  creatorName: 'Test User',
+  createdAt: DateTime(2026, 11, 1),
+);
 
 /// One task in each board column.
 final _boardTasks = [
@@ -89,10 +86,21 @@ class _FakeTasksRepository implements TasksRepository {
     return TaskDetailEntity(
       task: tasks.firstWhere((t) => t.id == id, orElse: () => _longTask),
       comments: [
-        TaskCommentEntity(id: 1, staffName: _longTask.assigneeName, comment: _long, createdAt: DateTime(2026, 11, 2)),
+        TaskCommentEntity(
+          id: 1,
+          staffName: _longTask.assigneeName,
+          comment: _long,
+          createdAt: DateTime(2026, 11, 2),
+        ),
       ],
       history: [
-        TaskHistoryEntity(id: 1, staffName: _longTask.creatorName, action: 'status_changed', newValue: 'in_progress', createdAt: DateTime(2026, 11, 2)),
+        TaskHistoryEntity(
+          id: 1,
+          staffName: _longTask.creatorName,
+          action: 'status_changed',
+          newValue: 'in_progress',
+          createdAt: DateTime(2026, 11, 2),
+        ),
       ],
     );
   }
@@ -107,12 +115,6 @@ class _FakeTasksRepository implements TasksRepository {
   Future<void> createTask(Map<String, dynamic> data) async => _throwIfOffline();
 }
 
-class _FakeDashboardRepository implements DashboardRepository {
-  @override
-  Future<DashboardSummaryEntity> getMySummary() async =>
-      const DashboardSummaryEntity(tasksOpen: 3, tasksOverdue: 12, tasksCompletedWeek: 140);
-}
-
 Future<void> _pump(WidgetTester tester, _FakeTasksRepository repo, Widget home) async {
   // Small phone with the system font set to 130%.
   tester.view.physicalSize = const Size(360, 740);
@@ -124,10 +126,15 @@ Future<void> _pump(WidgetTester tester, _FakeTasksRepository repo, Widget home) 
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => DashboardProvider(GetMySummaryUseCase(_FakeDashboardRepository()))),
-        ChangeNotifierProvider(create: (_) => TasksProvider(GetTasksUsecase(repo), CreateTaskUseCase(repo))),
         ChangeNotifierProvider(
-          create: (_) => TaskDetailProvider(GetTaskDetailUsecase(repo), UpdateTaskUsecase(repo), AddCommentUseCase(repo)),
+          create: (_) => TasksProvider(GetTasksUsecase(repo), CreateTaskUseCase(repo)),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => TaskDetailProvider(
+            GetTaskDetailUsecase(repo),
+            UpdateTaskUsecase(repo),
+            AddCommentUseCase(repo),
+          ),
         ),
       ],
       child: MaterialApp(home: Scaffold(body: home)),
@@ -162,9 +169,23 @@ void main() {
       expect(find.textContaining('Prepare the quarterly'), findsWidgets);
     });
 
-    testWidgets('no tasks: all four columns show "—"', (tester) async {
+    testWidgets('no tasks: one friendly message with Add task, not four empty columns', (
+      tester,
+    ) async {
       await _pump(tester, _FakeTasksRepository(), const MyTasksPage());
 
+      expect(find.byType(TaskBoardEmpty), findsOneWidget);
+      expect(find.text(AppStrings.noTasksYet), findsOneWidget);
+      expect(find.byType(TaskStatusColumn), findsNothing);
+    });
+
+    testWidgets('a filter that matches nothing still shows the columns', (tester) async {
+      await _pump(tester, _FakeTasksRepository(tasks: _boardTasks), const MyTasksPage());
+      final context = tester.element(find.byType(MyTasksPage));
+      Provider.of<TasksProvider>(context, listen: false).togglePriority('urgent');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TaskBoardEmpty), findsNothing);
       expect(find.text('—', skipOffstage: false), findsNWidgets(4));
     });
 
@@ -214,20 +235,29 @@ void main() {
 
   group('Task details', () {
     testWidgets('long text and large font fit on a small phone', (tester) async {
-      await _pump(tester, _FakeTasksRepository(tasks: [_longTask]), TaskDetailPage(task: _longTask));
+      await _pump(
+        tester,
+        _FakeTasksRepository(tasks: [_longTask]),
+        TaskDetailPage(task: _longTask),
+      );
 
       expect(find.textContaining('Comments'), findsOneWidget);
     });
 
     testWidgets('description box shows when the task has a description', (tester) async {
-      await _pump(tester, _FakeTasksRepository(tasks: [_longTask]), TaskDetailPage(task: _longTask));
+      await _pump(
+        tester,
+        _FakeTasksRepository(tasks: [_longTask]),
+        TaskDetailPage(task: _longTask),
+      );
       expect(find.text(_longTask.description!), findsOneWidget);
     });
 
     // Without a description (null or only spaces): no box, no "No description".
     for (final empty in [null, '   ']) {
-      testWidgets('no description box when description is ${empty == null ? 'null' : 'blank'}',
-          (tester) async {
+      testWidgets('no description box when description is ${empty == null ? 'null' : 'blank'}', (
+        tester,
+      ) async {
         final task = TaskEntity(
           id: 21,
           title: 'Task 21',
@@ -248,7 +278,10 @@ void main() {
     }
 
     testWidgets('no internet shows Retry for comments and history', (tester) async {
-      final repo = _FakeTasksRepository(tasks: [_longTask], error: const AppException(AppStrings.noInternet));
+      final repo = _FakeTasksRepository(
+        tasks: [_longTask],
+        error: const AppException(AppStrings.noInternet),
+      );
       await _pump(tester, repo, TaskDetailPage(task: _longTask));
 
       final retry = find.text(AppStrings.retry);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 /// Compact filter chip: icon, label, selected-count badge and arrow.
@@ -32,7 +33,8 @@ class TaskFilterChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: radius,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        // At least 44 px tall: a comfortable tap target.
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
         decoration: BoxDecoration(
           color: isActive ? AppColors.primary.withValues(alpha: 0.08) : AppColors.white,
           border: Border.all(color: isActive ? AppColors.primary : AppColors.border),
@@ -42,7 +44,7 @@ class TaskFilterChip extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, size: _iconSize, color: color),
-            const SizedBox(width: 4),
+            AppGap.w4,
             Flexible(
               child: Text(
                 label,
@@ -52,7 +54,7 @@ class TaskFilterChip extends StatelessWidget {
               ),
             ),
             if (isActive) ...[
-              const SizedBox(width: 4),
+              AppGap.w4,
               CircleAvatar(
                 radius: 8,
                 backgroundColor: AppColors.primary,
@@ -62,7 +64,7 @@ class TaskFilterChip extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(width: 2),
+            AppGap.w2,
             Icon(Icons.keyboard_arrow_down, size: _iconSize, color: color),
           ],
         ),

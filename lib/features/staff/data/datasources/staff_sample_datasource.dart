@@ -1,8 +1,8 @@
-import '../../../../core/storage/token_storage.dart';
-import '../../domain/entities/leave_balance_entity.dart';
-import '../../domain/entities/leave_request_entity.dart';
-import '../../domain/entities/staff_profile_entity.dart';
-import 'staff_datasource.dart';
+import 'package:getlead_hq/core/storage/token_storage.dart';
+import 'package:getlead_hq/features/staff/data/datasources/staff_datasource.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_balance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/staff_profile_entity.dart';
 
 /// Temporary in-memory data so the Staff screens can be built and tested
 /// before the HR API is connected. Name and role come from the real login;
@@ -22,11 +22,7 @@ class StaffSampleDatasource implements StaffDatasource {
     'casual': 'Casual Leave',
   };
 
-  static const Map<String, int> _allowance = {
-    'annual': 12,
-    'sick': 5,
-    'casual': 12,
-  };
+  static const Map<String, int> _allowance = {'annual': 12, 'sick': 5, 'casual': 12};
 
   @override
   Future<StaffProfileEntity> getMyProfile() async {

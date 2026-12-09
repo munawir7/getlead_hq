@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/app_badge.dart';
-import '../../domain/entities/asset_entity.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/widgets/app_badge.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
 
 extension AssetStatusX on AssetStatus {
   String get label => switch (this) {
-        AssetStatus.active => AppStrings.assetActive,
-        AssetStatus.inRepair => AppStrings.assetInRepair,
-        AssetStatus.maintenance => AppStrings.assetMaintenance,
-        AssetStatus.retired => AppStrings.assetRetired,
-      };
+    AssetStatus.active => AppStrings.assetActive,
+    AssetStatus.inRepair => AppStrings.assetInRepair,
+    AssetStatus.maintenance => AppStrings.assetMaintenance,
+    AssetStatus.retired => AppStrings.assetRetired,
+  };
 }
 
 class AssetStatusBadge extends StatelessWidget {
@@ -23,29 +23,29 @@ class AssetStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (status) {
       AssetStatus.active => const AppBadge(
-          label: AppStrings.assetActive,
-          background: AppColors.completedBg,
-          border: AppColors.completedBorder,
-          textColor: AppColors.completedText,
-        ),
+        label: AppStrings.assetActive,
+        background: AppColors.completedBg,
+        border: AppColors.completedBorder,
+        textColor: AppColors.completedText,
+      ),
       AssetStatus.inRepair => const AppBadge(
-          label: AppStrings.assetInRepair,
-          background: AppColors.dueTodayBg,
-          border: AppColors.dueTodayBorder,
-          textColor: AppColors.dueTodayText,
-        ),
+        label: AppStrings.assetInRepair,
+        background: AppColors.dueTodayBg,
+        border: AppColors.dueTodayBorder,
+        textColor: AppColors.dueTodayText,
+      ),
       AssetStatus.maintenance => const AppBadge(
-          label: AppStrings.assetMaintenance,
-          background: AppColors.orangeBg,
-          border: AppColors.orangeBg,
-          textColor: AppColors.orangeText,
-        ),
+        label: AppStrings.assetMaintenance,
+        background: AppColors.orangeBg,
+        border: AppColors.orangeBg,
+        textColor: AppColors.orangeText,
+      ),
       AssetStatus.retired => const AppBadge(
-          label: AppStrings.assetRetired,
-          background: AppColors.fieldFill,
-          border: AppColors.border,
-          textColor: AppColors.textMuted,
-        ),
+        label: AppStrings.assetRetired,
+        background: AppColors.fieldFill,
+        border: AppColors.border,
+        textColor: AppColors.textMuted,
+      ),
     };
   }
 }
@@ -66,4 +66,3 @@ class AssetTypePill extends StatelessWidget {
     );
   }
 }
-

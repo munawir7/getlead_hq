@@ -1,11 +1,10 @@
 import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
+import 'package:flutter_test/flutter_test.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
-import 'package:getlead_hq/features/staff/presentation/widgets/staff_charts.dart';
-
+import 'package:getlead_hq/features/staff/presentation/pages/apply_leave_page.dart';
 import 'package:getlead_hq/features/staff/presentation/providers/staff_dashboard_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_charts.dart';
 
 import 'staff_test_helpers.dart';
 
@@ -17,7 +16,10 @@ void main() {
     expect(years.length, greaterThanOrEqualTo(StaffDashboardProvider.minYearsShown));
     expect(years.first, thisYear);
     expect(years.take(5), [for (var y = thisYear; y > thisYear - 5; y--) y]);
-    expect(years.last, lessThanOrEqualTo(StaffDashboardProvider.firstYear)); // 2025 data stays reachable
+    expect(
+      years.last,
+      lessThanOrEqualTo(StaffDashboardProvider.firstYear),
+    ); // 2025 data stays reachable
   });
 
   setUp(() => FlutterSecureStorage.setMockInitialValues({'staff_name': 'Test User'}));
@@ -83,7 +85,12 @@ void main() {
       name: 'Muhammed Abdul Rahman Kunjimoideen',
       role: 'senior_customer_success_and_onboarding_manager',
     );
-    for (final tab in [AppStrings.attendance, AppStrings.leave, AppStrings.profile, AppStrings.dashboard]) {
+    for (final tab in [
+      AppStrings.attendance,
+      AppStrings.leave,
+      AppStrings.profile,
+      AppStrings.dashboard,
+    ]) {
       await tapStaffTab(tester, tab);
     }
     expect(find.text(AppStrings.quickActions), findsOneWidget);
@@ -115,10 +122,10 @@ void main() {
       expect(find.text(AppStrings.todaysAttendance), findsOneWidget);
     });
 
-    testWidgets('View Reports opens Attendance, Apply for Leave opens Leave', (tester) async {
+    testWidgets('View Attendance opens Attendance, Apply for Leave opens the form', (tester) async {
       await pumpStaffPage(tester);
 
-      final reports = find.text(AppStrings.viewReports);
+      final reports = find.text(AppStrings.viewAttendance);
       await tester.ensureVisible(reports);
       await tester.pumpAndSettle();
       await tester.tap(reports);
@@ -131,13 +138,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(apply);
       await tester.pumpAndSettle();
-      expect(find.text(AppStrings.leaveManagement), findsOneWidget);
+      expect(find.byType(ApplyLeavePage), findsOneWidget);
     });
 
     testWidgets('quick action labels are never cut off (360 dp, 130% text)', (tester) async {
       await pumpStaffPage(tester, textScale: 1.3);
 
-      for (final label in [AppStrings.applyForLeave, AppStrings.viewReports]) {
+      for (final label in [AppStrings.applyForLeave, AppStrings.viewAttendance]) {
         final text = find.text(label);
         await tester.ensureVisible(text);
         await tester.pumpAndSettle();

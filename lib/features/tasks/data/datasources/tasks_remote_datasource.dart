@@ -2,27 +2,19 @@ import 'package:dio/dio.dart';
 import 'package:getlead_hq/core/constants/api_constants.dart';
 import 'package:getlead_hq/core/network/safe_api_call.dart';
 import 'package:getlead_hq/core/utils/json_helper.dart';
-import '../models/task_detail_model.dart';
-import '../models/task_model.dart';
+import 'package:getlead_hq/features/tasks/data/models/task_detail_model.dart';
+import 'package:getlead_hq/features/tasks/data/models/task_model.dart';
 
 class TasksRemoteDatasource {
   final Dio dio;
 
   TasksRemoteDatasource(this.dio);
 
-  Future<List<TaskModel>> getTasks({
-    int page = 1,
-    int limit = 20,
-    String? status,
-  }) {
+  Future<List<TaskModel>> getTasks({int page = 1, int limit = 20, String? status}) {
     return safeApiCall(() async {
       final response = await dio.get(
         ApiConstants.tasks,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-          if (status != null) 'status': status,
-        },
+        queryParameters: {'page': page, 'limit': limit, if (status != null) 'status': status},
       );
 
       final data = response.data;
@@ -43,9 +35,7 @@ class TasksRemoteDatasource {
   }
 
   Future<void> addComment(int id, String comment) {
-    return safeApiCall(
-      () => dio.post(ApiConstants.taskComment(id), data: {'comment': comment}),
-    );
+    return safeApiCall(() => dio.post(ApiConstants.taskComment(id), data: {'comment': comment}));
   }
 
   Future<void> createTask(Map<String, dynamic> data) {

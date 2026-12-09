@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/core/widgets/app_card.dart';
+import 'package:getlead_hq/core/widgets/app_compact_dropdown.dart';
+import 'package:getlead_hq/core/widgets/app_dialog.dart';
+import 'package:getlead_hq/core/widgets/app_error_view.dart';
+import 'package:getlead_hq/core/widgets/app_skeleton.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
+import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
+import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/attendance_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/attendance_widgets.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_skeletons.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_compact_dropdown.dart';
-import '../../../../core/widgets/app_dialog.dart';
-import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_snack_bar.dart';
-import '../../../../core/widgets/app_two_column_grid.dart';
-import '../../../reminders/presentation/report_reminder_controller.dart';
-import '../providers/attendance_provider.dart';
-import '../widgets/attendance_widgets.dart';
-import '../widgets/staff_skeletons.dart';
 
 class AttendanceView extends StatelessWidget {
   const AttendanceView({super.key});
@@ -28,7 +27,9 @@ class AttendanceView extends StatelessWidget {
     final ok = await provider.checkIn();
     // Checked in: remind me this evening if the report is still missing.
     if (ok) reminder?.sync();
-    if (context.mounted) _showResult(context, ok, AppStrings.checkedInMessage, provider.actionError);
+    if (context.mounted) {
+      _showResult(context, ok, AppStrings.checkedInMessage, provider.actionError);
+    }
   }
 
   Future<void> _checkOut(BuildContext context) async {
@@ -43,7 +44,9 @@ class AttendanceView extends StatelessWidget {
 
     final provider = context.read<AttendanceProvider>();
     final ok = await provider.checkOut();
-    if (context.mounted) _showResult(context, ok, AppStrings.checkedOutMessage, provider.actionError);
+    if (context.mounted) {
+      _showResult(context, ok, AppStrings.checkedOutMessage, provider.actionError);
+    }
   }
 
   void _showResult(BuildContext context, bool ok, String success, String? error) {
@@ -163,10 +166,7 @@ class AttendanceView extends StatelessWidget {
     }
     final error = provider.historyError;
     if (error != null) {
-      return AppErrorView(
-        message: error,
-        onRetry: () => context.read<AttendanceProvider>().load(),
-      );
+      return AppErrorView(message: error, onRetry: () => context.read<AttendanceProvider>().load());
     }
     final records = provider.historyRecords;
     if (records.isEmpty) {

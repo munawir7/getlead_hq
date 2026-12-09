@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/features/auth/domain/usecases/check_session_usecase.dart';
 import 'package:getlead_hq/features/auth/domain/usecases/login_usecase.dart';
 import 'package:getlead_hq/features/auth/domain/usecases/logout_usecase.dart';
@@ -12,11 +12,7 @@ class LoginProvider extends ChangeNotifier with SafeChangeNotifier {
   final CheckSessionUseCase _checkSessionUseCase;
   final LogoutUseCase _logoutUseCase;
 
-  LoginProvider(
-    this._loginUseCase,
-    this._checkSessionUseCase,
-    this._logoutUseCase,
-  );
+  LoginProvider(this._loginUseCase, this._checkSessionUseCase, this._logoutUseCase);
 
   LoginStatus _status = LoginStatus.initial;
   String? _errorMessage;

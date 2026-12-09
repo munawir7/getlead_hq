@@ -1,5 +1,5 @@
-import '../../domain/entities/asset_entity.dart';
-import '../../../../core/utils/json_helper.dart';
+import 'package:getlead_hq/core/utils/json_helper.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
 
 /// One row of `GET /api/assets/my`:
 ///

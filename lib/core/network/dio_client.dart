@@ -17,10 +17,7 @@ class DioClient {
   /// [onUnauthorized] runs once when the server answers 401 for a logged-in
   /// request (token expired or revoked). The saved session is already
   /// cleared when it runs.
-  static Dio create(
-    TokenStorage tokenStorage, {
-    required void Function() onUnauthorized,
-  }) {
+  static Dio create(TokenStorage tokenStorage, {required void Function() onUnauthorized}) {
     final dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
@@ -70,12 +67,10 @@ class DioClient {
         },
 
         onError: (error, handler) async {
-          final isLoginRequest =
-              error.requestOptions.path == ApiConstants.login;
-          final keepSession =
-              error.requestOptions.extra[keepSessionOn401] == true;
+          final isLoginRequest = error.requestOptions.path == ApiConstants.login;
+          final keepSession = error.requestOptions.extra[keepSessionOn401] == true;
 
-          if (error.response?.statusCode == 401 && 
+          if (error.response?.statusCode == 401 &&
               !isLoginRequest &&
               !keepSession &&
               !isEndingSession) {

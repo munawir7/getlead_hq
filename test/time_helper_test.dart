@@ -37,7 +37,10 @@ void main() {
     });
 
     test('2 hours ago IST shows 2h ago', () {
-      final istTwoHoursAgo = DateTime.now().toUtc().add(serverUtcOffset).subtract(const Duration(hours: 2, minutes: 1));
+      final istTwoHoursAgo = DateTime.now()
+          .toUtc()
+          .add(serverUtcOffset)
+          .subtract(const Duration(hours: 2, minutes: 1));
       final raw = istTwoHoursAgo.toIso8601String().replaceFirst('T', ' ').split('.').first;
       expect(timeAgo(parseApiDateTime(raw)!), '2h ago');
     });

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/security/secure_screen.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/input_formatters.dart';
+import 'package:getlead_hq/core/widgets/app_button.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/staff_profile_provider.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/security/secure_screen.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_snack_bar.dart';
-import '../providers/staff_profile_provider.dart';
 
 /// Opens the web-style "Change Password" popup (new 4-digit login PIN).
 /// Shows a success message when the PIN was updated.
@@ -53,9 +52,9 @@ class _ChangePinDialogState extends State<ChangePinDialog> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final ok = await context.read<StaffProfileProvider>().changePin(
-          newPin: _newPin.text,
-          confirmPin: _confirmPin.text,
-        );
+      newPin: _newPin.text,
+      confirmPin: _confirmPin.text,
+    );
     if (ok && mounted) Navigator.of(context).pop(true);
   }
 
@@ -68,7 +67,9 @@ class _ChangePinDialogState extends State<ChangePinDialog> {
     return Dialog(
       backgroundColor: AppColors.white,
       insetPadding: const EdgeInsets.all(AppSizes.pagePadding),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.sectionCardRadius)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.sectionCardRadius),
+      ),
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
         child: Column(
@@ -81,7 +82,7 @@ class _ChangePinDialogState extends State<ChangePinDialog> {
               child: Row(
                 children: [
                   const Expanded(
-                    child: Text(AppStrings.changePassword, style: AppTextStyles.dialogTitle),
+                    child: Text(AppStrings.changePin, style: AppTextStyles.dialogTitle),
                   ),
                   IconButton(
                     tooltip: AppStrings.cancel,
@@ -106,11 +107,7 @@ class _ChangePinDialogState extends State<ChangePinDialog> {
                   AppGap.h16,
                   const Text(AppStrings.confirmPinLabel, style: AppTextStyles.body),
                   AppGap.h8,
-                  _PinField(
-                    controller: _confirmPin,
-                    enabled: !busy,
-                    onSubmitted: (_) => _submit(),
-                  ),
+                  _PinField(controller: _confirmPin, enabled: !busy, onSubmitted: (_) => _submit()),
                   if (error != null) ...[
                     AppGap.h12,
                     Text(error, style: AppTextStyles.body.copyWith(color: AppColors.error)),
@@ -166,9 +163,9 @@ class _PinField extends StatelessWidget {
   });
 
   static OutlineInputBorder _border(Color color, [double width = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppSizes.rowRadius - 4),
-        borderSide: BorderSide(color: color, width: width),
-      );
+    borderRadius: BorderRadius.circular(AppSizes.rowRadius - 4),
+    borderSide: BorderSide(color: color, width: width),
+  );
 
   @override
   Widget build(BuildContext context) {

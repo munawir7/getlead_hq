@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
 
 /// Lays children out two per row with equal heights in each row.
 /// Lighter than a GridView for a handful of tiles inside a scroll view.
@@ -8,11 +8,7 @@ class AppTwoColumnGrid extends StatelessWidget {
   final List<Widget> children;
   final double spacing;
 
-  const AppTwoColumnGrid({
-    super.key,
-    required this.children,
-    this.spacing = AppSizes.gridSpacing,
-  });
+  const AppTwoColumnGrid({super.key, required this.children, this.spacing = AppSizes.gridSpacing});
 
   @override
   Widget build(BuildContext context) {

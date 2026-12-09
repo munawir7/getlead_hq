@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 enum StaffTab { dashboard, attendance, leave, profile }
 
 extension StaffTabX on StaffTab {
   String get label => switch (this) {
-        StaffTab.dashboard => AppStrings.dashboard,
-        StaffTab.attendance => AppStrings.attendance,
-        StaffTab.leave => AppStrings.leave,
-        StaffTab.profile => AppStrings.profile,
-      };
+    StaffTab.dashboard => AppStrings.dashboard,
+    StaffTab.attendance => AppStrings.attendance,
+    StaffTab.leave => AppStrings.leave,
+    StaffTab.profile => AppStrings.profile,
+  };
 
   IconData get icon => switch (this) {
-        StaffTab.dashboard => Icons.grid_view_outlined,
-        StaffTab.attendance => Icons.calendar_today_outlined,
-        StaffTab.leave => Icons.description_outlined,
-        StaffTab.profile => Icons.person_outline,
-      };
+    StaffTab.dashboard => Icons.grid_view_outlined,
+    StaffTab.attendance => Icons.calendar_today_outlined,
+    StaffTab.leave => Icons.description_outlined,
+    StaffTab.profile => Icons.person_outline,
+  };
 }
 
 /// Mobile version of the web side menu: a full-width segmented bar, so all

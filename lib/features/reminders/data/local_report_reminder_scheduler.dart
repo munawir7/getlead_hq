@@ -1,10 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/features/reminders/domain/report_reminder_scheduler.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
-
-import '../../../core/constants/app_strings.dart';
-import '../domain/report_reminder_scheduler.dart';
 
 /// The reminder as a phone notification (flutter_local_notifications).
 ///
@@ -24,7 +23,7 @@ class LocalReportReminderScheduler implements ReportReminderScheduler {
   bool _askedPermission = false;
 
   LocalReportReminderScheduler({required this.onTap, FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   Future<void> _init() async {
     if (_ready) return;

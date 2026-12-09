@@ -2,15 +2,14 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart' show AppGap;
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/core/widgets/app_card.dart';
+import 'package:getlead_hq/core/widgets/app_loader.dart';
 import 'package:intl/intl.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart' show AppGap;
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_loader.dart';
 
 const double _chartHeight = 200;
 const double _leftAxisSpace = 28;
@@ -209,11 +208,8 @@ class MonthlyLeaveChart extends StatelessWidget {
             color: AppColors.primary,
             barWidth: 2,
             dotData: FlDotData(
-              getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-                radius: 3.5,
-                color: AppColors.primary,
-                strokeWidth: 0,
-              ),
+              getDotPainter: (_, _, _, _) =>
+                  FlDotCirclePainter(radius: 3.5, color: AppColors.primary, strokeWidth: 0),
             ),
           ),
         ],
@@ -231,7 +227,11 @@ class MonthlyLeaveChart extends StatelessWidget {
               for (final s in spots)
                 LineTooltipItem(
                   '${_monthLabel(s.x.toInt())}: ${s.y.toInt()}',
-                  const TextStyle(color: AppColors.white, fontWeight: FontWeight.w600, fontSize: 12),
+                  const TextStyle(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
                 ),
             ],
           ),
@@ -282,10 +282,10 @@ FlTitlesData _titles({
 }
 
 FlGridData _grid(double interval) => FlGridData(
-      drawVerticalLine: false,
-      horizontalInterval: interval,
-      getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.border, strokeWidth: 1),
-    );
+  drawVerticalLine: false,
+  horizontalInterval: interval,
+  getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.border, strokeWidth: 1),
+);
 
 final FlBorderData _border = FlBorderData(
   show: true,

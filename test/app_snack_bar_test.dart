@@ -9,17 +9,21 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Task details')),
-        body: Builder(
-          builder: (context) => Center(child: TextButton(
-            onPressed: () => AppSnackBar.show(context, 'Updated', atTop: atTop),
-            child: const Text('go'),
-          )),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          appBar: AppBar(title: const Text('Task details')),
+          body: Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                onPressed: () => AppSnackBar.show(context, 'Updated', atTop: atTop),
+                child: const Text('go'),
+              ),
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
   }
@@ -61,24 +65,26 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Task details')),
-        body: Builder(
-          builder: (context) => Center(
-            child: TextButton(
-              onPressed: () => AppSnackBar.show(
-                context,
-                'Status changed to Active',
-                title: 'Task updated',
-                atTop: true,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          appBar: AppBar(title: const Text('Task details')),
+          body: Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                onPressed: () => AppSnackBar.show(
+                  context,
+                  'Status changed to Active',
+                  title: 'Task updated',
+                  atTop: true,
+                ),
+                child: const Text('go'),
               ),
-              child: const Text('go'),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
 

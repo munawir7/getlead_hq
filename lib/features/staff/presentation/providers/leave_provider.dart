@@ -1,14 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
-
-import '../../domain/entities/leave_balance_entity.dart';
-import '../../domain/entities/leave_request_entity.dart';
-import '../../domain/usecases/apply_leave_usecase.dart';
-import '../../domain/usecases/cancel_leave_usecase.dart';
-import '../../domain/usecases/get_leave_overview_usecase.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_balance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/apply_leave_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/cancel_leave_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/get_leave_overview_usecase.dart';
 
 class LeaveProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetLeaveOverviewUseCase _getOverview;
@@ -41,15 +40,16 @@ class LeaveProvider extends ChangeNotifier with SafeChangeNotifier {
   String? get actionError => _actionError;
   int? get cancellingId => _cancellingId;
 
-  int get totalUsed => _balances.fold(0, (sum, b) => sum + b.used);
-  int get totalAllowance => _balances.fold(0, (sum, b) => sum + b.total);
+  int get totalUsed => _balances.totalUsed;
+  int get totalAllowance => _balances.totalAllowance;
 
   /// Requests after the status tab and search box are applied.
   List<LeaveRequestEntity> get requests {
     final query = _search.trim().toLowerCase();
     return _requests.where((r) {
       final matchesStatus = _statusFilter == null || r.status == _statusFilter;
-      final matchesSearch = query.isEmpty ||
+      final matchesSearch =
+          query.isEmpty ||
           r.leaveLabel.toLowerCase().contains(query) ||
           r.reason.toLowerCase().contains(query);
       return matchesStatus && matchesSearch;
@@ -142,6 +142,10 @@ class LeaveProvider extends ChangeNotifier with SafeChangeNotifier {
     _page = 1; // a new tab starts at the first page
     notifyListeners();
   }
+
+  /// The search box text as typed ('' = no search). The box starts with it
+  /// when the tab is opened again.
+  String get searchQuery => _search;
 
   void search(String query) {
     _search = query;

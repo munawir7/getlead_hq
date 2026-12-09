@@ -1,7 +1,7 @@
-import '../../domain/entities/asset_detail_entity.dart';
-import '../../domain/entities/asset_entity.dart';
-import '../../domain/repositories/asset_repository.dart';
-import '../datasources/asset_datasource.dart';
+import 'package:getlead_hq/features/assets/data/datasources/asset_datasource.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_detail_entity.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
+import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
 
 class AssetRepositoryImpl implements AssetRepository {
   final AssetDatasource datasource;

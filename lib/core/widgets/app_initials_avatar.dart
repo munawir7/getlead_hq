@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 /// Round avatar with initials ("MC") centred exactly in the circle.
 ///

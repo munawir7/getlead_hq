@@ -1,13 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
-
-import '../../domain/entities/attendance_record_entity.dart';
-import '../../domain/entities/attendance_summary_entity.dart';
-import '../../domain/entities/today_attendance_entity.dart';
-import '../../domain/usecases/attendance_usecases.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
 
 class AttendanceProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetTodayAttendanceUseCase _getToday;
@@ -72,9 +71,7 @@ class AttendanceProvider extends ChangeNotifier with SafeChangeNotifier {
   bool get canGoNext => _selectedMonth.isBefore(_currentMonth());
 
   /// Status for each day of the selected month, for the calendar.
-  Map<int, AttendanceStatus> get statusByDay => {
-        for (final r in records) r.date.day: r.status,
-      };
+  Map<int, AttendanceStatus> get statusByDay => {for (final r in records) r.date.day: r.status};
 
   /// Loads today and the selected month together.
   Future<void> load({bool silent = false}) async {
@@ -107,11 +104,9 @@ class AttendanceProvider extends ChangeNotifier with SafeChangeNotifier {
 
   /// History dropdowns. Any month can be chosen (a future month simply has
   /// no records, like the web).
-  Future<void> setHistoryMonth(int month) =>
-      _loadHistory(DateTime(_historyMonth.year, month));
+  Future<void> setHistoryMonth(int month) => _loadHistory(DateTime(_historyMonth.year, month));
 
-  Future<void> setHistoryYear(int year) =>
-      _loadHistory(DateTime(year, _historyMonth.month));
+  Future<void> setHistoryYear(int year) => _loadHistory(DateTime(year, _historyMonth.month));
 
   Future<void> _loadHistory(DateTime target) async {
     if (target == _historyMonth) return;
@@ -164,7 +159,10 @@ class AttendanceProvider extends ChangeNotifier with SafeChangeNotifier {
 
   Future<bool> checkOut() => _mark(() => _checkOut(_today), checkingIn: false);
 
-  Future<bool> _mark(Future<TodayAttendanceEntity> Function() action, {required bool checkingIn}) async {
+  Future<bool> _mark(
+    Future<TodayAttendanceEntity> Function() action, {
+    required bool checkingIn,
+  }) async {
     if (_isMarking) return false;
 
     _isMarking = true;

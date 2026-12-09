@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/widgets/app_button.dart';
+import 'package:getlead_hq/core/widgets/app_card.dart';
+import 'package:getlead_hq/core/widgets/app_compact_dropdown.dart';
+import 'package:getlead_hq/core/widgets/app_error_view.dart';
+import 'package:getlead_hq/core/widgets/app_search_field.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
+import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/presentation/pages/apply_leave_page.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/leave_widgets.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_skeletons.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_compact_dropdown.dart';
-import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_search_field.dart';
-import '../../../../core/widgets/app_snack_bar.dart';
-import '../../../../core/widgets/app_two_column_grid.dart';
-import '../../domain/entities/leave_request_entity.dart';
-import '../pages/apply_leave_page.dart';
-import '../providers/leave_provider.dart';
-import '../widgets/leave_widgets.dart';
-import '../widgets/staff_skeletons.dart';
 
 class LeaveView extends StatelessWidget {
   const LeaveView({super.key});
@@ -129,7 +128,11 @@ class _LeaveRequestsCard extends StatelessWidget {
             ],
           ),
           AppGap.h12,
-          AppSearchField(hintText: AppStrings.searchRequests, onChanged: read.search),
+          AppSearchField(
+            hintText: AppStrings.searchRequests,
+            initialValue: read.searchQuery,
+            onChanged: read.search,
+          ),
           AppGap.h16,
           if (requests.isEmpty)
             Padding(
@@ -197,10 +200,7 @@ class _StatusTab extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(
-              color: isSelected ? AppColors.dark : Colors.transparent,
-              width: 2,
-            ),
+            bottom: BorderSide(color: isSelected ? AppColors.dark : Colors.transparent, width: 2),
           ),
         ),
         child: Text(

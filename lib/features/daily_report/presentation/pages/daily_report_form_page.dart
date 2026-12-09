@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
@@ -10,12 +7,14 @@ import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/core/widgets/app_bar.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_card.dart';
-
-import '../../../reminders/presentation/report_reminder_controller.dart';
-import '../../domain/entities/report_step.dart';
-import '../../domain/report_forms.dart';
-import '../providers/daily_report_provider.dart';
-import '../widgets/report_step_answer.dart';
+import 'package:getlead_hq/core/widgets/app_dialog.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/report_step.dart';
+import 'package:getlead_hq/features/daily_report/domain/report_forms.dart';
+import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
+import 'package:getlead_hq/features/daily_report/presentation/widgets/report_step_answer.dart';
+import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
+import 'package:provider/provider.dart';
 
 /// Step-by-step form for a NEW report, one question per step. The
 /// questions depend on the staff role, like the web (see ReportForms);
@@ -74,6 +73,30 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
 
   void _back() => setState(() => _step--);
 
+  /// True once anything has been typed (choices start with a default, so
+  /// they don't count).
+  bool get _hasAnswers {
+    bool typed(TextEditingController box) => box.text.trim().isNotEmpty;
+    return _boxes.values.any(typed) ||
+        _rows.values.any((rows) => rows.any((row) => row.boxes.values.any(typed)));
+  }
+
+  /// Leaves the form; asks first when answers would be lost.
+  Future<void> _leave() async {
+    if (_hasAnswers) {
+      final discard = await AppDialog.show(
+        context,
+        title: AppStrings.discardReportTitle,
+        message: AppStrings.discardReportBody,
+        confirmText: AppStrings.discard,
+        cancelText: AppStrings.keepEditing,
+        isDestructive: true,
+      );
+      if (discard != true || !mounted) return;
+    }
+    Navigator.of(context).pop();
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final provider = context.read<DailyReportProvider>();
@@ -100,24 +123,28 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isSubmitting =
-        context.select<DailyReportProvider, bool>((p) => p.isSubmitting);
+    final isSubmitting = context.select<DailyReportProvider, bool>((p) => p.isSubmitting);
     final step = _steps[_step];
 
     return PopScope(
-      // System back goes to the previous step before leaving the form.
-      canPop: _step == 0 && !isSubmitting,
+      // Leaving is handled here: system back goes to the previous step,
+      // and on the first step asks before throwing typed answers away.
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _step > 0 && !isSubmitting) _back();
+        if (didPop || isSubmitting) return;
+        if (_step > 0) {
+          _back();
+        } else {
+          _leave();
+        }
       },
       child: Scaffold(
         appBar: AppAppBar(
           title: AppStrings.newReport,
-          boldTitle: true,
           // The arrow always goes back to Daily Report, from any step
           // (the Back button below moves between steps).
           onBackPressed: () {
-            if (!isSubmitting) Navigator.of(context).pop();
+            if (!isSubmitting) _leave();
           },
         ),
         body: SafeArea(
@@ -150,10 +177,7 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
                 AppCard(
                   child: Column(
                     children: [
-                      Text(
-                        step.emoji,
-                        style: const TextStyle(fontSize: AppSizes.emojiLarge),
-                      ),
+                      Text(step.emoji, style: const TextStyle(fontSize: AppSizes.emojiLarge)),
                       AppGap.h12,
                       Text(
                         step.question,
@@ -195,10 +219,8 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
                       child: AppButton(
                         expanded: false,
                         label: _isLast ? AppStrings.submit : AppStrings.next,
-                        trailingIcon:
-                            _isLast ? Icons.check_box : Icons.arrow_forward,
-                        backgroundColor:
-                            _isLast ? AppColors.primaryDark : AppColors.primary,
+                        trailingIcon: _isLast ? Icons.check_box : Icons.arrow_forward,
+                        backgroundColor: _isLast ? AppColors.primaryDark : AppColors.primary,
                         isLoading: isSubmitting,
                         onPressed: _isLast ? _submit : _next,
                       ),

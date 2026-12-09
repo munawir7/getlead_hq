@@ -22,7 +22,11 @@ class TaskBoardSkeleton extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSizes.gridSpacing),
               child: AppSkeletonCard(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSizes.cardPadding, AppSizes.cardPadding, AppSizes.cardPadding, 2),
+                  AppSizes.cardPadding,
+                  AppSizes.cardPadding,
+                  AppSizes.cardPadding,
+                  2,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

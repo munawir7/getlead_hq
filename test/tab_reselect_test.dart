@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
@@ -14,6 +12,7 @@ import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
 import 'package:getlead_hq/features/assets/presentation/pages/assets_page.dart';
 import 'package:getlead_hq/features/assets/presentation/providers/my_assets_provider.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:provider/provider.dart';
 
 const _storage = TokenStorage(FlutterSecureStorage());
 
@@ -40,14 +39,16 @@ Future<(HomeProvider, _CountingDatasource)> _pumpAssets(WidgetTester tester) asy
   final repo = AssetRepositoryImpl(datasource);
   final home = HomeProvider(_storage)..changeTab(HomeProvider.assetsTab);
 
-  await tester.pumpWidget(MultiProvider(
-    providers: [
-      ChangeNotifierProvider.value(value: home),
-      Provider<AssetRepository>.value(value: repo),
-      ChangeNotifierProvider(create: (_) => MyAssetsProvider(GetMyAssetsUseCase(repo))),
-    ],
-    child: const MaterialApp(home: Scaffold(body: AssetsPage())),
-  ));
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: home),
+        Provider<AssetRepository>.value(value: repo),
+        ChangeNotifierProvider(create: (_) => MyAssetsProvider(GetMyAssetsUseCase(repo))),
+      ],
+      child: const MaterialApp(home: Scaffold(body: AssetsPage())),
+    ),
+  );
   await tester.pumpAndSettle();
   return (home, datasource);
 }

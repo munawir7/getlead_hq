@@ -2,20 +2,22 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/navigation/app_navigator.dart';
 import 'package:getlead_hq/core/network/connectivity_provider.dart';
 import 'package:getlead_hq/core/network/dio_client.dart';
 import 'package:getlead_hq/core/security/secure_screen.dart';
-import 'package:getlead_hq/core/widgets/app_offline_banner.dart';
 import 'package:getlead_hq/core/session/app_session.dart';
-import 'package:getlead_hq/core/widgets/app_error_fallback.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
 import 'package:getlead_hq/core/theme/app_theme.dart';
-
+import 'package:getlead_hq/core/widgets/app_error_fallback.dart';
+import 'package:getlead_hq/core/widgets/app_offline_banner.dart';
+import 'package:getlead_hq/features/assets/data/datasources/asset_api_datasource.dart';
+import 'package:getlead_hq/features/assets/data/repositories/asset_repository_impl.dart';
+import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
+import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
+import 'package:getlead_hq/features/assets/presentation/providers/my_assets_provider.dart';
 import 'package:getlead_hq/features/auth/data/datasources/login_remote_datasource.dart';
 import 'package:getlead_hq/features/auth/data/repositories/login_repository_impl.dart';
 import 'package:getlead_hq/features/auth/domain/usecases/check_session_usecase.dart';
@@ -24,25 +26,6 @@ import 'package:getlead_hq/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:getlead_hq/features/auth/presentation/pages/login_page.dart';
 import 'package:getlead_hq/features/auth/presentation/pages/splash_page.dart';
 import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
-
-import 'package:getlead_hq/features/home/presentation/pages/home_page.dart';
-import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
-
-import 'package:getlead_hq/features/tasks/data/datasources/dashboard_remote_datasource.dart';
-import 'package:getlead_hq/features/tasks/data/datasources/tasks_remote_datasource.dart';
-import 'package:getlead_hq/features/tasks/data/repositories/dashboard_repository_impl.dart';
-import 'package:getlead_hq/features/tasks/data/repositories/tasks_repository_impl.dart';
-import 'package:getlead_hq/features/tasks/domain/repositories/tasks_repository.dart';
-import 'package:getlead_hq/features/tasks/domain/usecases/add_comment_usecase.dart';
-import 'package:getlead_hq/features/tasks/domain/usecases/create_task_usecase.dart';
-import 'package:getlead_hq/features/tasks/domain/usecases/get_my_summary_usecase.dart';
-import 'package:getlead_hq/features/tasks/domain/usecases/get_task_detail_usecase.dart';
-import 'package:getlead_hq/features/tasks/domain/usecases/get_tasks_usecase.dart';
-import 'package:getlead_hq/features/tasks/domain/usecases/update_task_usecase.dart';
-import 'package:getlead_hq/features/tasks/presentation/providers/dashboard_provider.dart';
-import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
-import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
-
 import 'package:getlead_hq/features/daily_report/data/datasources/daily_report_remote_datasource.dart';
 import 'package:getlead_hq/features/daily_report/data/repositories/daily_report_repository_impl.dart';
 import 'package:getlead_hq/features/daily_report/domain/repositories/daily_report_repository.dart';
@@ -50,35 +33,40 @@ import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_daily_re
 import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_recent_reports_usecase.dart';
 import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_report_usecase.dart';
 import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
-
-import 'package:getlead_hq/features/assets/data/datasources/asset_api_datasource.dart';
-import 'package:getlead_hq/features/assets/data/repositories/asset_repository_impl.dart';
-import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
-import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
-import 'package:getlead_hq/features/assets/presentation/providers/my_assets_provider.dart';
-
+import 'package:getlead_hq/features/home/presentation/pages/home_page.dart';
+import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 import 'package:getlead_hq/features/reminders/data/local_report_reminder_scheduler.dart';
 import 'package:getlead_hq/features/reminders/domain/usecases/sync_report_reminder_usecase.dart';
 import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
-
 import 'package:getlead_hq/features/staff/data/datasources/attendance_api_datasource.dart';
 import 'package:getlead_hq/features/staff/data/datasources/staff_api_datasource.dart';
 import 'package:getlead_hq/features/staff/data/datasources/staff_sample_datasource.dart';
 import 'package:getlead_hq/features/staff/data/repositories/attendance_repository_impl.dart';
-import 'package:getlead_hq/features/staff/domain/repositories/attendance_repository.dart';
-import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
-import 'package:getlead_hq/features/staff/domain/usecases/dashboard_usecases.dart';
-import 'package:getlead_hq/features/staff/presentation/providers/staff_dashboard_provider.dart';
-import 'package:getlead_hq/features/staff/presentation/providers/attendance_provider.dart';
 import 'package:getlead_hq/features/staff/data/repositories/staff_repository_impl.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/attendance_repository.dart';
 import 'package:getlead_hq/features/staff/domain/repositories/staff_repository.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/apply_leave_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/cancel_leave_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/change_pin_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/dashboard_usecases.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/get_leave_overview_usecase.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/get_my_profile_usecase.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/attendance_provider.dart';
 import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/staff_dashboard_provider.dart';
 import 'package:getlead_hq/features/staff/presentation/providers/staff_profile_provider.dart';
+import 'package:getlead_hq/features/tasks/data/datasources/tasks_remote_datasource.dart';
+import 'package:getlead_hq/features/tasks/data/repositories/tasks_repository_impl.dart';
+import 'package:getlead_hq/features/tasks/domain/repositories/tasks_repository.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/add_comment_usecase.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/create_task_usecase.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/get_task_detail_usecase.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/get_tasks_usecase.dart';
+import 'package:getlead_hq/features/tasks/domain/usecases/update_task_usecase.dart';
+import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
+import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   // Last line of defence: an unexpected error is logged (debug builds only)
@@ -106,22 +94,16 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         // ---- Core ----
-        Provider<TokenStorage>(
-          create: (_) => const TokenStorage(FlutterSecureStorage()),
-        ),
+        Provider<TokenStorage>(create: (_) => const TokenStorage(FlutterSecureStorage())),
         Provider<RecentMobileStorage>(
           create: (_) => RecentMobileStorage(const FlutterSecureStorage()),
         ),
         // Online / offline, for the offline banner on every screen.
-        ChangeNotifierProvider<ConnectivityProvider>(
-          create: (_) => ConnectivityProvider(),
-        ),
+        ChangeNotifierProvider<ConnectivityProvider>(create: (_) => ConnectivityProvider()),
         Provider<Dio>(
           create: (context) => DioClient.create(
             context.read<TokenStorage>(),
-            onUnauthorized: () => AppSession.end(
-              message: AppStrings.sessionExpired,
-            ),
+            onUnauthorized: () => AppSession.end(message: AppStrings.sessionExpired),
           ),
         ),
 
@@ -157,8 +139,7 @@ class MyApp extends StatelessWidget {
       providers: [
         // ---- Repositories (one shared instance each) ----
         Provider<TasksRepository>(
-          create: (context) =>
-              TasksRepositoryImpl(TasksRemoteDatasource(context.read<Dio>())),
+          create: (context) => TasksRepositoryImpl(TasksRemoteDatasource(context.read<Dio>())),
         ),
 
         // ---- Home ----
@@ -167,22 +148,10 @@ class MyApp extends StatelessWidget {
         ),
 
         // ---- Tasks ----
-        ChangeNotifierProvider<DashboardProvider>(
-          create: (context) => DashboardProvider(
-            GetMySummaryUseCase(
-              DashboardRepositoryImpl(
-                DashboardRemoteDatasourceImpl(context.read<Dio>()),
-              ),
-            ),
-          ),
-        ),
         ChangeNotifierProvider<TasksProvider>(
           create: (context) {
             final repository = context.read<TasksRepository>();
-            return TasksProvider(
-              GetTasksUsecase(repository),
-              CreateTaskUseCase(repository),
-            );
+            return TasksProvider(GetTasksUsecase(repository), CreateTaskUseCase(repository));
           },
         ),
         ChangeNotifierProvider<TaskDetailProvider>(
@@ -198,9 +167,8 @@ class MyApp extends StatelessWidget {
 
         // ---- Daily report ----
         Provider<DailyReportRepository>(
-          create: (context) => DailyReportRepositoryImpl(
-            DailyReportRemoteDatasource(context.read<Dio>()),
-          ),
+          create: (context) =>
+              DailyReportRepositoryImpl(DailyReportRemoteDatasource(context.read<Dio>())),
         ),
         ChangeNotifierProvider<DailyReportProvider>(
           create: (context) {
@@ -224,11 +192,10 @@ class MyApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider<StaffProfileProvider>(
-          create: (context) =>
-              StaffProfileProvider(
-                GetMyProfileUseCase(context.read<StaffRepository>()),
-                ChangePinUseCase(context.read<StaffRepository>()),
-              ),
+          create: (context) => StaffProfileProvider(
+            GetMyProfileUseCase(context.read<StaffRepository>()),
+            ChangePinUseCase(context.read<StaffRepository>()),
+          ),
         ),
         ChangeNotifierProvider<LeaveProvider>(
           create: (context) {
@@ -243,7 +210,8 @@ class MyApp extends StatelessWidget {
         // Live: GET /attendance/my (records, summary, today, yearly chart)
         // and POST /attendance/check-in, /attendance/check-out.
         Provider<AttendanceRepository>(
-          create: (context) => AttendanceRepositoryImpl(AttendanceApiDatasource(context.read<Dio>())),
+          create: (context) =>
+              AttendanceRepositoryImpl(AttendanceApiDatasource(context.read<Dio>())),
         ),
         ChangeNotifierProvider<AttendanceProvider>(
           create: (context) {
@@ -277,7 +245,8 @@ class MyApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider<MyAssetsProvider>(
-          create: (context) => MyAssetsProvider(GetMyAssetsUseCase(context.read<AssetRepository>())),
+          create: (context) =>
+              MyAssetsProvider(GetMyAssetsUseCase(context.read<AssetRepository>())),
         ),
 
         // ---- Daily report reminder ----

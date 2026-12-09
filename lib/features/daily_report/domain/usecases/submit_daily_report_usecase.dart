@@ -1,6 +1,6 @@
-import '../entities/report_step.dart';
-import '../report_forms.dart';
-import '../repositories/daily_report_repository.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/report_step.dart';
+import 'package:getlead_hq/features/daily_report/domain/report_forms.dart';
+import 'package:getlead_hq/features/daily_report/domain/repositories/daily_report_repository.dart';
 
 class SubmitDailyReportUseCase {
   final DailyReportRepository repository;

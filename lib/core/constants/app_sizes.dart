@@ -26,6 +26,7 @@ abstract final class AppSizes {
   static const double logoLarge = 72;
   static const double logoSmall = 36;
   static const double pageSizeDropdownWidth = 96;
+
   /// About half the card width, like the web login logo.
   static const double loginLogoWidth = 180;
   static const double loginCardRadius = 24;
@@ -33,23 +34,28 @@ abstract final class AppSizes {
   static const double loginOuterPadding = 16;
   static const double avatarSmall = 36;
   static const double legendDot = 10;
-
-
 }
 
+/// Fixed spaces between widgets. Use these instead of typing
+/// `SizedBox(height: 16)`, so spacing stays the same on every screen.
 abstract final class AppGap {
+  // Vertical
+  static const SizedBox h2 = SizedBox(height: 2);
   static const SizedBox h4 = SizedBox(height: 4);
+  static const SizedBox h6 = SizedBox(height: 6);
   static const SizedBox h8 = SizedBox(height: 8);
-  static const SizedBox h12 = SizedBox(height: 12,);
-  static const SizedBox h16 = SizedBox(height: 16,);
+  static const SizedBox h12 = SizedBox(height: 12);
+  static const SizedBox h14 = SizedBox(height: 14);
+  static const SizedBox h16 = SizedBox(height: 16);
   static const SizedBox h24 = SizedBox(height: 24);
-  static const SizedBox h32 = SizedBox(height: 32,);
+  static const SizedBox h32 = SizedBox(height: 32);
+
+  // Horizontal
+  static const SizedBox w2 = SizedBox(width: 2);
+  static const SizedBox w4 = SizedBox(width: 4);
+  static const SizedBox w6 = SizedBox(width: 6);
   static const SizedBox w8 = SizedBox(width: 8);
-  static const SizedBox w16 = SizedBox(width: 16,);
-  static const SizedBox h6 = SizedBox(height: 6,);
-
-
-  static const double cardPadding = 14;
-  static const double gridSpacing = 12;
-  static const double cardAspectRatio = 1.5;
+  static const SizedBox w10 = SizedBox(width: 10);
+  static const SizedBox w12 = SizedBox(width: 12);
+  static const SizedBox w16 = SizedBox(width: 16);
 }

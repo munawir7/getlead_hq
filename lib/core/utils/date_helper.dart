@@ -49,8 +49,7 @@ String formatElapsed(DateTime from, DateTime to) {
   return parts.isEmpty ? '0d' : parts.join(' ');
 }
 
-bool isSameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
+bool isSameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 final DateFormat _compactDate = DateFormat('d MMM yyyy');
 

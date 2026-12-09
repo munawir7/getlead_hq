@@ -1,9 +1,9 @@
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/error/app_exception.dart';
-import '../entities/attendance_record_entity.dart';
-import '../entities/attendance_summary_entity.dart';
-import '../entities/today_attendance_entity.dart';
-import '../repositories/attendance_repository.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/attendance_repository.dart';
 
 class AttendanceMonth {
   final int year;
@@ -17,6 +17,12 @@ class AttendanceMonth {
     required this.records,
     required this.summary,
   });
+
+  /// Hours worked per day of the month (days without times are left out).
+  Map<int, double> get hoursByDay => {
+    for (final r in records)
+      if (r.worked != null) r.date.day: r.worked!.inMinutes / 60,
+  };
 }
 
 class GetTodayAttendanceUseCase {

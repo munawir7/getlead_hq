@@ -1,14 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
-
-import '../../domain/entities/attendance_summary_entity.dart';
-import '../../domain/entities/leave_request_entity.dart';
-import '../../domain/usecases/attendance_usecases.dart';
-import '../../domain/usecases/dashboard_usecases.dart';
-import '../../domain/usecases/get_leave_overview_usecase.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_balance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/dashboard_usecases.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/get_leave_overview_usecase.dart';
 
 /// Staff Section dashboard: four number cards and three charts.
 /// Each chart has its own month/year selector and loading state, so
@@ -64,6 +63,7 @@ class StaffDashboardProvider extends ChangeNotifier with SafeChangeNotifier {
   AttendanceSummaryEntity? get summary => _summary;
   int get leaveUsed => _leaveUsed;
   int get leaveTotal => _leaveTotal;
+
   int get pendingRequests => _pendingRequests;
 
   DateTime get hoursMonth => _hoursMonth;
@@ -111,12 +111,12 @@ class StaffDashboardProvider extends ChangeNotifier with SafeChangeNotifier {
       final month = results[0] as AttendanceMonth;
       final leave = results[1] as LeaveOverview;
       _summary = month.summary;
-      _leaveUsed = leave.balances.fold(0, (sum, b) => sum + b.used);
-      _leaveTotal = leave.balances.fold(0, (sum, b) => sum + b.total);
-      _pendingRequests = leave.requests.where((r) => r.status == LeaveStatus.pending).length;
+      _leaveUsed = leave.balances.totalUsed;
+      _leaveTotal = leave.balances.totalAllowance;
+      _pendingRequests = leave.pendingCount;
       _monthlyPresent = results[2] as List<int>;
       _monthlyLeave = results[3] as List<int>;
-      _dailyHours = _hoursByDay(results.length > 4 ? results[4] as AttendanceMonth : month);
+      _dailyHours = (results.length > 4 ? results[4] as AttendanceMonth : month).hoursByDay;
 
       _hasLoaded = true;
       _error = null;
@@ -138,7 +138,7 @@ class StaffDashboardProvider extends ChangeNotifier with SafeChangeNotifier {
 
     try {
       final month = await _getMonth(year: target.year, month: target.month);
-      if (_hoursMonth == target) _dailyHours = _hoursByDay(month);
+      if (_hoursMonth == target) _dailyHours = month.hoursByDay;
     } catch (_) {
       if (_hoursMonth == target) _dailyHours = {};
     } finally {
@@ -186,9 +186,4 @@ class StaffDashboardProvider extends ChangeNotifier with SafeChangeNotifier {
       }
     }
   }
-
-  static Map<int, double> _hoursByDay(AttendanceMonth month) => {
-        for (final r in month.records)
-          if (r.worked != null) r.date.day: r.worked!.inMinutes / 60,
-      };
 }

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../../core/widgets/app_badge.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_loader.dart';
-import '../../domain/entities/attendance_record_entity.dart';
-import '../../domain/entities/today_attendance_entity.dart';
-import 'period_selectors.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/core/widgets/app_badge.dart';
+import 'package:getlead_hq/core/widgets/app_button.dart';
+import 'package:getlead_hq/core/widgets/app_card.dart';
+import 'package:getlead_hq/core/widgets/app_loader.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/period_selectors.dart';
 
 extension AttendanceStatusX on AttendanceStatus {
   String get label => switch (this) {
@@ -66,25 +66,13 @@ class TodayAttendanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            AppStrings.todaysAttendance,
-            style: AppTextStyles.sectionTitle,
-          ),
+          const Text(AppStrings.todaysAttendance, style: AppTextStyles.sectionTitle),
           AppGap.h8,
           Row(
             children: [
-              const Icon(
-                Icons.calendar_today_outlined,
-                size: 16,
-                color: AppColors.textMuted,
-              ),
+              const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textMuted),
               AppGap.w8,
-              Expanded(
-                child: Text(
-                  formatFullDate(today.date),
-                  style: AppTextStyles.bodyMuted,
-                ),
-              ),
+              Expanded(child: Text(formatFullDate(today.date), style: AppTextStyles.bodyMuted)),
             ],
           ),
           AppGap.h16,
@@ -157,11 +145,7 @@ class _TimeLine extends StatelessWidget {
   final Color color;
   final String text;
 
-  const _TimeLine({
-    required this.icon,
-    required this.color,
-    required this.text,
-  });
+  const _TimeLine({required this.icon, required this.color, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -202,11 +186,7 @@ class AttendanceStatTile extends StatelessWidget {
         children: [
           Text(value, style: AppTextStyles.statValue.copyWith(color: color)),
           AppGap.h4,
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMuted,
-          ),
+          Text(label, textAlign: TextAlign.center, style: AppTextStyles.bodyMuted),
         ],
       ),
     );
@@ -215,15 +195,7 @@ class AttendanceStatTile extends StatelessWidget {
 
 /// Month grid with a coloured circle for each day that has a record.
 class AttendanceCalendar extends StatelessWidget {
-  static const List<String> _weekdays = [
-    'Sun',
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-  ];
+  static const List<String> _weekdays = AppStrings.weekdaysShort;
 
   final DateTime month;
   final Map<int, AttendanceStatus> statusByDay;
@@ -252,10 +224,7 @@ class AttendanceCalendar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            AppStrings.attendanceCalendar,
-            style: AppTextStyles.sectionTitle,
-          ),
+          const Text(AppStrings.attendanceCalendar, style: AppTextStyles.sectionTitle),
           AppGap.h12,
           MonthNavigator(
             label: formatMonthYear(month),
@@ -270,10 +239,7 @@ class AttendanceCalendar extends StatelessWidget {
                   child: Text(
                     day,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.tileLabel.copyWith(
-                      letterSpacing: 0,
-                      fontSize: 12,
-                    ),
+                    style: AppTextStyles.tileLabel.copyWith(letterSpacing: 0, fontSize: 12),
                   ),
                 ),
             ],
@@ -282,9 +248,7 @@ class AttendanceCalendar extends StatelessWidget {
           if (monthError != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text(monthError, style: AppTextStyles.bodyMuted),
-              ),
+              child: Center(child: Text(monthError, style: AppTextStyles.bodyMuted)),
             )
           else
             Stack(
@@ -306,8 +270,7 @@ class AttendanceCalendar extends StatelessWidget {
   }
 
   Widget _buildGrid() {
-    final firstWeekday =
-        DateTime(month.year, month.month, 1).weekday % 7; // Sun = 0
+    final firstWeekday = DateTime(month.year, month.month, 1).weekday % 7; // Sun = 0
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final cellCount = ((firstWeekday + daysInMonth) / 7).ceil() * 7;
     final now = DateTime.now();
@@ -351,12 +314,8 @@ class AttendanceCalendar extends StatelessWidget {
           '$day',
           style: AppTextStyles.rowTitle.copyWith(
             fontSize: 14,
-            color: status != null
-                ? AppColors.white
-                : (isToday ? AppColors.today : AppColors.dark),
-            fontWeight: status != null || isToday
-                ? FontWeight.w700
-                : FontWeight.w500,
+            color: status != null ? AppColors.white : (isToday ? AppColors.today : AppColors.dark),
+            fontWeight: status != null || isToday ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),
@@ -380,12 +339,9 @@ class AttendanceLegend extends StatelessWidget {
               Container(
                 width: AppSizes.legendDot,
                 height: AppSizes.legendDot,
-                decoration: BoxDecoration(
-                  color: status.color,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: status.color, shape: BoxShape.circle),
               ),
-              const SizedBox(width: 6),
+              AppGap.w6,
               Text(status.label, style: AppTextStyles.bodyMuted),
             ],
           ),
@@ -459,10 +415,7 @@ class AttendanceHistoryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  formatShortDate(record.date),
-                  style: AppTextStyles.rowTitle,
-                ),
+                Text(formatShortDate(record.date), style: AppTextStyles.rowTitle),
                 AppGap.h4,
                 Text(times, style: AppTextStyles.taskMeta),
                 if (record.remarks != null) ...[
@@ -507,35 +460,24 @@ class _MarkedToday extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
             child: Icon(
-              status == AttendanceStatus.absent
-                  ? Icons.close_rounded
-                  : Icons.check_rounded,
+              status == AttendanceStatus.absent ? Icons.close_rounded : Icons.check_rounded,
               size: 20,
               color: color,
             ),
           ),
-          const SizedBox(width: 12),
+          AppGap.w12,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   status.markedTodayText,
-                  style: AppTextStyles.rowTitle.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTextStyles.rowTitle.copyWith(color: color, fontWeight: FontWeight.w700),
                 ),
                 AppGap.h4,
-                const Text(
-                  AppStrings.markedByHr,
-                  style: AppTextStyles.taskMeta,
-                ),
+                const Text(AppStrings.markedByHr, style: AppTextStyles.taskMeta),
               ],
             ),
           ),

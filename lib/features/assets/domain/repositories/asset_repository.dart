@@ -1,5 +1,5 @@
-import '../entities/asset_detail_entity.dart';
-import '../entities/asset_entity.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_detail_entity.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
 
 /// Assets for the logged-in staff member. The mobile app is for staff only:
 /// company-wide asset lists and numbers stay on the web.

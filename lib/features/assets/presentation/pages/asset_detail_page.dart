@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/currency_helper.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/core/widgets/app_badge.dart';
+import 'package:getlead_hq/core/widgets/app_bar.dart';
+import 'package:getlead_hq/core/widgets/app_card.dart';
+import 'package:getlead_hq/core/widgets/app_error_view.dart';
+import 'package:getlead_hq/core/widgets/app_skeleton.dart';
+import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_detail_entity.dart';
+import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
+import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
+import 'package:getlead_hq/features/assets/presentation/providers/asset_detail_provider.dart';
+import 'package:getlead_hq/features/assets/presentation/widgets/asset_widgets.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/currency_helper.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../../core/widgets/app_badge.dart';
-import '../../../../core/widgets/app_bar.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_two_column_grid.dart';
-import '../../domain/entities/asset_detail_entity.dart';
-import '../../domain/repositories/asset_repository.dart';
-import '../../domain/usecases/asset_usecases.dart';
-import '../providers/asset_detail_provider.dart';
-import '../widgets/asset_widgets.dart';
 
 /// Full asset page (the web "eye" action).
 class AssetDetailPage extends StatelessWidget {
@@ -27,18 +26,17 @@ class AssetDetailPage extends StatelessWidget {
 
   /// Opens the details of asset [assetId].
   static Future<void> open(BuildContext context, int assetId) {
-    return Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => AssetDetailPage(assetId: assetId)),
-    );
+    return Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => AssetDetailPage(assetId: assetId)));
   }
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) => AssetDetailProvider(
-        GetAssetDetailUseCase(context.read<AssetRepository>()),
-        assetId,
-      )..load(),
+      create: (context) =>
+          AssetDetailProvider(GetAssetDetailUseCase(context.read<AssetRepository>()), assetId)
+            ..load(),
       child: const _AssetDetailView(),
     );
   }
@@ -53,7 +51,12 @@ class _AssetDetailView extends StatelessWidget {
     final detail = provider.detail;
 
     return Scaffold(
-      appBar: AppAppBar(title: detail?.asset.tag ?? AppStrings.assets),
+      // Assets keep their own look (no change requested there).
+      appBar: AppAppBar(
+        title: detail?.asset.tag ?? AppStrings.assets,
+        backgroundColor: null,
+        boldTitle: false,
+      ),
       body: SafeArea(child: _body(context, provider, detail)),
     );
   }
@@ -62,7 +65,9 @@ class _AssetDetailView extends StatelessWidget {
     if (detail == null) {
       final error = provider.error;
       if (error != null) {
-        return SingleChildScrollView(child: AppErrorView(message: error, onRetry: provider.load));
+        return SingleChildScrollView(
+          child: AppErrorView(message: error, onRetry: provider.load),
+        );
       }
       return const SingleChildScrollView(
         padding: EdgeInsets.all(AppSizes.pagePadding),
@@ -138,10 +143,7 @@ class _AssetDetailView extends StatelessWidget {
               ),
             ],
           ),
-          if (remarks != null && remarks.isNotEmpty) ...[
-            AppGap.h16,
-            _RemarksCard(text: remarks),
-          ],
+          if (remarks != null && remarks.isNotEmpty) ...[AppGap.h16, _RemarksCard(text: remarks)],
           // Repair, checkup and assignment history are not shown on mobile
           // (agreed 4 Dec 2026); staff see them on the web if needed.
           if (notes != null && notes.isNotEmpty) ...[

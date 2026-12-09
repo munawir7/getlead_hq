@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
+import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 import 'package:provider/provider.dart';
-
-import '../../../core/error/app_exception.dart';
-import '../../../core/widgets/app_snack_bar.dart';
-import 'providers/home_provider.dart';
 
 /// Refreshing a bottom-tab page, by pulling down or by tapping its tab
 /// again while it is open (the page scrolls to the top and pulls to

@@ -11,25 +11,15 @@ class LoginRepositoryImpl implements LoginRepository {
   final TokenStorage _tokenStorage;
   final RecentMobileStorage _recentMobileStorage;
 
-  LoginRepositoryImpl(
-    this._remoteDataSource,
-    this._tokenStorage,
-    this._recentMobileStorage,
-  );
+  LoginRepositoryImpl(this._remoteDataSource, this._tokenStorage, this._recentMobileStorage);
 
   @override
-  Future<LoginEntity> login({
-    required String mobile,
-    required String pin,
-  }) async {
+  Future<LoginEntity> login({required String mobile, required String pin}) async {
     final result = await _remoteDataSource.login(mobile: mobile, pin: pin);
     try {
       // The old user's name and role are replaced together with the token.
       await _tokenStorage.saveToken(result.token);
-      await _tokenStorage.saveStaff(
-        name: result.staff.name,
-        role: result.staff.role,
-      );
+      await _tokenStorage.saveStaff(name: result.staff.name, role: result.staff.role);
     } catch (_) {
       // Never leave half a login on the phone (a token without its user).
       await _tokenStorage.clearToken();

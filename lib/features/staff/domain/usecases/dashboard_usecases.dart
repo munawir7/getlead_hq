@@ -1,5 +1,5 @@
-import '../repositories/attendance_repository.dart';
-import '../repositories/staff_repository.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/attendance_repository.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/staff_repository.dart';
 
 /// Days present per month for the "Attendance" chart.
 class GetYearlyAttendanceUseCase {

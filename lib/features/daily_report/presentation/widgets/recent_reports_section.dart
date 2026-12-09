@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/widgets/app_skeleton.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
+import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
+import 'package:getlead_hq/features/daily_report/presentation/widgets/recent_report_card.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../domain/entities/daily_report_entity.dart';
-import '../providers/daily_report_provider.dart';
-import 'recent_report_card.dart';
 
 /// "Recent Reports" list with loading, error and empty states.
 class RecentReportsSection extends StatelessWidget {

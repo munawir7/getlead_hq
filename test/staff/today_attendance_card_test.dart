@@ -16,15 +16,27 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: TodayAttendanceCard(today: today, isMarking: false, onCheckIn: () {}, onCheckOut: () {}),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TodayAttendanceCard(
+            today: today,
+            isMarking: false,
+            onCheckIn: () {},
+            onCheckOut: () {},
+          ),
+        ),
       ),
-    ));
+    );
   }
 
   test('marked by HR without a time: no check in', () {
-    final today = TodayAttendanceEntity(date: date, checkIn: null, checkOut: null, status: AttendanceStatus.present);
+    final today = TodayAttendanceEntity(
+      date: date,
+      checkIn: null,
+      checkOut: null,
+      status: AttendanceStatus.present,
+    );
     expect(today.isMarkedWithoutCheckIn, isTrue);
     expect(today.canCheckIn, isFalse);
 
@@ -33,7 +45,15 @@ void main() {
   });
 
   testWidgets('"Marked present today" replaces the buttons', (tester) async {
-    await pump(tester, TodayAttendanceEntity(date: date, checkIn: null, checkOut: null, status: AttendanceStatus.present));
+    await pump(
+      tester,
+      TodayAttendanceEntity(
+        date: date,
+        checkIn: null,
+        checkOut: null,
+        status: AttendanceStatus.present,
+      ),
+    );
 
     expect(find.text(AppStrings.markedPresentToday), findsOneWidget);
     expect(find.text(AppStrings.markedByHr), findsOneWidget);
@@ -42,10 +62,26 @@ void main() {
   });
 
   testWidgets('half day and leave have their own text', (tester) async {
-    await pump(tester, TodayAttendanceEntity(date: date, checkIn: null, checkOut: null, status: AttendanceStatus.halfDay));
+    await pump(
+      tester,
+      TodayAttendanceEntity(
+        date: date,
+        checkIn: null,
+        checkOut: null,
+        status: AttendanceStatus.halfDay,
+      ),
+    );
     expect(find.text(AppStrings.markedHalfDayToday), findsOneWidget);
 
-    await pump(tester, TodayAttendanceEntity(date: date, checkIn: null, checkOut: null, status: AttendanceStatus.leave));
+    await pump(
+      tester,
+      TodayAttendanceEntity(
+        date: date,
+        checkIn: null,
+        checkOut: null,
+        status: AttendanceStatus.leave,
+      ),
+    );
     expect(find.text(AppStrings.onLeaveToday), findsOneWidget);
   });
 
@@ -60,7 +96,12 @@ void main() {
   testWidgets('checked in with a time: buttons and the time, not the panel', (tester) async {
     await pump(
       tester,
-      TodayAttendanceEntity(date: date, checkIn: DateTime(2026, 11, 30, 9, 30), checkOut: null, status: AttendanceStatus.present),
+      TodayAttendanceEntity(
+        date: date,
+        checkIn: DateTime(2026, 11, 30, 9, 30),
+        checkOut: null,
+        status: AttendanceStatus.present,
+      ),
     );
 
     expect(find.text(AppStrings.checkOut), findsOneWidget);

@@ -10,7 +10,6 @@ class TaskHistoryEntity {
     required this.staffName,
     this.newValue,
     required this.action,
-    required this.createdAt
-
+    required this.createdAt,
   });
 }

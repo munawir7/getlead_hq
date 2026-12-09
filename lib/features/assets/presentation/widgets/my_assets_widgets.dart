@@ -1,62 +1,99 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../domain/entities/asset_entity.dart';
-import 'asset_widgets.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/core/widgets/app_skeleton.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_summary.dart';
+import 'package:getlead_hq/features/assets/presentation/widgets/asset_widgets.dart';
 
 /// Icon and colours for an asset type ("laptop", "mobile", "ups"...).
 ({IconData icon, Color color, Color background}) assetTypeLook(String type) {
   final t = type.toLowerCase();
   bool has(List<String> words) => words.any(t.contains);
 
-  if (has(['laptop', 'macbook'])) return (icon: Icons.laptop_mac, color: AppColors.blueText, background: AppColors.blueBg);
+  if (has(['laptop', 'macbook'])) {
+    return (icon: Icons.laptop_mac, color: AppColors.blueText, background: AppColors.blueBg);
+  }
   if (has(['mobile', 'phone', 'tablet'])) {
     return (icon: Icons.smartphone, color: AppColors.purpleText, background: AppColors.purpleBg);
   }
-  if (has(['monitor', 'screen', 'display'])) return (icon: Icons.desktop_windows_outlined, color: AppColors.tealText, background: AppColors.tealBg);
-  if (has(['keyboard'])) return (icon: Icons.keyboard_outlined, color: AppColors.orangeText, background: AppColors.orangeBg);
-  if (has(['mouse'])) return (icon: Icons.mouse_outlined, color: AppColors.pinkText, background: AppColors.pinkBg);
-  if (has(['printer'])) return (icon: Icons.print_outlined, color: AppColors.blueText, background: AppColors.blueBg);
-  if (has(['ups', 'power'])) return (icon: Icons.battery_charging_full, color: AppColors.greenText, background: AppColors.greenBg);
+  if (has(['monitor', 'screen', 'display'])) {
+    return (
+      icon: Icons.desktop_windows_outlined,
+      color: AppColors.tealText,
+      background: AppColors.tealBg,
+    );
+  }
+  if (has(['keyboard'])) {
+    return (
+      icon: Icons.keyboard_outlined,
+      color: AppColors.orangeText,
+      background: AppColors.orangeBg,
+    );
+  }
+  if (has(['mouse'])) {
+    return (icon: Icons.mouse_outlined, color: AppColors.pinkText, background: AppColors.pinkBg);
+  }
+  if (has(['printer'])) {
+    return (icon: Icons.print_outlined, color: AppColors.blueText, background: AppColors.blueBg);
+  }
+  if (has(['ups', 'power'])) {
+    return (
+      icon: Icons.battery_charging_full,
+      color: AppColors.greenText,
+      background: AppColors.greenBg,
+    );
+  }
   if (has(['network', 'router', 'switch', 'dongle', 'wifi'])) {
     return (icon: Icons.router_outlined, color: AppColors.tealText, background: AppColors.tealBg);
   }
-  if (has(['cpu', 'computer', 'desktop'])) return (icon: Icons.computer_outlined, color: AppColors.purpleText, background: AppColors.purpleBg);
-  if (has(['camera'])) return (icon: Icons.photo_camera_outlined, color: AppColors.orangeText, background: AppColors.orangeBg);
-  if (has(['pendrive', 'drive', 'storage', 'hdd', 'ssd'])) {
-    return (icon: Icons.sd_storage_outlined, color: AppColors.pinkText, background: AppColors.pinkBg);
+  if (has(['cpu', 'computer', 'desktop'])) {
+    return (
+      icon: Icons.computer_outlined,
+      color: AppColors.purpleText,
+      background: AppColors.purpleBg,
+    );
   }
-  return (icon: Icons.inventory_2_outlined, color: AppColors.textMuted, background: AppColors.mutedSurface);
+  if (has(['camera'])) {
+    return (
+      icon: Icons.photo_camera_outlined,
+      color: AppColors.orangeText,
+      background: AppColors.orangeBg,
+    );
+  }
+  if (has(['pendrive', 'drive', 'storage', 'hdd', 'ssd'])) {
+    return (
+      icon: Icons.sd_storage_outlined,
+      color: AppColors.pinkText,
+      background: AppColors.pinkBg,
+    );
+  }
+  return (
+    icon: Icons.inventory_2_outlined,
+    color: AppColors.textMuted,
+    background: AppColors.mutedSurface,
+  );
 }
-
-/// Needs attention: in repair / maintenance, or warranty expired.
-bool assetNeedsCare(AssetEntity asset, DateTime today) =>
-    asset.status == AssetStatus.inRepair ||
-    asset.status == AssetStatus.maintenance ||
-    asset.isWarrantyExpired(today);
 
 /// "3 Total · 3 Active · 1 Needs care", counted from MY assets only.
 class MyAssetsSummary extends StatelessWidget {
-  final List<AssetEntity> assets;
+  final AssetSummary summary;
 
-  const MyAssetsSummary({super.key, required this.assets});
+  const MyAssetsSummary({super.key, required this.summary});
 
   @override
   Widget build(BuildContext context) {
-    final today = DateTime.now();
-    final active = assets.where((a) => a.status == AssetStatus.active).length;
-    final needsCare = assets.where((a) => assetNeedsCare(a, today)).length;
+    final needsCare = summary.needsCare;
 
     return Row(
       children: [
         Expanded(
           child: _SummaryTile(
-            value: assets.length,
+            value: summary.total,
             label: AppStrings.myAssetsTotal,
             icon: Icons.inventory_2_outlined,
             color: AppColors.blueText,
@@ -66,7 +103,7 @@ class MyAssetsSummary extends StatelessWidget {
         AppGap.w8,
         Expanded(
           child: _SummaryTile(
-            value: active,
+            value: summary.active,
             label: AppStrings.myAssetsActive,
             icon: Icons.check_circle_outline,
             color: AppColors.greenText,
@@ -122,7 +159,10 @@ class _SummaryTile extends StatelessWidget {
             child: Icon(icon, size: 17, color: color),
           ),
           AppGap.h8,
-          Text('$value', style: AppTextStyles.pageTitle.copyWith(fontSize: 22, color: AppColors.dark)),
+          Text(
+            '$value',
+            style: AppTextStyles.pageTitle.copyWith(fontSize: 22, color: AppColors.dark),
+          ),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -145,7 +185,10 @@ class MyAssetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = assetTypeLook(asset.type);
-    final brandModel = [asset.brand, asset.model].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+    final brandModel = [
+      asset.brand,
+      asset.model,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
     final since = asset.assignedAt;
     final warrantyExpired = asset.isWarrantyExpired(DateTime.now());
     final radius = BorderRadius.circular(AppSizes.rowRadius);
@@ -154,7 +197,10 @@ class MyAssetCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSizes.gridSpacing),
       child: Material(
         color: AppColors.white,
-        shape: RoundedRectangleBorder(borderRadius: radius, side: const BorderSide(color: AppColors.border)),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: const BorderSide(color: AppColors.border),
+        ),
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,
@@ -166,10 +212,13 @@ class MyAssetCard extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(color: look.background, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(
+                    color: look.background,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Icon(look.icon, color: look.color, size: 24),
                 ),
-                const SizedBox(width: 12),
+                AppGap.w12,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,7 +242,12 @@ class MyAssetCard extends StatelessWidget {
                       Text('${asset.tag}  ·  ${asset.type}', style: AppTextStyles.taskMeta),
                       if (brandModel.isNotEmpty) ...[
                         AppGap.h4,
-                        Text(brandModel, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodyMuted),
+                        Text(
+                          brandModel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodyMuted,
+                        ),
                       ],
                       if (since != null || warrantyExpired) ...[
                         AppGap.h8,
@@ -245,8 +299,10 @@ class _Info extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 15, color: color),
-        const SizedBox(width: 4),
-        Flexible(child: Text(text, style: AppTextStyles.taskMeta.copyWith(color: color))),
+        AppGap.w4,
+        Flexible(
+          child: Text(text, style: AppTextStyles.taskMeta.copyWith(color: color)),
+        ),
       ],
     );
   }
@@ -274,9 +330,17 @@ class MyAssetsEmpty extends StatelessWidget {
             child: const Icon(Icons.inventory_2_outlined, size: 34, color: AppColors.primary),
           ),
           AppGap.h16,
-          const Text(AppStrings.noAssetsAssigned, textAlign: TextAlign.center, style: AppTextStyles.sectionTitle),
+          const Text(
+            AppStrings.noAssetsAssigned,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.sectionTitle,
+          ),
           AppGap.h8,
-          const Text(AppStrings.noAssetsAssignedHint, textAlign: TextAlign.center, style: AppTextStyles.bodyMuted),
+          const Text(
+            AppStrings.noAssetsAssignedHint,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMuted,
+          ),
         ],
       ),
     );
@@ -326,18 +390,20 @@ class MyAssetsSkeleton extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppSkeletonBox(width: 44, height: 44, radius: 12),
-                    SizedBox(width: 12),
+                    AppGap.w12,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Expanded(child: FractionallySizedBox(
-                                alignment: Alignment.centerLeft,
-                                widthFactor: 0.75,
-                                child: AppSkeletonBox(height: 14),
-                              )),
+                              Expanded(
+                                child: FractionallySizedBox(
+                                  alignment: Alignment.centerLeft,
+                                  widthFactor: 0.75,
+                                  child: AppSkeletonBox(height: 14),
+                                ),
+                              ),
                               AppGap.w8,
                               AppSkeletonBox(width: 52, height: 20, radius: 10),
                             ],

@@ -1,6 +1,6 @@
-import '../../domain/entities/attendance_record_entity.dart';
-import '../../domain/entities/attendance_summary_entity.dart';
-import '../../domain/entities/today_attendance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
 
 /// Source of attendance data.
 ///

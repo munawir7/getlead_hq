@@ -7,35 +7,64 @@ import 'package:getlead_hq/features/staff/data/models/attendance_month_model.dar
 import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
 
 Map<String, dynamic> _reply(int month, {int present = 23, List<Map<String, dynamic>>? records}) => {
-      'ok': true,
-      'month': month,
-      'year': 2026,
-      'month_label': 'October 2026',
-      'summary': {
-        'working_days': 22,
-        'present': present,
-        'half_day': 1,
-        'on_leave': 0,
-        'absent': 0,
-        'late_days': 0,
-        'total_hours': 0,
-      },
-      'records': records ??
-          [
-            {'date': '2026-10-31', 'day': 'Sat', 'status': 'present', 'check_in': null, 'check_out': null, 'late_minutes': 0, 'hours': null, 'remarks': null},
-            {'date': '2026-10-12', 'day': 'Mon', 'status': 'half_day', 'check_in': null, 'check_out': null, 'late_minutes': 0, 'hours': null, 'remarks': 'LATE ARRIVAL'},
-          ],
-    };
+  'ok': true,
+  'month': month,
+  'year': 2026,
+  'month_label': 'October 2026',
+  'summary': {
+    'working_days': 22,
+    'present': present,
+    'half_day': 1,
+    'on_leave': 0,
+    'absent': 0,
+    'late_days': 0,
+    'total_hours': 0,
+  },
+  'records':
+      records ??
+      [
+        {
+          'date': '2026-10-31',
+          'day': 'Sat',
+          'status': 'present',
+          'check_in': null,
+          'check_out': null,
+          'late_minutes': 0,
+          'hours': null,
+          'remarks': null,
+        },
+        {
+          'date': '2026-10-12',
+          'day': 'Mon',
+          'status': 'half_day',
+          'check_in': null,
+          'check_out': null,
+          'late_minutes': 0,
+          'hours': null,
+          'remarks': 'LATE ARRIVAL',
+        },
+      ],
+};
 
 /// Answers `/attendance/my` from [byMonth] and records every request.
 (Dio, List<RequestOptions>) _dio(Map<int, Map<String, dynamic>> byMonth) {
   final requests = <RequestOptions>[];
   final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-  dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-    requests.add(options);
-    final month = options.queryParameters['month'] as int;
-    handler.resolve(Response(requestOptions: options, statusCode: 200, data: byMonth[month] ?? _reply(month, present: 0, records: [])));
-  }));
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) {
+        requests.add(options);
+        final month = options.queryParameters['month'] as int;
+        handler.resolve(
+          Response(
+            requestOptions: options,
+            statusCode: 200,
+            data: byMonth[month] ?? _reply(month, present: 0, records: []),
+          ),
+        );
+      },
+    ),
+  );
   return (dio, requests);
 }
 
@@ -60,9 +89,20 @@ void main() {
     });
 
     test('check in / out times are read when the server sends them', () {
-      final m = AttendanceMonthModel.fromJson(_reply(10, records: [
-        {'date': '2026-10-05', 'status': 'present', 'check_in': '09:32:00', 'check_out': '18:05', 'remarks': ''},
-      ]));
+      final m = AttendanceMonthModel.fromJson(
+        _reply(
+          10,
+          records: [
+            {
+              'date': '2026-10-05',
+              'status': 'present',
+              'check_in': '09:32:00',
+              'check_out': '18:05',
+              'remarks': '',
+            },
+          ],
+        ),
+      );
       final r = m.records.single;
       expect(r.checkIn, DateTime(2026, 10, 5, 9, 32));
       expect(r.checkOut, DateTime(2026, 10, 5, 18, 5));
@@ -102,9 +142,12 @@ void main() {
 
     test("today comes from this month's records", () async {
       final (dio, _) = _dio({
-        11: _reply(11, records: [
-          {'date': '2026-11-30', 'status': 'present', 'check_in': '09:30', 'check_out': null},
-        ]),
+        11: _reply(
+          11,
+          records: [
+            {'date': '2026-11-30', 'status': 'present', 'check_in': '09:30', 'check_out': null},
+          ],
+        ),
       });
       final today = await AttendanceApiDatasource(dio, now: () => now).getToday();
 
@@ -128,17 +171,36 @@ void main() {
       var checkedIn = false;
       final requests = <RequestOptions>[];
       final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-      dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-        requests.add(options);
-        if (options.method == 'POST') {
-          checkedIn = true;
-          handler.resolve(Response(requestOptions: options, statusCode: 200, data: {'ok': true}));
-          return;
-        }
-        handler.resolve(Response(requestOptions: options, statusCode: 200, data: _reply(11, records: [
-          {'date': '2026-11-30', 'status': 'present', 'check_in': checkedIn ? '09:30' : null},
-        ])));
-      }));
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options);
+            if (options.method == 'POST') {
+              checkedIn = true;
+              handler.resolve(
+                Response(requestOptions: options, statusCode: 200, data: {'ok': true}),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: _reply(
+                  11,
+                  records: [
+                    {
+                      'date': '2026-11-30',
+                      'status': 'present',
+                      'check_in': checkedIn ? '09:30' : null,
+                    },
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
       final ds = AttendanceApiDatasource(dio, now: () => now);
 
       expect((await ds.getToday()).checkIn, isNull);
@@ -151,17 +213,27 @@ void main() {
     test('check out: the times come from the reply, no second request', () async {
       final requests = <RequestOptions>[];
       final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-      dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-        requests.add(options);
-        handler.resolve(Response(requestOptions: options, statusCode: 200, data: {
-          'ok': true,
-          'message': 'Checked out successfully',
-          'date': '2026-11-30',
-          'check_in': '09:35',
-          'check_out': '16:49',
-          'hours': 7.25,
-        }));
-      }));
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options);
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: {
+                  'ok': true,
+                  'message': 'Checked out successfully',
+                  'date': '2026-11-30',
+                  'check_in': '09:35',
+                  'check_out': '16:49',
+                  'hours': 7.25,
+                },
+              ),
+            );
+          },
+        ),
+      );
 
       final today = await AttendanceApiDatasource(dio, now: () => now).checkOut();
 
@@ -189,7 +261,10 @@ void main() {
 
     test('a reply without times is read again from /attendance/my', () {
       expect(AttendanceMonthModel.todayFromMarkReply({'ok': true}), isNull);
-      expect(AttendanceMonthModel.todayFromMarkReply({'date': '2026-11-30', 'check_in': null}), isNull);
+      expect(
+        AttendanceMonthModel.todayFromMarkReply({'date': '2026-11-30', 'check_in': null}),
+        isNull,
+      );
       expect(AttendanceMonthModel.todayFromMarkReply('<html>'), isNull);
     });
 
@@ -200,12 +275,26 @@ void main() {
       test('$name refused: the server reason is shown', () async {
         final requests = <RequestOptions>[];
         final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-        dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-          requests.add(options);
-          final response = Response(requestOptions: options, statusCode: 200, data: {'ok': false, 'error': error});
-          // Like the app interceptor: {"ok": false} becomes an error.
-          handler.reject(DioException(requestOptions: options, response: response, type: DioExceptionType.badResponse));
-        }));
+        dio.interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              requests.add(options);
+              final response = Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: {'ok': false, 'error': error},
+              );
+              // Like the app interceptor: {"ok": false} becomes an error.
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  response: response,
+                  type: DioExceptionType.badResponse,
+                ),
+              );
+            },
+          ),
+        );
         final ds = AttendanceApiDatasource(dio, now: () => now);
 
         await expectLater(

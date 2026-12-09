@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_card.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/widgets/app_card.dart';
 
 /// Rounded square with a tinted background and an icon.
 class IconChip extends StatelessWidget {
@@ -186,12 +186,7 @@ class StaffQuickAction extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
 
-  const StaffQuickAction({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const StaffQuickAction({super.key, required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -214,13 +209,10 @@ class StaffQuickAction extends StatelessWidget {
               Container(
                 width: _iconCircle,
                 height: _iconCircle,
-                decoration: const BoxDecoration(
-                  color: AppColors.overdueBg,
-                  shape: BoxShape.circle,
-                ),
+                decoration: const BoxDecoration(color: AppColors.overdueBg, shape: BoxShape.circle),
                 child: Icon(icon, size: 19, color: AppColors.primary),
               ),
-              const SizedBox(height: 8),
+              AppGap.h8,
               // One line; shrinks a little only if it does not fit, so the
               // whole label is always readable (never cut with "...").
               FittedBox(

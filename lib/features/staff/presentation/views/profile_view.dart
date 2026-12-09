@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/core/utils/name_helper.dart';
+import 'package:getlead_hq/core/widgets/app_button.dart';
+import 'package:getlead_hq/core/widgets/app_card.dart';
+import 'package:getlead_hq/core/widgets/app_error_view.dart';
+import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
+import 'package:getlead_hq/features/auth/presentation/confirm_logout.dart';
+import 'package:getlead_hq/features/staff/domain/entities/staff_profile_entity.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/staff_profile_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/change_pin_dialog.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_skeletons.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_tiles.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../../core/utils/name_helper.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/app_two_column_grid.dart';
-import '../../domain/entities/staff_profile_entity.dart';
-import '../providers/staff_profile_provider.dart';
-import '../widgets/change_pin_dialog.dart';
-import '../widgets/staff_skeletons.dart';
-import '../widgets/staff_tiles.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
@@ -105,13 +105,23 @@ class ProfileView extends StatelessWidget {
             ],
           ),
         ),
+        AppGap.h16,
+        // Easy to find (the top-bar avatar does the same).
+        SizedBox(
+          width: double.infinity,
+          child: AppSecondaryButton(
+            label: AppStrings.logout,
+            leadingIcon: Icons.logout_rounded,
+            onPressed: () => confirmLogout(context),
+          ),
+        ),
       ],
     );
   }
 }
 
-/// "15 January 2020", or '' (shown as "Not available").
-String _date(DateTime? date) => date == null ? '' : formatLongDate(date);
+/// "01 Oct 2026" like the web profile, or '' (shown as "Not available").
+String _date(DateTime? date) => date == null ? '' : formatMediumDate(date);
 
 class _ProfileHeaderCard extends StatelessWidget {
   final StaffProfileEntity profile;
@@ -183,7 +193,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: AppSecondaryButton(
-                    label: AppStrings.changePassword,
+                    label: AppStrings.changePin,
                     leadingIcon: Icons.lock_outline,
                     onPressed: () => showChangePinDialog(context),
                   ),

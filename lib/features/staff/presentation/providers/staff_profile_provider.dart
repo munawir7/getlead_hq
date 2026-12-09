@@ -1,10 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
-
-import '../../domain/entities/staff_profile_entity.dart';
-import '../../domain/usecases/change_pin_usecase.dart';
-import '../../domain/usecases/get_my_profile_usecase.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
+import 'package:getlead_hq/features/staff/domain/entities/staff_profile_entity.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/change_pin_usecase.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/get_my_profile_usecase.dart';
 
 class StaffProfileProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetMyProfileUseCase _getMyProfile;

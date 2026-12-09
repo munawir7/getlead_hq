@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_two_column_grid.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/widgets/app_skeleton.dart';
+import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
 
 /// Staff Section while loading. Each view has a skeleton in its own shape,
 /// so the page does not jump when the data arrives.
@@ -20,28 +20,28 @@ class StaffSkeleton extends StatelessWidget {
       StaffSkeletonLayout.dashboard => [const _StatGrid(), AppGap.h16, const _ChartCard()],
       // Today's check-in card, the month numbers, then the history list.
       StaffSkeletonLayout.attendance => [
-          const _TodayCard(),
-          AppGap.h16,
-          const _StatGrid(),
-          AppGap.h16,
-          const _ListCard(rows: 3),
-        ],
+        const _TodayCard(),
+        AppGap.h16,
+        const _StatGrid(),
+        AppGap.h16,
+        const _ListCard(rows: 3),
+      ],
       // Apply button, the balance cards, then my requests.
       StaffSkeletonLayout.leave => [
-          const AppSkeletonBox(height: AppSizes.buttonHeight, radius: AppSizes.rowRadius),
-          AppGap.h16,
-          const _StatGrid(),
-          AppGap.h16,
-          const _ListCard(rows: 3),
-        ],
+        const AppSkeletonBox(height: AppSizes.buttonHeight, radius: AppSizes.rowRadius),
+        AppGap.h16,
+        const _StatGrid(),
+        AppGap.h16,
+        const _ListCard(rows: 3),
+      ],
       // Photo and name, then the information sections.
       StaffSkeletonLayout.profile => [
-          const _ProfileHeader(),
-          AppGap.h16,
-          const _ListCard(rows: 2),
-          AppGap.h16,
-          const _ListCard(rows: 3),
-        ],
+        const _ProfileHeader(),
+        AppGap.h16,
+        const _ListCard(rows: 2),
+        AppGap.h16,
+        const _ListCard(rows: 3),
+      ],
     };
 
     return AppShimmer(
@@ -94,8 +94,13 @@ class _ChartCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 for (final bar in _bars) ...[
-                  Expanded(child: FractionallySizedBox(heightFactor: bar, child: const AppSkeletonBox(radius: 4))),
-                  if (bar != _bars.last) const SizedBox(width: 10),
+                  Expanded(
+                    child: FractionallySizedBox(
+                      heightFactor: bar,
+                      child: const AppSkeletonBox(radius: 4),
+                    ),
+                  ),
+                  if (bar != _bars.last) AppGap.w10,
                 ],
               ],
             ),
@@ -138,10 +143,7 @@ class _ListCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const AppSkeletonBox(width: 130, height: 14),
-          for (var i = 0; i < rows; i++) ...[
-            AppGap.h16,
-            const AppSkeletonListTile(),
-          ],
+          for (var i = 0; i < rows; i++) ...[AppGap.h16, const AppSkeletonListTile()],
         ],
       ),
     );

@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_config.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/widgets/app_sample_data_banner.dart';
+import 'package:getlead_hq/features/home/presentation/home_tab_reselect.dart';
+import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/attendance_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/staff_dashboard_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/providers/staff_profile_provider.dart';
+import 'package:getlead_hq/features/staff/presentation/views/attendance_view.dart';
+import 'package:getlead_hq/features/staff/presentation/views/dashboard_view.dart';
+import 'package:getlead_hq/features/staff/presentation/views/leave_view.dart';
+import 'package:getlead_hq/features/staff/presentation/views/profile_view.dart';
+import 'package:getlead_hq/features/staff/presentation/widgets/staff_section_tabs.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../home/presentation/home_tab_reselect.dart';
-import '../../../home/presentation/providers/home_provider.dart';
-import '../../../../core/constants/app_config.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_sample_data_banner.dart';
-import '../providers/attendance_provider.dart';
-import '../providers/leave_provider.dart';
-import '../providers/staff_dashboard_provider.dart';
-import '../views/attendance_view.dart';
-import '../views/dashboard_view.dart';
-import '../providers/staff_profile_provider.dart';
-import '../views/leave_view.dart';
-import '../views/profile_view.dart';
-import '../widgets/staff_section_tabs.dart';
 
 /// HR Staff Section: Dashboard, Attendance, Leave and Profile.
 class StaffPage extends StatefulWidget {

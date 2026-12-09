@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 abstract final class AppColors {
   static const Color primary = Color(0xFFD32F2F);
-  static const Color primaryDark = Color(0xFFB91C1C);  static const Color dark = Color(0xFF0F172A);
+  static const Color primaryDark = Color(0xFFB91C1C);
+  static const Color dark = Color(0xFF0F172A);
   static const Color darkDisabled = Color(0xB30F172A);
   static const Color textMuted = Color(0xFF64748B);
   static const Color fieldFill = Color(0xFFF8FAFC);
@@ -86,9 +87,4 @@ abstract final class AppColors {
 
   // Assets
   static const Color amber = Color(0xFFF59E0B);
-
-
-
-      
-    
 }

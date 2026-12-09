@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/network/connectivity_provider.dart';
 import 'package:getlead_hq/core/security/secure_screen.dart';
@@ -19,6 +17,7 @@ import 'package:getlead_hq/features/staff/domain/entities/attendance_record_enti
 import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
 import 'package:getlead_hq/features/staff/domain/repositories/attendance_repository.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
+import 'package:provider/provider.dart';
 
 // ---------- Daily report reminder ----------
 
@@ -94,7 +93,6 @@ const _report = DailyReportEntity(
 }
 
 void main() {
-
   group('daily report reminder', () {
     test('checked in, no report yet: reminder at 6:15 PM', () async {
       final r = _reminder(_today(checkIn: DateTime(2026, 12, 2, 9, 30)));
@@ -123,13 +121,19 @@ void main() {
     });
 
     test('after 6:15 PM nothing is scheduled', () async {
-      final r = _reminder(_today(checkIn: DateTime(2026, 12, 2, 9)), now: DateTime(2026, 12, 2, 18, 20));
+      final r = _reminder(
+        _today(checkIn: DateTime(2026, 12, 2, 9)),
+        now: DateTime(2026, 12, 2, 18, 20),
+      );
       expect(await r.sync(), ReminderState.tooLate);
       expect(r.scheduler.scheduledAt, isNull);
     });
 
     test('the notice says the portal closes at 6:30 PM', () {
-      expect(AppStrings.reportReminderBody, contains('The portal will not accept submissions after 6:30 PM.'));
+      expect(
+        AppStrings.reportReminderBody,
+        contains('The portal will not accept submissions after 6:30 PM.'),
+      );
     });
 
     test('the controller never throws (e.g. offline) and cancels at session end', () async {
@@ -148,10 +152,14 @@ void main() {
       addTearDown(changes.close);
       final connectivity = ConnectivityProvider(changes: changes.stream, check: () async => true);
 
-      await tester.pumpWidget(ChangeNotifierProvider.value(
-        value: connectivity,
-        child: const MaterialApp(home: AppOfflineBanner(child: Scaffold(body: Text('Page')))),
-      ));
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: connectivity,
+          child: const MaterialApp(
+            home: AppOfflineBanner(child: Scaffold(body: Text('Page'))),
+          ),
+        ),
+      );
       expect(find.text(AppStrings.offlineBanner), findsNothing);
 
       changes.add(false);
@@ -190,13 +198,19 @@ void main() {
           return null;
         },
       );
-      addTearDown(() => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(const MethodChannel('getlead_hq/secure_screen'), null));
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('getlead_hq/secure_screen'),
+          null,
+        ),
+      );
 
       // A secure page with a secure popup on top.
-      await tester.pumpWidget(const MaterialApp(
-        home: SecureScreen(child: SecureScreen(child: Text('PIN'))),
-      ));
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: SecureScreen(child: SecureScreen(child: Text('PIN'))),
+        ),
+      );
       expect(calls, ['enable']);
       expect(SecureScreen.openCount, 2);
 

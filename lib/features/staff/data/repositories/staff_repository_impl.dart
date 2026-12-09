@@ -1,8 +1,8 @@
-import '../../domain/entities/leave_balance_entity.dart';
-import '../../domain/entities/leave_request_entity.dart';
-import '../../domain/entities/staff_profile_entity.dart';
-import '../../domain/repositories/staff_repository.dart';
-import '../datasources/staff_datasource.dart';
+import 'package:getlead_hq/features/staff/data/datasources/staff_datasource.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_balance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/staff_profile_entity.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/staff_repository.dart';
 
 class StaffRepositoryImpl implements StaffRepository {
   final StaffDatasource datasource;
@@ -13,8 +13,7 @@ class StaffRepositoryImpl implements StaffRepository {
   Future<StaffProfileEntity> getMyProfile() => datasource.getMyProfile();
 
   @override
-  Future<List<LeaveBalanceEntity>> getLeaveBalances() =>
-      datasource.getLeaveBalances();
+  Future<List<LeaveBalanceEntity>> getLeaveBalances() => datasource.getLeaveBalances();
 
   @override
   Future<List<LeaveRequestEntity>> getLeaveRequests() async {

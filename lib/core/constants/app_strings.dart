@@ -11,11 +11,11 @@ abstract final class AppStrings {
   static const String company = 'Getlead Analytics Pvt Ltd';
   static const String companyTag = "Your team's command center";
 
-
   static const String ok = 'OK';
   static const String cancel = 'Cancel';
-  static const String logout = 'Logout';
-  static const String logoutConfirm = 'Are you sure you want to logout?';
+  static const String logout = 'Log out';
+  static const String accountMenuTooltip = 'Your account (log out)';
+  static const String logoutConfirm = 'Are you sure you want to log out?';
   static const String loginFailed = 'Login failed';
   static const String errorTitle = 'Something went wrong';
   static const String unknowError = 'Unexpected error. Please try again.';
@@ -26,15 +26,17 @@ abstract final class AppStrings {
   static const String notFound = 'This item was not found. It may have been removed.';
   static const String checkDetails = 'Please check the details and try again.';
   static const String tooManyRequests = 'Too many attempts. Please wait a moment and try again.';
-  static const String insecureConnection = 'Secure connection failed. Please check your network and try again.';
-  static const String somethingWentWrong = 'Something went wrong on this screen. Please go back and try again.';
+  static const String insecureConnection =
+      'Secure connection failed. Please check your network and try again.';
+  static const String somethingWentWrong =
+      'Something went wrong on this screen. Please go back and try again.';
   static const String storageError = 'Could not save your login on this phone. Please try again.';
   static const String sessionExpired = 'Your session has expired. Please sign in again.';
   static const String invalidCredentials = 'Invalid mobile number or PIN.';
 
-
   static const String retry = 'Retry';
   static const String myTasks = 'My Tasks';
+  static const String myTasksTitle = 'My tasks'; // page title, as on the web
   static const String addTask = 'Add task';
   static String taskCount(int count) => '$count ${count == 1 ? 'task' : 'tasks'}';
   static const String back = 'Back';
@@ -50,6 +52,10 @@ abstract final class AppStrings {
   static const String recentReports = 'Recent Reports';
   static const String noRecentReports = 'No reports in the last 7 days.';
   static const String newReport = 'New report';
+  static const String discardReportTitle = 'Discard this report?';
+  static const String discardReportBody = 'Your answers have not been submitted and will be lost.';
+  static const String discard = 'Discard';
+  static const String keepEditing = 'Keep editing';
   static const String viewReport = 'Daily Report';
   static const String notAdded = 'Not added';
   static String submittedAt(String time) => 'Submitted at $time';
@@ -63,8 +69,7 @@ abstract final class AppStrings {
   static const String hrManagement = 'HR MANAGEMENT';
   static const String staffSection = 'Staff Section';
   static const String staffSubtitle = 'Your personal attendance, leave and activity overview';
-  static const String sampleDataBanner =
-      'Profile shows sample data until its API is connected.';
+  static const String sampleDataBanner = 'Profile shows sample data until its API is connected.';
   static const String dashboard = 'Dashboard';
   static const String attendance = 'Attendance';
   static const String leave = 'Leave';
@@ -82,8 +87,8 @@ abstract final class AppStrings {
   static const String dateOfJoining = 'Date of Joining';
   static const String notAvailable = '—';
 
-  // Change Password (= change login PIN, like the web)
-  static const String changePassword = 'Change Password';
+  // Change PIN (the web calls it "Change Password")
+  static const String changePin = 'Change PIN';
   static const String newPinLabel = 'New PIN (4 digits)';
   static const String confirmPinLabel = 'Confirm New PIN';
   static const String pinHelp = 'Your login PIN must be exactly 4 digits.';
@@ -93,6 +98,92 @@ abstract final class AppStrings {
   static const String pinMustBeFourDigits = 'Your login PIN must be exactly 4 digits.';
   static const String pinsDoNotMatch = 'The two PINs do not match.';
   static const String pinUpdateFailed = 'Could not update the PIN. Please try again.';
+
+  // Bottom navigation
+  static const String staffTab = 'Staff';
+
+  // Common
+  static const String loading = 'Loading';
+  static const String search = 'Search';
+  static const String clearSearch = 'Clear search';
+  static const String status = 'Status';
+  static const String priority = 'Priority';
+  static const String category = 'Category';
+  static const String description = 'Description';
+  static const List<String> weekdaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  // Task status names (board columns, filters, dropdowns)
+  static const String statusPending = 'Pending';
+  static const String statusInProgress = 'In progress';
+
+  /// The status pill on a task card / details spells it like the web pill.
+  static const String statusInProgressBadge = 'In Progress';
+  static const String statusBlocked = 'Blocked';
+  static const String statusDone = 'Done';
+
+  // Task priority names
+  static const String priorityUrgent = 'Urgent';
+  static const String priorityHigh = 'High';
+  static const String priorityNormal = 'Normal';
+  static const String priorityLow = 'Low';
+
+  // Task categories
+  static const String categorySales = 'Sales';
+  static const String categoryDevelopment = 'Development';
+  static const String categorySupport = 'Support';
+  static const String categoryHr = 'HR';
+  static const String categoryFinance = 'Finance';
+  static const String categoryOperations = 'Operations';
+  static const String categoryOther = 'Other';
+
+  // My Tasks page
+  static const String searchTasks = 'Search tasks...';
+  static const String overdueTile = 'OVERDUE';
+  static const String overdueCaption = 'Past due · clear these first';
+  static const String dueTodayTile = 'DUE TODAY';
+  static const String dueTodayCaption = 'Closing today';
+  static const String inProgressTile = 'IN PROGRESS';
+  static const String inProgressCaption = 'Actively being worked';
+  static const String completedTile = 'COMPLETED';
+  static const String completedCaption = 'Marked done';
+
+  // Create task
+  static const String createTaskTitle = 'Create task';
+  static const String createTaskButton = 'Create task';
+  static const String taskTitleLabel = 'Title *';
+  static const String taskTitleHint = 'What needs to be done?';
+  static const String taskTitleRequired = 'Title is required';
+  static const String taskDescriptionHint = 'Optional details...';
+  static const String dueDate = 'Due Date';
+  static const String taskCreated = 'Task created';
+  static const String taskCreateFailed = 'Could not create task. Please try again.';
+
+  // Task details
+  static const String taskDetails = 'Task details';
+  static const String overdue = 'Overdue';
+  static const String markAsComplete = 'Mark as done';
+  static const String details = 'Details';
+  static const String dueDateLabel = 'Due date';
+  static const String noDueDate = 'No due date';
+  static const String createdByLabel = 'Created by';
+  static const String createdOnLabel = 'Created on';
+  static const String updateTask = 'Update task';
+  static const String dueTodayNote = 'Due today';
+  static String overdueBy(int days) => 'Overdue by ${dayCount(days)}';
+
+  // Task history sentences ("<name> changed status to Done")
+  static String historyStatus(String status) => 'changed status to $status';
+  static String historyPriority(String priority) => 'changed priority to $priority';
+  static const String historyCreated = 'created the task';
+  static const String historyCommented = 'added a comment';
+
+  // Task comments
+  static String commentCount(int count) => 'Comments ($count)';
+  static const String noCommentsYet = 'No comments yet';
+  static const String addCommentHint = 'Add a comment...';
+  static const String post = 'Post';
+  static const String commentPosted = 'Comment posted';
+  static const String commentPostFailed = 'Could not post comment. Please try again.';
 
   // Task details update message
   static const String taskUpdated = 'Task updated';
@@ -113,13 +204,15 @@ abstract final class AppStrings {
   static const String show = 'Show';
   static const String previous = 'Previous';
   static const String nextPage = 'Next';
-  static const String noLeaveRequests = 'No data available in table';
+  static const String noLeaveRequests = "You haven't applied for leave yet";
 
   // Cancel leave (same texts as the web popup)
   static const String keep = 'Keep';
   static const String cancelLeaveTitle = 'Cancel Leave Request';
   static const String cancelRequest = 'Cancel Request';
   static const String cannotBeUndone = 'This cannot be undone.';
+  static const String cancelLeaveConfirmStart = 'Are you sure you want to cancel this ';
+  static const String cancelLeaveConfirmEnd = ' request? $cannotBeUndone';
   static const String leaveCancelled = 'Leave request cancelled';
   static const String onlyPendingCanBeCancelled = 'Only a pending leave request can be cancelled.';
   static const String noMatchingRequests = 'No matching records found';
@@ -135,6 +228,7 @@ abstract final class AppStrings {
   static const String fromDateRequired = 'Please select the from date';
   static const String toDateRequired = 'Please select the to date';
   static const String toBeforeFrom = 'To date cannot be before from date';
+
   /// "Showing 1 to 10 of 23 entries" (web table wording).
   static String showingEntries(int from, int to, int total) =>
       'Showing $from to $to of $total entries';
@@ -177,7 +271,7 @@ abstract final class AppStrings {
   static const String pendingRequests = 'Pending Requests';
   static const String quickActions = 'Quick Actions';
   static const String markAttendance = 'Mark Attendance';
-  static const String viewReports = 'View Reports';
+  static const String viewAttendance = 'View Attendance';
   static const String workingHours = 'Working Hours';
   static const String hoursAxis = 'Hours';
   static const String leaveDaysAxis = 'Leave Days';
@@ -226,7 +320,6 @@ abstract final class AppStrings {
   static String everyDays(int days) => '$days days';
   static String oldAge(String age) => '$age old';
 
-
   static const String mobileRequired = 'Mobile number is required';
   static const String mobileInvalid = 'Enter a valid 10-digit mobile number';
   static const String pinRequired = 'PIN is required';
@@ -244,8 +337,15 @@ abstract final class AppStrings {
 
   // Daily report reminder (notification)
   static const String reportReminderTitle = 'Daily report pending';
-  static const String reportReminderBody = "You checked in today but haven't submitted your daily report yet.\n"
+  static const String reportReminderBody =
+      "You checked in today but haven't submitted your daily report yet.\n"
       'The portal will not accept submissions after 6:30 PM.';
+
+  // Daily report date window (last 7 days)
+  static const String reportDateWindowHint = 'Select a date (last 7 days)';
+  static const String reportDateOutOfWindow =
+      'Reports can only be submitted for the last 7 days. The date was reset to today.';
+
   static const String reportReminderChannel = 'Daily report reminder';
   static const String reportReminderChannelDescription =
       'Reminds you to submit your daily report on days you checked in.';
@@ -254,5 +354,11 @@ abstract final class AppStrings {
   static String searchResultCount(int count, String query) =>
       count == 1 ? '1 task matches "$query"' : '$count tasks match "$query"';
   static String noSearchResults(String query) => 'No tasks match "$query"';
+  static const String noTasksYet = 'No tasks yet';
+  static const String noTasksYetHint =
+      'Tasks assigned to you will show here. You can also add one yourself.';
   static const String noSearchResultsHint = 'Check the spelling or try another word.';
+
+  // Task filter results ("Showing 3 of 12 tasks")
+  static String filterResultCount(int shown, int total) => 'Showing $shown of ${taskCount(total)}';
 }

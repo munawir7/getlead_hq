@@ -1,7 +1,7 @@
-import '../../../../core/utils/time_helper.dart';
-import '../../domain/entities/attendance_record_entity.dart';
-import '../../domain/entities/attendance_summary_entity.dart';
-import '../../domain/entities/today_attendance_entity.dart';
+import 'package:getlead_hq/core/utils/time_helper.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
 
 /// One month from `GET /api/attendance/my?month=10&year=2026`:
 ///
@@ -79,11 +79,11 @@ class AttendanceMonthModel {
   }
 
   static AttendanceStatus _status(String? value) => switch (value?.toLowerCase()) {
-        'absent' => AttendanceStatus.absent,
-        'half_day' || 'halfday' || 'half day' => AttendanceStatus.halfDay,
-        'leave' || 'on_leave' => AttendanceStatus.leave,
-        _ => AttendanceStatus.present,
-      };
+    'absent' => AttendanceStatus.absent,
+    'half_day' || 'halfday' || 'half day' => AttendanceStatus.halfDay,
+    'leave' || 'on_leave' => AttendanceStatus.leave,
+    _ => AttendanceStatus.present,
+  };
 
   /// Check in / out: always null so far. Accepts "09:30", "09:30:00" (on
   /// [date], server time = phone time in India) or a full date-time.

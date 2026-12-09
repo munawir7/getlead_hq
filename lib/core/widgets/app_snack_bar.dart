@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
-import '../constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
 
 /// Green success / red error message used across the app.
 ///
@@ -197,14 +197,19 @@ class _TopMessageState extends State<_TopMessage> with SingleTickerProviderState
                                     Container(
                                       width: _iconCircle,
                                       height: _iconCircle,
-                                      decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+                                      decoration: BoxDecoration(
+                                        color: tint,
+                                        shape: BoxShape.circle,
+                                      ),
                                       child: Icon(
-                                        widget.isError ? Icons.error_outline_rounded : Icons.check_rounded,
+                                        widget.isError
+                                            ? Icons.error_outline_rounded
+                                            : Icons.check_rounded,
                                         size: 20,
                                         color: accent,
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
+                                    AppGap.w12,
                                     Expanded(
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
@@ -219,15 +224,19 @@ class _TopMessageState extends State<_TopMessage> with SingleTickerProviderState
                                                 color: AppColors.dark,
                                               ),
                                             ),
-                                            const SizedBox(height: 2),
+                                            AppGap.h2,
                                           ],
                                           Text(
                                             widget.message,
                                             style: TextStyle(
                                               fontSize: 13,
                                               height: 1.35,
-                                              fontWeight: title == null ? FontWeight.w600 : FontWeight.w400,
-                                              color: title == null ? AppColors.dark : AppColors.textMuted,
+                                              fontWeight: title == null
+                                                  ? FontWeight.w600
+                                                  : FontWeight.w400,
+                                              color: title == null
+                                                  ? AppColors.dark
+                                                  : AppColors.textMuted,
                                             ),
                                           ),
                                         ],
@@ -237,7 +246,11 @@ class _TopMessageState extends State<_TopMessage> with SingleTickerProviderState
                                       onPressed: _close,
                                       tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                                       visualDensity: VisualDensity.compact,
-                                      icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                                      icon: const Icon(
+                                        Icons.close_rounded,
+                                        size: 18,
+                                        color: AppColors.textMuted,
+                                      ),
                                     ),
                                   ],
                                 ),

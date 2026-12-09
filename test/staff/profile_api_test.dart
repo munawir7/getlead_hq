@@ -70,13 +70,20 @@ void main() {
   test('GET /profile', () async {
     final requests = <RequestOptions>[];
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-      requests.add(options);
-      handler.resolve(Response(requestOptions: options, statusCode: 200, data: _reply));
-    }));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          requests.add(options);
+          handler.resolve(Response(requestOptions: options, statusCode: 200, data: _reply));
+        },
+      ),
+    );
     const storage = TokenStorage(FlutterSecureStorage());
 
-    final profile = await StaffApiDatasource(dio, fallback: StaffSampleDatasource(storage)).getMyProfile();
+    final profile = await StaffApiDatasource(
+      dio,
+      fallback: StaffSampleDatasource(storage),
+    ).getMyProfile();
 
     expect(requests.single.path, '/profile');
     expect(profile.employeeId, 'GL999');

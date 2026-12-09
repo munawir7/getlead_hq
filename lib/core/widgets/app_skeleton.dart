@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../constants/app_colors.dart';
-import '../constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
 
 /// Skeleton loading: grey placeholder shapes in the layout of the real
 /// content, with a soft light sweeping across them.
@@ -48,7 +48,7 @@ class _AppShimmerState extends State<AppShimmer> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Loading',
+      label: AppStrings.loading,
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: _controller,
@@ -61,7 +61,11 @@ class _AppShimmerState extends State<AppShimmer> with SingleTickerProviderStateM
               shaderCallback: (bounds) => LinearGradient(
                 begin: Alignment(shift - 1, 0),
                 end: Alignment(shift + 1, 0),
-                colors: const [AppColors.skeletonBase, AppColors.skeletonHighlight, AppColors.skeletonBase],
+                colors: const [
+                  AppColors.skeletonBase,
+                  AppColors.skeletonHighlight,
+                  AppColors.skeletonBase,
+                ],
                 stops: const [0.25, 0.5, 0.75],
               ).createShader(bounds),
               child: child,
@@ -155,13 +159,13 @@ class AppSkeletonListTile extends StatelessWidget {
           AppSkeletonCircle(size: leadingSize)
         else
           AppSkeletonBox(width: leadingSize, height: leadingSize, radius: 10),
-        const SizedBox(width: 12),
+        AppGap.w12,
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FractionallySizedBox(widthFactor: 0.7, child: AppSkeletonBox(height: 14)),
-              SizedBox(height: 8),
+              AppGap.h8,
               FractionallySizedBox(widthFactor: 0.45, child: AppSkeletonBox(height: 10)),
             ],
           ),
@@ -191,7 +195,7 @@ class AppListSkeleton extends StatelessWidget {
                 child: Column(
                   children: [
                     for (var r = 0; r < rows; r++) ...[
-                      if (r > 0) const SizedBox(height: 14),
+                      if (r > 0) AppGap.h14,
                       const AppSkeletonListTile(),
                     ],
                   ],

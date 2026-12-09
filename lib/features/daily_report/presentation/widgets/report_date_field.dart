@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/date_helper.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/theme/app_theme.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
 
 /// Read-only date field that opens a date picker on tap.
 class ReportDateField extends StatelessWidget {
@@ -28,9 +28,7 @@ class ReportDateField extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Row(
             children: [
-              Expanded(
-                child: Text(formatDisplayDate(date), style: AppTextStyles.input),
-              ),
+              Expanded(child: Text(formatDisplayDate(date), style: AppTextStyles.input)),
               const Icon(
                 Icons.calendar_month_outlined,
                 color: AppColors.textMuted,

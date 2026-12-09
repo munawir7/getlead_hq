@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
-
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/features/staff/data/datasources/attendance_sample_datasource.dart';
@@ -9,6 +7,7 @@ import 'package:getlead_hq/features/staff/domain/entities/attendance_record_enti
 import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
 import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
 import 'package:getlead_hq/features/staff/presentation/providers/attendance_provider.dart';
+import 'package:intl/intl.dart';
 
 import 'staff_test_helpers.dart';
 
@@ -31,7 +30,9 @@ void main() {
       final state = TodayAttendanceEntity(date: today, checkIn: today, checkOut: null);
       expect(
         () => CheckInUseCase(repository)(state),
-        throwsA(isA<AppException>().having((e) => e.message, 'message', AppStrings.alreadyCheckedIn)),
+        throwsA(
+          isA<AppException>().having((e) => e.message, 'message', AppStrings.alreadyCheckedIn),
+        ),
       );
     });
 
@@ -47,7 +48,9 @@ void main() {
       final state = TodayAttendanceEntity(date: today, checkIn: today, checkOut: today);
       expect(
         () => CheckOutUseCase(repository)(state),
-        throwsA(isA<AppException>().having((e) => e.message, 'message', AppStrings.alreadyCheckedOut)),
+        throwsA(
+          isA<AppException>().having((e) => e.message, 'message', AppStrings.alreadyCheckedOut),
+        ),
       );
     });
   });

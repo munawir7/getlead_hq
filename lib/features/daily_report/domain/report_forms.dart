@@ -1,4 +1,4 @@
-import 'entities/report_step.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/report_step.dart';
 
 /// The daily report questions for each role, copied from the web's `STEPS`
 /// so a report from the app is saved with the same `report_data` keys.
@@ -13,17 +13,28 @@ abstract final class ReportForms {
   static ReportInput _whole(String key, String label) =>
       ReportInput(key, ReportInputKind.whole, label: label);
 
-  static ReportInput _money(String key) => ReportInput(key, ReportInputKind.decimal, label: _amount);
+  static ReportInput _money(String key) =>
+      ReportInput(key, ReportInputKind.decimal, label: _amount);
 
   static final Map<String, List<ReportStep>> byRole = {
     'sales_rep': [
       ReportStep.number('calls_made', '📞', 'How many calls did you make today?'),
       ReportStep.number('calls_connected', '📱', 'How many calls connected?'),
-      ReportStep.pair('demos', '🎯', 'Demos scheduled / completed?',
-          _whole('demos_scheduled', 'Scheduled'), _whole('demos_completed', 'Completed')),
+      ReportStep.pair(
+        'demos',
+        '🎯',
+        'Demos scheduled / completed?',
+        _whole('demos_scheduled', 'Scheduled'),
+        _whole('demos_completed', 'Completed'),
+      ),
       ReportStep.number('trials', '🆕', 'Trials activated today?'),
-      ReportStep.pair('payments', '💰', 'Payments closed? Total amount?',
-          _whole('payments_closed', _count), _money('payments_amount')),
+      ReportStep.pair(
+        'payments',
+        '💰',
+        'Payments closed? Total amount?',
+        _whole('payments_closed', _count),
+        _money('payments_amount'),
+      ),
       ReportStep.number('onboarding_done', '🚀', 'How Many Onboarding Done?'),
       ReportStep.text('hot_leads', '🔥', 'Any hot leads to follow up?', optional: true),
       ReportStep.text('notes', '📝', 'Any blockers or notes?', optional: true),
@@ -42,13 +53,28 @@ abstract final class ReportForms {
     'support': [
       ReportStep.number('tickets_handled', '🎫', 'Tickets handled today?'),
       ReportStep.number('tickets_resolved', '✅', 'Tickets resolved?'),
-      ReportStep.number('avg_response_time', '⏱️', 'Average response time (minutes)?', decimal: true),
-      ReportStep.pair('escalations', '⚠️', 'Any escalations?', _whole('escalation_count', _count),
-          const ReportInput('escalation_details', ReportInputKind.longText, label: 'Details')),
+      ReportStep.number(
+        'avg_response_time',
+        '⏱️',
+        'Average response time (minutes)?',
+        decimal: true,
+      ),
+      ReportStep.pair(
+        'escalations',
+        '⚠️',
+        'Any escalations?',
+        _whole('escalation_count', _count),
+        const ReportInput('escalation_details', ReportInputKind.longText, label: 'Details'),
+      ),
       ReportStep.text('notes', '📝', 'Notes?', optional: true),
     ],
     'hr': [
-      ReportStep.text('attendance', '👥', 'Attendance summary?', hint: 'Present / Absent / On Leave'),
+      ReportStep.text(
+        'attendance',
+        '👥',
+        'Attendance summary?',
+        hint: 'Present / Absent / On Leave',
+      ),
       ReportStep.number('leave_requests', '📋', 'Leave requests processed?'),
       ReportStep.number('interviews', '🤝', 'Interviews conducted?'),
       ReportStep.text('issues', '⚠️', 'Issues or grievances?', optional: true),
@@ -56,12 +82,27 @@ abstract final class ReportForms {
     ],
     'finance': [
       ReportStep.number('invoices', '📄', 'Invoices processed?'),
-      ReportStep.pair('collected', '💰', 'Payments collected? Total ₹?',
-          _whole('collected_count', _count), _money('collected_amount')),
-      ReportStep.pair('pending', '⏳', 'Payments pending? Total ₹?',
-          _whole('pending_count', _count), _money('pending_amount')),
-      ReportStep.pair('expenses', '💸', 'Expenses logged? Total ₹?',
-          _whole('expenses_count', _count), _money('expenses_amount')),
+      ReportStep.pair(
+        'collected',
+        '💰',
+        'Payments collected? Total ₹?',
+        _whole('collected_count', _count),
+        _money('collected_amount'),
+      ),
+      ReportStep.pair(
+        'pending',
+        '⏳',
+        'Payments pending? Total ₹?',
+        _whole('pending_count', _count),
+        _money('pending_amount'),
+      ),
+      ReportStep.pair(
+        'expenses',
+        '💸',
+        'Expenses logged? Total ₹?',
+        _whole('expenses_count', _count),
+        _money('expenses_amount'),
+      ),
       ReportStep.text('notes', '📝', 'Notes?', optional: true),
     ],
     'developer': [
@@ -148,8 +189,8 @@ abstract final class ReportForms {
   /// A row counts when a typed box has text; a choice alone (it always
   /// has a value) does not make an empty row.
   static bool _hasAnswer(ReportStep step, Map<String, String> row) => step.inputs.any(
-        (column) => column.kind != ReportInputKind.choice && (row[column.key]?.trim() ?? '').isNotEmpty,
-      );
+    (column) => column.kind != ReportInputKind.choice && (row[column.key]?.trim() ?? '').isNotEmpty,
+  );
 
   static Object? _value(ReportInput input, String? raw) {
     final text = raw?.trim() ?? '';

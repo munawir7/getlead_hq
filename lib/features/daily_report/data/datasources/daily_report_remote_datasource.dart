@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 
-import '../../../../core/constants/api_constants.dart';
-import '../../../../core/network/safe_api_call.dart';
-import '../../../../core/utils/json_helper.dart';
-import '../models/daily_report_model.dart';
+import 'package:getlead_hq/core/constants/api_constants.dart';
+import 'package:getlead_hq/core/network/safe_api_call.dart';
+import 'package:getlead_hq/core/utils/json_helper.dart';
+import 'package:getlead_hq/features/daily_report/data/models/daily_report_model.dart';
 
 class DailyReportRemoteDatasource {
   final Dio dio;
@@ -33,20 +33,9 @@ class DailyReportRemoteDatasource {
   /// Longest period the server returns at once.
   static const int maxDays = 90;
 
-  /// POST /reports. The `date` key still has to be confirmed with the
-  /// backend developer (the Postman request only sends `data`).
-  Future<void> submitReport({
-    required String date,
-    required Map<String, dynamic> data,
-  }) {
-    return safeApiCall(
-      () => dio.post(
-        ApiConstants.reports,
-        data: {
-          'date': date,
-          'data': data,
-        },
-      ),
-    );
+  /// POST /reports. `date` (YYYY-MM-DD) is the day the report is saved on,
+  /// so a missed past day can be submitted (confirmed with the backend).
+  Future<void> submitReport({required String date, required Map<String, dynamic> data}) {
+    return safeApiCall(() => dio.post(ApiConstants.reports, data: {'date': date, 'data': data}));
   }
 }

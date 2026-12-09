@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
-
-import '../../domain/entities/asset_detail_entity.dart';
-import '../../domain/usecases/asset_usecases.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_detail_entity.dart';
+import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
 
 /// One asset's detail page (one provider per opened page).
 class AssetDetailProvider extends ChangeNotifier with SafeChangeNotifier {

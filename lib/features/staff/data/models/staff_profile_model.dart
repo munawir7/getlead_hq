@@ -1,4 +1,4 @@
-import '../../domain/entities/staff_profile_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/staff_profile_entity.dart';
 
 /// `GET /api/profile` -> `{"ok": true, "profile": {"id", "name", "mobile",
 /// "role", "employee": {"employee_code", "full_name", "designation",
@@ -18,13 +18,20 @@ class StaffProfileModel extends StaffProfileEntity {
   });
 
   factory StaffProfileModel.fromJson(Map<String, dynamic> body) {
-    final profile = body['profile'] is Map<String, dynamic> ? body['profile'] as Map<String, dynamic> : body;
-    final employee =
-        profile['employee'] is Map<String, dynamic> ? profile['employee'] as Map<String, dynamic> : const <String, dynamic>{};
+    final profile = body['profile'] is Map<String, dynamic>
+        ? body['profile'] as Map<String, dynamic>
+        : body;
+    final employee = profile['employee'] is Map<String, dynamic>
+        ? profile['employee'] as Map<String, dynamic>
+        : const <String, dynamic>{};
 
     return StaffProfileModel(
       name: _text(employee['full_name']) ?? _text(profile['name']) ?? '',
-      designation: _text(employee['designation']) ?? _text(employee['job_title']) ?? _text(profile['role']) ?? '',
+      designation:
+          _text(employee['designation']) ??
+          _text(employee['job_title']) ??
+          _text(profile['role']) ??
+          '',
       employeeId: _text(employee['employee_code']) ?? '',
       department: _text(employee['department']) ?? '',
       joinedDate: _date(employee['join_date']),

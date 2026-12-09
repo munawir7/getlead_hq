@@ -1,12 +1,11 @@
 import 'package:flutter/foundation.dart';
-import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
-
-import '../../domain/entities/daily_report_entity.dart';
-import '../../domain/entities/report_step.dart';
-import '../../domain/usecases/get_my_daily_report.dart';
-import '../../domain/usecases/get_my_recent_reports_usecase.dart';
-import '../../domain/usecases/submit_daily_report_usecase.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/report_step.dart';
+import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_daily_report.dart';
+import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_recent_reports_usecase.dart';
+import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_report_usecase.dart';
 
 /// Result of looking up my report for a date before opening the form.
 typedef ReportLookup = ({bool ok, DailyReportEntity? report});
@@ -16,11 +15,7 @@ class DailyReportProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetMyRecentReportsUseCase _getMyRecentReports;
   final SubmitDailyReportUseCase _submitReport;
 
-  DailyReportProvider(
-    this._getMyReport,
-    this._getMyRecentReports,
-    this._submitReport,
-  );
+  DailyReportProvider(this._getMyReport, this._getMyRecentReports, this._submitReport);
 
   List<DailyReportEntity> _recentReports = [];
   bool _isLoadingRecent = false;
@@ -95,12 +90,7 @@ class DailyReportProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
 
     try {
-      await _submitReport(
-        date: date,
-        steps: steps,
-        values: values,
-        rows: rows,
-      );
+      await _submitReport(date: date, steps: steps, values: values, rows: rows);
       loadRecent(silent: true);
       return true;
     } catch (e) {

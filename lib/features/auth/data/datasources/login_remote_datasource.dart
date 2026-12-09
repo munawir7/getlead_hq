@@ -16,20 +16,11 @@ class LoginRemoteDatasourceImpl implements LoginRemoteDatasource {
   LoginRemoteDatasourceImpl(this._dio);
 
   @override
-  Future<LoginModel> login({
-    required String mobile,
-    required String pin,
-  }) {
-    return safeApiCall(
-      () async {
-        final response = await _dio.post(
-          ApiConstants.login,
-          data: {'mobile': mobile, 'pin': pin},
-        );
-        return LoginModel.fromJson(response.data as Map<String, dynamic>);
-      },
-      unauthorizedMessage: AppStrings.invalidCredentials,
-    );
+  Future<LoginModel> login({required String mobile, required String pin}) {
+    return safeApiCall(() async {
+      final response = await _dio.post(ApiConstants.login, data: {'mobile': mobile, 'pin': pin});
+      return LoginModel.fromJson(response.data as Map<String, dynamic>);
+    }, unauthorizedMessage: AppStrings.invalidCredentials);
   }
 
   @override

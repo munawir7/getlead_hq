@@ -1,15 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/features/daily_report/data/datasources/daily_report_remote_datasource.dart';
 import 'package:getlead_hq/features/daily_report/data/models/daily_report_model.dart';
 import 'package:getlead_hq/features/daily_report/data/repositories/daily_report_repository_impl.dart';
 import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
+import 'package:getlead_hq/features/daily_report/domain/report_answers.dart';
 import 'package:getlead_hq/features/daily_report/domain/report_forms.dart';
 import 'package:getlead_hq/features/daily_report/domain/repositories/daily_report_repository.dart';
-import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_view_page.dart';
 import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_report_usecase.dart';
 
 /// A fake server: records each request and answers with [reply]
@@ -17,27 +16,41 @@ import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_re
 (Dio, List<RequestOptions>) _server(Object? Function(RequestOptions) reply, {int status = 200}) {
   final requests = <RequestOptions>[];
   final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-  dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-    requests.add(options);
-    final response = Response(requestOptions: options, data: reply(options), statusCode: status);
-    if (status >= 400) {
-      handler.reject(DioException.badResponse(statusCode: status, requestOptions: options, response: response));
-    } else {
-      handler.resolve(response);
-    }
-  }));
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) {
+        requests.add(options);
+        final response = Response(
+          requestOptions: options,
+          data: reply(options),
+          statusCode: status,
+        );
+        if (status >= 400) {
+          handler.reject(
+            DioException.badResponse(
+              statusCode: status,
+              requestOptions: options,
+              response: response,
+            ),
+          );
+        } else {
+          handler.resolve(response);
+        }
+      },
+    ),
+  );
   return (dio, requests);
 }
 
 Map<String, dynamic> _row(String date, {String tasks = 't', String? submittedAt}) => {
-      'id': 1,
-      'date': date,
-      'name': 'Test User',
-      'role': 'developer',
-      'report_data': '{"tasks":"$tasks","decisions":"","notes":""}',
-      'submitted_at': submittedAt ?? '$date 17:30:00',
-      'time': '05:30 PM',
-    };
+  'id': 1,
+  'date': date,
+  'name': 'Test User',
+  'role': 'developer',
+  'report_data': '{"tasks":"$tasks","decisions":"","notes":""}',
+  'submitted_at': submittedAt ?? '$date 17:30:00',
+  'time': '05:30 PM',
+};
 
 void main() {
   submitRulesTests();
@@ -57,10 +70,11 @@ void main() {
     });
 
     test('broken report_data gives empty fields instead of crashing', () {
-      final model = DailyReportModel.fromJson(
-        {'id': 1, 'name': 'A', 'report_data': '{not json'},
-        date: '2026-11-24',
-      );
+      final model = DailyReportModel.fromJson({
+        'id': 1,
+        'name': 'A',
+        'report_data': '{not json',
+      }, date: '2026-11-24');
       expect(model.data, isEmpty);
     });
   });
@@ -88,10 +102,12 @@ void main() {
 
   group('GET /reports/my', () {
     test('Recent Reports: one call with days, newest first', () async {
-      final (dio, requests) = _server((_) => {
-            'ok': true,
-            'reports': [_row('2026-11-30'), _row('2026-12-02'), _row('2026-12-01')],
-          });
+      final (dio, requests) = _server(
+        (_) => {
+          'ok': true,
+          'reports': [_row('2026-11-30'), _row('2026-12-02'), _row('2026-12-01')],
+        },
+      );
       final repo = DailyReportRepositoryImpl(DailyReportRemoteDatasource(dio));
 
       final reports = await repo.getMyRecentReports(days: 7);
@@ -102,7 +118,11 @@ void main() {
     });
 
     test('a date: asks for that day only', () async {
-      final (dio, requests) = _server((_) => {'reports': [_row('2026-11-04', tasks: 'mine')]});
+      final (dio, requests) = _server(
+        (_) => {
+          'reports': [_row('2026-11-04', tasks: 'mine')],
+        },
+      );
       final repo = DailyReportRepositoryImpl(DailyReportRemoteDatasource(dio));
 
       final report = await repo.getMyReport('2026-11-04');
@@ -130,8 +150,12 @@ void main() {
 
     test('reads the list from "reports", "data" or a plain list', () async {
       for (final body in [
-        {'reports': [_row('2026-12-01')]},
-        {'data': [_row('2026-12-01')]},
+        {
+          'reports': [_row('2026-12-01')],
+        },
+        {
+          'data': [_row('2026-12-01')],
+        },
         [_row('2026-12-01')],
       ]) {
         final (dio, _) = _server((_) => body);
@@ -141,7 +165,11 @@ void main() {
 
     test('the date comes from the row, or from submitted_at', () {
       final withDate = DailyReportModel.fromJson(_row('2026-12-01'));
-      final noDate = DailyReportModel.fromJson({..._row('x'), 'date': null, 'submitted_at': '2026-11-28 17:05:58'});
+      final noDate = DailyReportModel.fromJson({
+        ..._row('x'),
+        'date': null,
+        'submitted_at': '2026-11-28 17:05:58',
+      });
 
       expect(withDate.date, '2026-12-01');
       expect(noDate.date, '2026-11-28');
@@ -149,51 +177,66 @@ void main() {
 
     test('the real /reports/my reply: object report_data, time from submitted_at', () async {
       // Same shape as the live reply (3 Dec 2026), with placeholder text.
-      final (dio, _) = _server((_) => {
-            'ok': true,
-            'from': '2026-11-27',
-            'to': '2026-12-03',
-            'summary': {'days': 7, 'submitted': 2, 'missed': 5},
-            'calendar': [
-              {'date': '2026-12-02', 'day': 'Wed', 'submitted': true},
-            ],
-            'reports': [
-              {
-                'id': 2714,
-                'date': '2026-12-02',
-                'day': 'Wed',
-                'report_data': {'tasks': 'Task text', 'decisions': 'Decision text', 'notes': 'Note text'},
-                'submitted_at': '2026-12-02 09:46:54',
-                'updated_at': '2026-12-02 17:57:05',
+      final (dio, _) = _server(
+        (_) => {
+          'ok': true,
+          'from': '2026-11-27',
+          'to': '2026-12-03',
+          'summary': {'days': 7, 'submitted': 2, 'missed': 5},
+          'calendar': [
+            {'date': '2026-12-02', 'day': 'Wed', 'submitted': true},
+          ],
+          'reports': [
+            {
+              'id': 2714,
+              'date': '2026-12-02',
+              'day': 'Wed',
+              'report_data': {
+                'tasks': 'Task text',
+                'decisions': 'Decision text',
+                'notes': 'Note text',
               },
-              {
-                'id': 2706,
-                'date': '2026-12-01',
-                'day': 'Tue',
-                'report_data': {'tasks': 'Older', 'decisions': '', 'notes': ''},
-                'submitted_at': '2026-12-01 17:58:10',
-                'updated_at': '2026-12-01 17:58:10',
-              },
-            ],
-          });
+              'submitted_at': '2026-12-02 09:46:54',
+              'updated_at': '2026-12-02 17:57:05',
+            },
+            {
+              'id': 2706,
+              'date': '2026-12-01',
+              'day': 'Tue',
+              'report_data': {'tasks': 'Older', 'decisions': '', 'notes': ''},
+              'submitted_at': '2026-12-01 17:58:10',
+              'updated_at': '2026-12-01 17:58:10',
+            },
+          ],
+        },
+      );
       final repo = DailyReportRepositoryImpl(DailyReportRemoteDatasource(dio));
 
       final reports = await repo.getMyRecentReports(days: 7);
 
       expect(reports.map((r) => r.date), ['2026-12-02', '2026-12-01']);
       final latest = reports.first;
-      expect(latest.data, {'tasks': 'Task text', 'decisions': 'Decision text', 'notes': 'Note text'});
+      expect(latest.data, {
+        'tasks': 'Task text',
+        'decisions': 'Decision text',
+        'notes': 'Note text',
+      });
       expect(formatReportTime(latest.time), '09:46 AM');
       expect(formatReportTime(reports.last.time), '05:58 PM');
     });
 
     test('a server error becomes a readable message', () async {
-      final (dio, _) = _server((_) => {'ok': false, 'error': 'Days must be between 1 and 90'}, status: 422);
+      final (dio, _) = _server(
+        (_) => {'ok': false, 'error': 'Days must be between 1 and 90'},
+        status: 422,
+      );
       final repo = DailyReportRepositoryImpl(DailyReportRemoteDatasource(dio));
 
       expect(
         repo.getMyRecentReports(days: 7),
-        throwsA(isA<AppException>().having((e) => e.message, 'message', 'Days must be between 1 and 90')),
+        throwsA(
+          isA<AppException>().having((e) => e.message, 'message', 'Days must be between 1 and 90'),
+        ),
       );
     });
   });
@@ -219,14 +262,20 @@ void submitRulesTests() {
     test('each web role has its own questions; others get the general form', () {
       expect(ReportForms.forRole('sales_rep').first.key, 'calls_made');
       expect(ReportForms.forRole('HR').first.key, 'attendance');
-      expect(ReportForms.forRole('junior_flutter_developer').map((s) => s.key), ['tasks', 'decisions', 'notes']);
+      expect(ReportForms.forRole('junior_flutter_developer').map((s) => s.key), [
+        'tasks',
+        'decisions',
+        'notes',
+      ]);
       expect(ReportForms.forRole('').map((s) => s.key), ['tasks', 'decisions', 'notes']);
     });
 
     test('a saved report is shown with the form its keys belong to', () {
       expect(ReportForms.forReport({'calls_made': 5}).first.key, 'calls_made');
-      expect(ReportForms.forReport({'tasks': 'x'}, role: 'developer').map((s) => s.key),
-          contains('bugs_fixed'));
+      expect(
+        ReportForms.forReport({'tasks': 'x'}, role: 'developer').map((s) => s.key),
+        contains('bugs_fixed'),
+      );
     });
   });
 
@@ -294,20 +343,20 @@ void submitRulesTests() {
       final sales = ReportForms.forRole('sales_rep');
       final demos = sales.firstWhere((s) => s.key == 'demos');
       expect(
-        DailyReportViewPage.answerText(demos, {'demos_scheduled': 3, 'demos_completed': 2.0}),
+        ReportAnswers.answerText(demos, {'demos_scheduled': 3, 'demos_completed': 2.0}),
         'Scheduled: 3\nCompleted: 2',
       );
 
       final payments = ReportForms.forRole('secretary').first;
       expect(
-        DailyReportViewPage.answerText(payments, {
+        ReportAnswers.answerText(payments, {
           'payments': [
             {'customer': 'Acme', 'amount': 2000, 'type': 'renewal'},
           ],
         }),
         'Acme  ·  ₹ 2000  ·  Renewal',
       );
-      expect(DailyReportViewPage.answerText(demos, const {}), isEmpty);
+      expect(ReportAnswers.answerText(demos, const {}), isEmpty);
     });
   });
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../constants/app_colors.dart';
-import '../theme/app_text_styles.dart';
-
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -44,7 +44,7 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final int maxLines;
 
-     @override
+  @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,7 +53,7 @@ class AppTextField extends StatelessWidget {
           uppercaseLabel ? label.toUpperCase() : label,
           style: uppercaseLabel ? AppTextStyles.label : AppTextStyles.fieldLabel,
         ),
-        const SizedBox(height: 8),
+        AppGap.h8,
         TextFormField(
           controller: controller,
           validator: validator,
@@ -73,10 +73,7 @@ class AppTextField extends StatelessWidget {
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: fillColor,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 18,
-            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             enabledBorder: _border(AppColors.border),
             focusedBorder: _border(AppColors.primary, 1.5),
             errorBorder: _border(AppColors.error),
@@ -93,4 +90,4 @@ class AppTextField extends StatelessWidget {
       borderSide: BorderSide(color: color, width: width),
     );
   }
-  }
+}

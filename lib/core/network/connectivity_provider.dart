@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
-import '../session/safe_change_notifier.dart';
+import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 
 /// Whether the phone has a network connection (Wi-Fi, mobile data,
 /// ethernet...). Drives the offline banner.

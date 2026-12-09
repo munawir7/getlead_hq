@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/widgets/app_error_view.dart';
+import 'package:getlead_hq/features/assets/presentation/pages/asset_detail_page.dart';
+import 'package:getlead_hq/features/assets/presentation/providers/my_assets_provider.dart';
+import 'package:getlead_hq/features/assets/presentation/widgets/my_assets_widgets.dart';
+import 'package:getlead_hq/features/home/presentation/home_tab_reselect.dart';
+import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_error_view.dart';
-import '../../../home/presentation/home_tab_reselect.dart';
-import '../../../home/presentation/providers/home_provider.dart';
-import '../providers/my_assets_provider.dart';
-import '../widgets/my_assets_widgets.dart';
-import 'asset_detail_page.dart';
 
 /// Assets tab: only the assets assigned to the logged-in staff member.
 /// (Company-wide lists and numbers are on the web.)
@@ -56,11 +55,11 @@ class _AssetsPageState extends State<AssetsPage> with HomeTabReselect {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSizes.pagePadding),
         children: [
-          Row(
+          const Row(
             children: [
-              const Text('📦', style: TextStyle(fontSize: AppSizes.iconSize + 4)),
+              Text('📦', style: TextStyle(fontSize: AppSizes.iconSize + 4)),
               AppGap.w8,
-              const Flexible(child: Text(AppStrings.myAssets, style: AppTextStyles.pageTitle)),
+              Flexible(child: Text(AppStrings.myAssets, style: AppTextStyles.pageTitle)),
             ],
           ),
           AppGap.h4,
@@ -82,7 +81,7 @@ class _AssetsPageState extends State<AssetsPage> with HomeTabReselect {
     final assets = provider.assets;
     if (assets.isEmpty) return const [MyAssetsEmpty()];
     return [
-      MyAssetsSummary(assets: assets),
+      MyAssetsSummary(summary: provider.summary),
       AppGap.h16,
       for (final asset in assets)
         MyAssetCard(

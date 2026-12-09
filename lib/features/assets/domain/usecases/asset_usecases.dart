@@ -1,6 +1,6 @@
-import '../entities/asset_detail_entity.dart';
-import '../entities/asset_entity.dart';
-import '../repositories/asset_repository.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_detail_entity.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
+import 'package:getlead_hq/features/assets/domain/repositories/asset_repository.dart';
 
 /// The assets assigned to me (Assets tab).
 class GetMyAssetsUseCase {

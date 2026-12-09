@@ -1,13 +1,12 @@
 import 'package:dio/dio.dart';
-
-import '../../../../core/constants/api_constants.dart';
-import '../../../../core/network/safe_api_call.dart';
-import '../../../../core/storage/token_storage.dart';
-import '../../domain/entities/asset_detail_entity.dart';
-import '../../domain/entities/asset_entity.dart';
-import '../models/asset_detail_model.dart';
-import '../models/asset_model.dart';
-import 'asset_datasource.dart';
+import 'package:getlead_hq/core/constants/api_constants.dart';
+import 'package:getlead_hq/core/network/safe_api_call.dart';
+import 'package:getlead_hq/core/storage/token_storage.dart';
+import 'package:getlead_hq/features/assets/data/datasources/asset_datasource.dart';
+import 'package:getlead_hq/features/assets/data/models/asset_detail_model.dart';
+import 'package:getlead_hq/features/assets/data/models/asset_model.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_detail_entity.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
 
 /// Assets from the live API:
 /// - `GET /api/assets/my` (my assets)

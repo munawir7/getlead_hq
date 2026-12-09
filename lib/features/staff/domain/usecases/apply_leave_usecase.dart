@@ -1,8 +1,8 @@
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/error/app_exception.dart';
-import '../entities/leave_balance_entity.dart';
-import '../entities/leave_request_entity.dart';
-import '../repositories/staff_repository.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_balance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/staff_repository.dart';
 
 /// Business rules for a leave request:
 /// - reason is optional (sent empty when not given)
@@ -26,9 +26,7 @@ class ApplyLeaveUseCase {
     }
     final days = leaveDaysBetween(fromDate, toDate);
     if (balance != null && days > balance.remaining) {
-      throw AppException(
-        AppStrings.notEnoughLeave(balance.remaining, balance.label.toLowerCase()),
-      );
+      throw AppException(AppStrings.notEnoughLeave(balance.remaining, balance.label.toLowerCase()));
     }
 
     return repository.applyLeave(

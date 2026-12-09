@@ -1,7 +1,7 @@
-import '../../domain/entities/attendance_record_entity.dart';
-import '../../domain/entities/attendance_summary_entity.dart';
-import '../../domain/entities/today_attendance_entity.dart';
-import 'attendance_datasource.dart';
+import 'package:getlead_hq/features/staff/data/datasources/attendance_datasource.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
 
 /// Temporary in-memory attendance so the screen can be built and tested
 /// before the HR API is connected. Weekdays are "present" 09:30–18:30,
@@ -53,16 +53,15 @@ class AttendanceSampleDatasource implements AttendanceDatasource {
   }
 
   @override
-  Future<AttendanceSummaryEntity> getMonthSummary({
-    required int year,
-    required int month,
-  }) async {
+  Future<AttendanceSummaryEntity> getMonthSummary({required int year, required int month}) async {
     await Future.delayed(_latency);
     final records = _records(year, month);
     return AttendanceSummaryEntity(
       workingDays: _workingDaysSoFar(year, month),
       present: records
-          .where((r) => r.status == AttendanceStatus.present || r.status == AttendanceStatus.halfDay)
+          .where(
+            (r) => r.status == AttendanceStatus.present || r.status == AttendanceStatus.halfDay,
+          )
           .length,
       absent: records.where((r) => r.status == AttendanceStatus.absent).length,
       totalWorked: records.fold(Duration.zero, (sum, r) => sum + (r.worked ?? Duration.zero)),
@@ -75,16 +74,15 @@ class AttendanceSampleDatasource implements AttendanceDatasource {
     return [
       for (var month = 1; month <= 12; month++)
         _records(year, month)
-            .where((r) => r.status == AttendanceStatus.present || r.status == AttendanceStatus.halfDay)
+            .where(
+              (r) => r.status == AttendanceStatus.present || r.status == AttendanceStatus.halfDay,
+            )
             .length,
     ];
   }
 
-  TodayAttendanceEntity _todayState() => TodayAttendanceEntity(
-        date: _today,
-        checkIn: _todayCheckIn,
-        checkOut: _todayCheckOut,
-      );
+  TodayAttendanceEntity _todayState() =>
+      TodayAttendanceEntity(date: _today, checkIn: _todayCheckIn, checkOut: _todayCheckOut);
 
   List<AttendanceRecordEntity> _records(int year, int month) {
     final today = _today;
@@ -98,24 +96,28 @@ class AttendanceSampleDatasource implements AttendanceDatasource {
       // Today is recorded as soon as the user checks in, even on a weekend.
       if (day == today) {
         if (_todayCheckIn != null) {
-          records.add(AttendanceRecordEntity(
-            date: day,
-            checkIn: _todayCheckIn,
-            checkOut: _todayCheckOut,
-            status: AttendanceStatus.present,
-          ));
+          records.add(
+            AttendanceRecordEntity(
+              date: day,
+              checkIn: _todayCheckIn,
+              checkOut: _todayCheckOut,
+              status: AttendanceStatus.present,
+            ),
+          );
         }
         continue;
       }
       if (_isWeekend(day)) continue;
 
       final isAbsent = day.day % 11 == 0;
-      records.add(AttendanceRecordEntity(
-        date: day,
-        checkIn: isAbsent ? null : day.add(const Duration(hours: 9, minutes: 30)),
-        checkOut: isAbsent ? null : day.add(const Duration(hours: 18, minutes: 30)),
-        status: isAbsent ? AttendanceStatus.absent : AttendanceStatus.present,
-      ));
+      records.add(
+        AttendanceRecordEntity(
+          date: day,
+          checkIn: isAbsent ? null : day.add(const Duration(hours: 9, minutes: 30)),
+          checkOut: isAbsent ? null : day.add(const Duration(hours: 18, minutes: 30)),
+          status: isAbsent ? AttendanceStatus.absent : AttendanceStatus.present,
+        ),
+      );
     }
     return records;
   }

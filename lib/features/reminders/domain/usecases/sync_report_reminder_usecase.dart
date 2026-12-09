@@ -1,9 +1,9 @@
-import '../../../../core/constants/app_config.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../daily_report/domain/usecases/get_my_daily_report.dart';
-import '../../../staff/domain/entities/attendance_record_entity.dart';
-import '../../../staff/domain/usecases/attendance_usecases.dart';
-import '../report_reminder_scheduler.dart';
+import 'package:getlead_hq/core/constants/app_config.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/features/daily_report/domain/usecases/get_my_daily_report.dart';
+import 'package:getlead_hq/features/reminders/domain/report_reminder_scheduler.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/usecases/attendance_usecases.dart';
 
 enum ReminderState {
   /// Reminder set for today's reminder time.
@@ -51,7 +51,8 @@ class SyncReportReminderUseCase {
     }
 
     final today = await getToday();
-    final workedToday = today.checkIn != null ||
+    final workedToday =
+        today.checkIn != null ||
         today.status == AttendanceStatus.present ||
         today.status == AttendanceStatus.halfDay;
     if (!workedToday) {

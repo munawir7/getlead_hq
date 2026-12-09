@@ -1,22 +1,14 @@
-
 class StaffEntity {
   final int id;
   final String name;
   final String role;
 
-  const StaffEntity ({
-    required this.id,
-    required this.name,
-    required this.role,
-
-  });
+  const StaffEntity({required this.id, required this.name, required this.role});
 }
 
-  class LoginEntity {
-    final String token;
-    final StaffEntity staff;
+class LoginEntity {
+  final String token;
+  final StaffEntity staff;
 
-     LoginEntity({
-      required this.token, required this.staff
-    });
-  }
+  LoginEntity({required this.token, required this.staff});
+}

@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/network/connectivity_provider.dart';
 import 'package:provider/provider.dart';
-
-import '../constants/app_colors.dart';
-import '../constants/app_strings.dart';
-import '../network/connectivity_provider.dart';
 
 /// Wraps every screen (MaterialApp.builder). While the phone is offline a
 /// dark strip at the top says so; the screen below keeps showing the last
@@ -81,11 +81,15 @@ class _AppOfflineBannerState extends State<AppOfflineBanner> {
                 child: Row(
                   children: [
                     Icon(icon, color: AppColors.white, size: 18),
-                    const SizedBox(width: 8),
+                    AppGap.w8,
                     Expanded(
                       child: Text(
                         text,
-                        style: const TextStyle(color: AppColors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -96,7 +100,9 @@ class _AppOfflineBannerState extends State<AppOfflineBanner> {
         ),
         // The strip already covers the status bar, so the page must not
         // add that space again.
-        Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.child)),
+        Expanded(
+          child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.child),
+        ),
       ],
     );
   }

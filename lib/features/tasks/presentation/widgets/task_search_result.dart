@@ -13,6 +13,33 @@ class TaskSearchCount extends StatelessWidget {
   const TaskSearchCount({super.key, required this.count, required this.query});
 
   @override
+  Widget build(BuildContext context) =>
+      _ResultLine(icon: Icons.search_rounded, text: AppStrings.searchResultCount(count, query));
+}
+
+/// "Showing 3 of 12 tasks" under the filters while a Status or Priority
+/// filter is on, so the user sees the filter took effect.
+class TaskFilterCount extends StatelessWidget {
+  final int shown;
+  final int total;
+
+  const TaskFilterCount({super.key, required this.shown, required this.total});
+
+  @override
+  Widget build(BuildContext context) => _ResultLine(
+    icon: Icons.filter_list_rounded,
+    text: AppStrings.filterResultCount(shown, total),
+  );
+}
+
+/// Small muted line with an icon, announced to screen readers when it changes.
+class _ResultLine extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _ResultLine({required this.icon, required this.text});
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
       liveRegion: true,
@@ -20,11 +47,11 @@ class TaskSearchCount extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: AppSizes.gridSpacing),
         child: Row(
           children: [
-            const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
-            const SizedBox(width: 6),
+            Icon(icon, size: 16, color: AppColors.textMuted),
+            AppGap.w6,
             Expanded(
               child: Text(
-                AppStrings.searchResultCount(count, query),
+                text,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.taskMeta,
@@ -70,7 +97,11 @@ class TaskNoResults extends StatelessWidget {
             style: AppTextStyles.sectionTitle,
           ),
           AppGap.h8,
-          const Text(AppStrings.noSearchResultsHint, textAlign: TextAlign.center, style: AppTextStyles.bodyMuted),
+          const Text(
+            AppStrings.noSearchResultsHint,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMuted,
+          ),
         ],
       ),
     );

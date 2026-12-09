@@ -1,7 +1,7 @@
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/error/app_exception.dart';
-import '../entities/leave_request_entity.dart';
-import '../repositories/staff_repository.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/staff_repository.dart';
 
 /// Cancel one of my leave requests. Like the web, only a pending request can
 /// be cancelled (approved and rejected rows have no Cancel action).

@@ -25,7 +25,11 @@ const _storage = TokenStorage(FlutterSecureStorage());
   final repository = StaffRepositoryImpl(StaffSampleDatasource(_storage));
   return (
     profile: StaffProfileProvider(GetMyProfileUseCase(repository), ChangePinUseCase(repository)),
-    leave: LeaveProvider(GetLeaveOverviewUseCase(repository), ApplyLeaveUseCase(repository), CancelLeaveUseCase(repository)),
+    leave: LeaveProvider(
+      GetLeaveOverviewUseCase(repository),
+      ApplyLeaveUseCase(repository),
+      CancelLeaveUseCase(repository),
+    ),
   );
 }
 
@@ -50,14 +54,24 @@ void main() {
 
     test('the reason is optional', () async {
       await expectLater(
-        useCase(leaveType: 'sick', fromDate: DateTime(2026, 12, 1), toDate: DateTime(2026, 12, 1), reason: '  '),
+        useCase(
+          leaveType: 'sick',
+          fromDate: DateTime(2026, 12, 1),
+          toDate: DateTime(2026, 12, 1),
+          reason: '  ',
+        ),
         completes,
       );
     });
 
     test('rejects to date before from date', () {
       expect(
-        () => useCase(leaveType: 'sick', fromDate: DateTime(2026, 12, 3), toDate: DateTime(2026, 12, 1), reason: 'Flu'),
+        () => useCase(
+          leaveType: 'sick',
+          fromDate: DateTime(2026, 12, 3),
+          toDate: DateTime(2026, 12, 1),
+          reason: 'Flu',
+        ),
         throwsA(isA<AppException>().having((e) => e.message, 'message', AppStrings.toBeforeFrom)),
       );
     });

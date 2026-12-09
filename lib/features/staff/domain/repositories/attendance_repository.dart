@@ -1,6 +1,6 @@
-import '../entities/attendance_record_entity.dart';
-import '../entities/attendance_summary_entity.dart';
-import '../entities/today_attendance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
 
 abstract class AttendanceRepository {
   Future<TodayAttendanceEntity> getToday();

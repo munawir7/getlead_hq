@@ -1,93 +1,96 @@
 import 'package:flutter/material.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
 import 'package:provider/provider.dart';
 
-import 'package:getlead_hq/core/constants/app_colors.dart';
-import 'package:getlead_hq/core/widgets/app_button.dart';
+/// Full-width comment box with the "Post" button right-aligned below it.
+class AddCommentBox extends StatefulWidget {
+  final int taskId;
 
+  const AddCommentBox({super.key, required this.taskId});
 
-  class AddCommentBox extends StatefulWidget {
-    final int taskId;
+  @override
+  State<AddCommentBox> createState() => _AddCommentBoxState();
+}
 
-    const AddCommentBox({super.key, required this.taskId});
+class _AddCommentBoxState extends State<AddCommentBox> {
+  static const double _postButtonWidth = 88;
+  static const double _boxRadius = 10;
 
-    @override
-    State<AddCommentBox> createState() => _AddCommentBoxState();
+  final _controller = TextEditingController();
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
-  class _AddCommentBoxState extends State<AddCommentBox> {
-    final _controller = TextEditingController();
 
-    @override  
-    void dispose() {
-      _controller.dispose();
-      super.dispose();
+  Future<void> _post() async {
+    final provider = context.read<TaskDetailProvider>();
+    final text = _controller.text;
+    if (!provider.canPost(text)) return;
+
+    final ok = await provider.addComment(widget.taskId, text);
+    if (!mounted) return;
+
+    if (ok) {
+      _controller.clear();
+      FocusScope.of(context).unfocus();
     }
 
-    Future<void> _post() async{
-      final text = _controller.text.trim();
-      if (text.isEmpty) return;
+    AppSnackBar.show(
+      context,
+      ok ? AppStrings.commentPosted : provider.actionError ?? AppStrings.commentPostFailed,
+      isError: !ok,
+    );
+  }
 
-      final ok = await context
-          .read<TaskDetailProvider>()
-          .addComment(widget.taskId, text);
-      if (!mounted) return;
+  static OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(_boxRadius),
+    borderSide: BorderSide(color: color),
+  );
 
-      if (ok) {
-        _controller.clear();
-        FocusScope.of(context).unfocus();
-      }
+  @override
+  Widget build(BuildContext context) {
+    final isPosting = context.select<TaskDetailProvider, bool>((p) => p.isPosting);
 
-      AppSnackBar.show(
-        context,
-        ok
-            ? 'Comment posted'
-            : context.read<TaskDetailProvider>().actionError ??
-                'Could not post comment. Please try again.',
-        isError: !ok,
-      );
-    }
-
-    @override  
-    Widget build(BuildContext context) {
-      final isPosting = 
-          context.select<TaskDetailProvider, bool>((p)=> p.isPosting);
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                enabled: !isPosting,
-                minLines: 3,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  hintText: 'Add a comment...',
-                  filled: true,
-                  fillColor: AppColors.inputFill,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.border)
-                  ),focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.primary),
-                    ),
-                ),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _controller,
+          enabled: !isPosting,
+          minLines: 3,
+          maxLines: 5,
+          style: AppTextStyles.readable,
+          decoration: InputDecoration(
+            hintText: AppStrings.addCommentHint,
+            filled: true,
+            fillColor: AppColors.inputFill,
+            border: _border(AppColors.border),
+            enabledBorder: _border(AppColors.border),
+            focusedBorder: _border(AppColors.primary),
+          ),
+        ),
+        AppGap.h8,
+        Align(
+          alignment: Alignment.centerRight,
+          child: SizedBox(
+            width: _postButtonWidth,
+            child: AppButton(
+              label: AppStrings.post,
+              isLoading: isPosting,
+              backgroundColor: AppColors.primary,
+              onPressed: _post,
             ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 88,
-              child: AppButton(
-                label: 'Post',
-                isLoading: isPosting,
-                backgroundColor: AppColors.primary,
-                onPressed: _post,
-                ),
-              ),
-          ],
-        );
-    }
+          ),
+        ),
+      ],
+    );
   }
+}

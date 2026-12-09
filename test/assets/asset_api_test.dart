@@ -18,16 +18,24 @@ class _FakeTokenStorage extends TokenStorage {
 /// Answers every request with [body] (or [statusCode]), without a network.
 Dio _dioReturning(Object? body, {int statusCode = 200}) {
   final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-  dio.interceptors.add(InterceptorsWrapper(
-    onRequest: (options, handler) {
-      final response = Response(requestOptions: options, data: body, statusCode: statusCode);
-      if (statusCode >= 400) {
-        handler.reject(DioException.badResponse(statusCode: statusCode, requestOptions: options, response: response));
-      } else {
-        handler.resolve(response);
-      }
-    },
-  ));
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) {
+        final response = Response(requestOptions: options, data: body, statusCode: statusCode);
+        if (statusCode >= 400) {
+          handler.reject(
+            DioException.badResponse(
+              statusCode: statusCode,
+              requestOptions: options,
+              response: response,
+            ),
+          );
+        } else {
+          handler.resolve(response);
+        }
+      },
+    ),
+  );
   return dio;
 }
 
@@ -68,7 +76,6 @@ const _reply = {
   ],
   'total': 2,
 };
-
 
 /// Shape of the real `GET /api/assets/17` reply (1 Dec), made-up owner and serial.
 const _detailReply = {
@@ -133,7 +140,6 @@ void main() {
   });
 
   group('AssetApiDatasource', () {
-
     test('My Assets comes from GET /assets/my, owned by me', () async {
       final ds = AssetApiDatasource(_dioReturning(_reply), const _FakeTokenStorage());
 
@@ -145,11 +151,15 @@ void main() {
     test('opening one of my assets: GET /assets/{id}', () async {
       final requests = <RequestOptions>[];
       final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-      dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-        requests.add(options);
-        final body = options.path == '/assets/17' ? _detailReply : _reply;
-        handler.resolve(Response(requestOptions: options, statusCode: 200, data: body));
-      }));
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options);
+            final body = options.path == '/assets/17' ? _detailReply : _reply;
+            handler.resolve(Response(requestOptions: options, statusCode: 200, data: body));
+          },
+        ),
+      );
       final ds = AssetApiDatasource(dio, const _FakeTokenStorage());
       await ds.getMyAssets();
 

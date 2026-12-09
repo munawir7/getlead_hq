@@ -6,18 +6,18 @@ enum AssetStatus {
 
   /// Value the API uses (`status=active` filter).
   String get apiValue => switch (this) {
-        AssetStatus.active => 'active',
-        AssetStatus.inRepair => 'in_repair',
-        AssetStatus.maintenance => 'maintenance',
-        AssetStatus.retired => 'retired',
-      };
+    AssetStatus.active => 'active',
+    AssetStatus.inRepair => 'in_repair',
+    AssetStatus.maintenance => 'maintenance',
+    AssetStatus.retired => 'retired',
+  };
 
   static AssetStatus fromApi(String? value) => switch (value) {
-        'in_repair' || 'repair' => AssetStatus.inRepair,
-        'maintenance' => AssetStatus.maintenance,
-        'retired' || 'disposed' => AssetStatus.retired,
-        _ => AssetStatus.active,
-      };
+    'in_repair' || 'repair' => AssetStatus.inRepair,
+    'maintenance' => AssetStatus.maintenance,
+    'retired' || 'disposed' => AssetStatus.retired,
+    _ => AssetStatus.active,
+  };
 }
 
 class AssetEntity {
@@ -69,8 +69,15 @@ class AssetEntity {
     this.assignedAt,
   });
 
+  /// The warranty ended before [today].
   bool isWarrantyExpired(DateTime today) {
     final until = warrantyUntil;
     return until != null && until.isBefore(DateTime(today.year, today.month, today.day));
   }
+
+  /// Needs attention: in repair / maintenance, or warranty expired.
+  bool needsCare(DateTime today) =>
+      status == AssetStatus.inRepair ||
+      status == AssetStatus.maintenance ||
+      isWarrantyExpired(today);
 }

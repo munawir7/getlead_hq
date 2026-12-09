@@ -10,7 +10,6 @@ abstract final class ApiConstants {
   static const String logout = '/auth/logout';
   static const String changePin = '/auth/change-pin';
   static const String me = '/auth/me';
-  static const String dashboardMy = '/dashboard/my';
   static const String tasks = '/tasks';
   static String taskComment(int id) => '/tasks/$id/comment';
   static const String reports = '/reports';

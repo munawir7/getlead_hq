@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../constants/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 class AppPinInput extends StatefulWidget {
   final int length;
@@ -23,11 +23,11 @@ class AppPinInput extends StatefulWidget {
 }
 
 class _AppPinInputState extends State<AppPinInput> {
-      static const double _boxWidthRatio = 0.16;
-      static const double _gapRatio = 0.04;
-      static const double _heightRatio = 1.16;
-      static const double _fontSize = 24;
-      static const double _radius = 16;
+  static const double _boxWidthRatio = 0.16;
+  static const double _gapRatio = 0.04;
+  static const double _heightRatio = 1.16;
+  static const double _fontSize = 24;
+  static const double _radius = 16;
 
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
@@ -38,15 +38,16 @@ class _AppPinInputState extends State<AppPinInput> {
     _controllers = List.generate(
       widget.length,
       (_) => widget.obscure ? _MaskedController() : TextEditingController(),
-      );
+    );
     _focusNodes = List.generate(widget.length, (_) => FocusNode());
 
-    for (int i= 0; i< widget.length; i++){
-      _focusNodes[i].addListener((){
-        if (_focusNodes[i].hasFocus){
+    for (int i = 0; i < widget.length; i++) {
+      _focusNodes[i].addListener(() {
+        if (_focusNodes[i].hasFocus) {
           _controllers[i].selection = TextSelection(
-            baseOffset: 0, 
-            extentOffset: _controllers[i].text.length);
+            baseOffset: 0,
+            extentOffset: _controllers[i].text.length,
+          );
         }
       });
     }
@@ -64,15 +65,14 @@ class _AppPinInputState extends State<AppPinInput> {
   }
 
   void _onBoxChanged(String value, int index) {
-  if (value.isNotEmpty && index < widget.length - 1) {
-    _focusNodes[index + 1].requestFocus();
+    if (value.isNotEmpty && index < widget.length - 1) {
+      _focusNodes[index + 1].requestFocus();
+    }
+    widget.onChanged(_controllers.map((c) => c.text).join());
   }
-  widget.onChanged(_controllers.map((c) => c.text).join());
-}
 
   KeyEventResult _onKey(KeyEvent event, int index) {
-    final isBackspace = event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.backspace;
+    final isBackspace = event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.backspace;
 
     if (isBackspace && _controllers[index].text.isEmpty && index > 0) {
       _controllers[index - 1].clear();
@@ -83,14 +83,14 @@ class _AppPinInputState extends State<AppPinInput> {
     return KeyEventResult.ignored;
   }
 
-     OutlineInputBorder _border(Color color, [double width = 1.5]) {
+  OutlineInputBorder _border(Color color, [double width = 1.5]) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(_radius),
       borderSide: BorderSide(color: color, width: width),
     );
   }
 
-     @override
+  @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,9 +120,7 @@ class _AppPinInputState extends State<AppPinInput> {
                         textAlign: TextAlign.center,
                         keyboardType: TextInputType.number,
                         maxLength: 1,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         style: const TextStyle(
                           fontSize: _fontSize,
                           fontWeight: FontWeight.w600,
@@ -161,7 +159,8 @@ class _AppPinInputState extends State<AppPinInput> {
     );
   }
 }
-   class _MaskedController extends TextEditingController {
+
+class _MaskedController extends TextEditingController {
   @override
   TextSpan buildTextSpan({
     required BuildContext context,

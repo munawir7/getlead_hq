@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../../domain/entities/daily_report_entity.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
 
 class DailyReportModel extends DailyReportEntity {
   const DailyReportModel({
@@ -15,10 +15,7 @@ class DailyReportModel extends DailyReportEntity {
   /// The report date comes from the row (`date` / `report_date`, or
   /// the day of `submitted_at`); [date] is used when the row has none
   /// (for example when one date was asked for).
-  factory DailyReportModel.fromJson(
-    Map<String, dynamic> json, {
-    String? date,
-  }) {
+  factory DailyReportModel.fromJson(Map<String, dynamic> json, {String? date}) {
     return DailyReportModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       date: _dateOf(json) ?? date ?? '',

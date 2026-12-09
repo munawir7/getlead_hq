@@ -1,6 +1,6 @@
-import '../../domain/entities/leave_balance_entity.dart';
-import '../../domain/entities/leave_request_entity.dart';
-import '../../domain/entities/staff_profile_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_balance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/staff_profile_entity.dart';
 
 /// Source of HR Staff Section data.
 ///

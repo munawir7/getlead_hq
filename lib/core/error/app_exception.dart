@@ -1,4 +1,4 @@
-import '../constants/app_strings.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
 
 /// The single error type that leaves the data and domain layers.
 ///

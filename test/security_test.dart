@@ -4,8 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/network/dio_client.dart';
@@ -24,6 +22,7 @@ import 'package:getlead_hq/features/tasks/domain/usecases/get_task_detail_usecas
 import 'package:getlead_hq/features/tasks/domain/usecases/update_task_usecase.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_provider.dart';
 import 'package:getlead_hq/main.dart';
+import 'package:provider/provider.dart';
 
 DioException _error(int status, Object? body) {
   final options = RequestOptions(path: '/x');
@@ -35,21 +34,21 @@ DioException _error(int status, Object? body) {
 }
 
 TaskDetailEntity _task(int id) => TaskDetailEntity(
-      task: TaskEntity(
-        id: id,
-        title: 'Task $id',
-        description: '',
-        priority: 'normal',
-        status: TaskStatus.pending,
-        dueDate: null,
-        category: 'general',
-        assigneeName: 'Test User',
-        creatorName: 'Test User',
-        createdAt: DateTime(2026),
-      ),
-      comments: const [],
-      history: const [],
-    );
+  task: TaskEntity(
+    id: id,
+    title: 'Task $id',
+    description: '',
+    priority: 'normal',
+    status: TaskStatus.pending,
+    dueDate: null,
+    category: 'general',
+    assigneeName: 'Test User',
+    creatorName: 'Test User',
+    createdAt: DateTime(2026),
+  ),
+  comments: const [],
+  history: const [],
+);
 
 /// Answers each task id when its completer is completed (in any order).
 class _SlowTasksRepository implements TasksRepository {
@@ -88,7 +87,9 @@ void main() {
 
     test('technical or very long text is replaced by a general message', () {
       expect(
-        mapDioException(_error(400, {'message': 'Call to undefined method in /var/www/app/Http/X.php'})).message,
+        mapDioException(
+          _error(400, {'message': 'Call to undefined method in /var/www/app/Http/X.php'}),
+        ).message,
         AppStrings.unknowError,
       );
       expect(mapDioException(_error(400, {'message': 'x' * 500})).message, AppStrings.unknowError);
@@ -107,12 +108,19 @@ void main() {
   group('login token', () {
     Future<Map<String, dynamic>> headersFor(String url) async {
       FlutterSecureStorage.setMockInitialValues({'auth_token': 'test-token'});
-      final dio = DioClient.create(const TokenStorage(FlutterSecureStorage()), onUnauthorized: () {});
+      final dio = DioClient.create(
+        const TokenStorage(FlutterSecureStorage()),
+        onUnauthorized: () {},
+      );
       late Map<String, dynamic> headers;
-      dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-        headers = options.headers;
-        handler.resolve(Response(requestOptions: options, statusCode: 200, data: {'ok': true}));
-      }));
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            headers = options.headers;
+            handler.resolve(Response(requestOptions: options, statusCode: 200, data: {'ok': true}));
+          },
+        ),
+      );
       await dio.get(url);
       return headers;
     }
@@ -172,7 +180,7 @@ void main() {
       'staff_name': 'Test User',
       'staff_role': 'junior_flutter_developer',
     });
-    
+
     await tester.pumpWidget(const MyApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

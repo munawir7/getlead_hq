@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../navigation/app_navigator.dart';
+import 'package:getlead_hq/core/navigation/app_navigator.dart';
 
 /// The logged-in session.
 ///

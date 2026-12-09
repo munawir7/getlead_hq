@@ -1,4 +1,4 @@
-import 'attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
 
 /// Today's check in / check out state.
 class TodayAttendanceEntity {

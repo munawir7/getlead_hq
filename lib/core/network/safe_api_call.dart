@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-import '../constants/app_strings.dart';
-import '../error/app_exception.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
 
 /// Runs an API call and makes sure only [AppException] can come out of it.
 ///

@@ -4,23 +4,19 @@ import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
-import 'task_card.dart';
+import 'package:getlead_hq/features/tasks/presentation/task_labels.dart';
+import 'package:getlead_hq/features/tasks/presentation/widgets/task_card.dart';
 
 extension TaskStatusColumnX on TaskStatus {
   /// Column titles exactly as on the web board.
-  String get columnLabel => switch (this) {
-        TaskStatus.pending => 'Pending',
-        TaskStatus.inProgress => 'In progress',
-        TaskStatus.blocked => 'Blocked',
-        TaskStatus.done => 'Done',
-      };
+  String get columnLabel => TaskLabels.status(this);
 
   Color get dotColor => switch (this) {
-        TaskStatus.pending => AppColors.dueTodayText,
-        TaskStatus.inProgress => AppColors.inProgressText,
-        TaskStatus.blocked => AppColors.absent,
-        TaskStatus.done => AppColors.completedText,
-      };
+    TaskStatus.pending => AppColors.dueTodayText,
+    TaskStatus.inProgress => AppColors.inProgressText,
+    TaskStatus.blocked => AppColors.absent,
+    TaskStatus.done => AppColors.completedText,
+  };
 }
 
 /// One board column: "● Pending      4" followed by its task cards,
@@ -43,7 +39,11 @@ class TaskStatusColumn extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: AppSizes.gridSpacing),
       padding: const EdgeInsets.fromLTRB(
-        AppSizes.cardPadding, AppSizes.cardPadding, AppSizes.cardPadding, 2),
+        AppSizes.cardPadding,
+        AppSizes.cardPadding,
+        AppSizes.cardPadding,
+        2,
+      ),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.radius),

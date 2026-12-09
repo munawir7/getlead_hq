@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/core/utils/name_helper.dart';
@@ -104,10 +105,14 @@ class TaskPriorityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, background, text) = switch (priority) {
-      'urgent' => ('Urgent', AppColors.priorityUrgentBg, AppColors.priorityUrgentText),
-      'high' => ('High', AppColors.priorityHighBg, AppColors.priorityHighText),
-      'low' => ('Low', AppColors.priorityLowBg, AppColors.priorityLowText),
-      _ => ('Normal', AppColors.priorityNormalBg, AppColors.priorityNormalText),
+      'urgent' => (
+        AppStrings.priorityUrgent,
+        AppColors.priorityUrgentBg,
+        AppColors.priorityUrgentText,
+      ),
+      'high' => (AppStrings.priorityHigh, AppColors.priorityHighBg, AppColors.priorityHighText),
+      'low' => (AppStrings.priorityLow, AppColors.priorityLowBg, AppColors.priorityLowText),
+      _ => (AppStrings.priorityNormal, AppColors.priorityNormalBg, AppColors.priorityNormalText),
     };
     return AppBadge(
       label: label,
@@ -128,10 +133,22 @@ class TaskStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, background, text) = switch (status) {
-      TaskStatus.pending => ('Pending', AppColors.priorityHighBg, AppColors.priorityHighText),
-      TaskStatus.inProgress => ('In Progress', AppColors.priorityNormalBg, AppColors.priorityNormalText),
-      TaskStatus.blocked => ('Blocked', AppColors.priorityUrgentBg, AppColors.priorityUrgentText),
-      TaskStatus.done => ('Done', AppColors.completedBg, AppColors.completedText),
+      TaskStatus.pending => (
+        AppStrings.statusPending,
+        AppColors.priorityHighBg,
+        AppColors.priorityHighText,
+      ),
+      TaskStatus.inProgress => (
+        AppStrings.statusInProgressBadge,
+        AppColors.priorityNormalBg,
+        AppColors.priorityNormalText,
+      ),
+      TaskStatus.blocked => (
+        AppStrings.statusBlocked,
+        AppColors.priorityUrgentBg,
+        AppColors.priorityUrgentText,
+      ),
+      TaskStatus.done => (AppStrings.statusDone, AppColors.completedBg, AppColors.completedText),
     };
     return AppBadge(
       label: label,

@@ -1,8 +1,8 @@
-import '../../domain/entities/attendance_record_entity.dart';
-import '../../domain/entities/attendance_summary_entity.dart';
-import '../../domain/entities/today_attendance_entity.dart';
-import '../../domain/repositories/attendance_repository.dart';
-import '../datasources/attendance_datasource.dart';
+import 'package:getlead_hq/features/staff/data/datasources/attendance_datasource.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/attendance_repository.dart';
 
 class AttendanceRepositoryImpl implements AttendanceRepository {
   final AttendanceDatasource datasource;
@@ -23,10 +23,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
   }
 
   @override
-  Future<AttendanceSummaryEntity> getMonthSummary({
-    required int year,
-    required int month,
-  }) =>
+  Future<AttendanceSummaryEntity> getMonthSummary({required int year, required int month}) =>
       datasource.getMonthSummary(year: year, month: month);
 
   @override

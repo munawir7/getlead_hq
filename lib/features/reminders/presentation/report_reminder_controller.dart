@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
+import 'package:getlead_hq/features/reminders/domain/report_reminder_scheduler.dart';
+import 'package:getlead_hq/features/reminders/domain/usecases/sync_report_reminder_usecase.dart';
 import 'package:provider/provider.dart';
-
-import '../domain/report_reminder_scheduler.dart';
-import '../domain/usecases/sync_report_reminder_usecase.dart';
 
 /// Keeps the daily report reminder up to date. Lives for one login session:
 /// when the session ends (logout or expired login) the reminder is removed,

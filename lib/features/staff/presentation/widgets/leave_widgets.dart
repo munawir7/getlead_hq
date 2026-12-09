@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/date_helper.dart';
-import '../../../../core/widgets/app_badge.dart';
-import '../../../../core/widgets/app_loader.dart';
-import '../../domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
+import 'package:getlead_hq/core/widgets/app_badge.dart';
+import 'package:getlead_hq/core/widgets/app_loader.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
 
 /// "Annual Leave  0 / 12  [progress]  12 days remaining"
 class LeaveBalanceCard extends StatelessWidget {
@@ -15,12 +15,7 @@ class LeaveBalanceCard extends StatelessWidget {
   final int used;
   final int total;
 
-  const LeaveBalanceCard({
-    super.key,
-    required this.label,
-    required this.used,
-    required this.total,
-  });
+  const LeaveBalanceCard({super.key, required this.label, required this.used, required this.total});
 
   @override
   Widget build(BuildContext context) {
@@ -73,23 +68,23 @@ class LeaveStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (status) {
       LeaveStatus.pending => const AppBadge(
-          label: AppStrings.pending,
-          background: AppColors.dueTodayBg,
-          border: AppColors.dueTodayBorder,
-          textColor: AppColors.dueTodayText,
-        ),
+        label: AppStrings.pending,
+        background: AppColors.dueTodayBg,
+        border: AppColors.dueTodayBorder,
+        textColor: AppColors.dueTodayText,
+      ),
       LeaveStatus.approved => const AppBadge(
-          label: AppStrings.approved,
-          background: AppColors.completedBg,
-          border: AppColors.completedBorder,
-          textColor: AppColors.completedText,
-        ),
+        label: AppStrings.approved,
+        background: AppColors.completedBg,
+        border: AppColors.completedBorder,
+        textColor: AppColors.completedText,
+      ),
       LeaveStatus.rejected => const AppBadge(
-          label: AppStrings.rejected,
-          background: AppColors.overdueBg,
-          border: AppColors.overdueBorder,
-          textColor: AppColors.overdueText,
-        ),
+        label: AppStrings.rejected,
+        background: AppColors.overdueBg,
+        border: AppColors.overdueBorder,
+        textColor: AppColors.overdueText,
+      ),
     };
   }
 }
@@ -139,18 +134,18 @@ class LeaveRequestCard extends StatelessWidget {
           Row(
             children: [
               if (serial != null) ...[
-                Text('$serial.', style: AppTextStyles.taskTitle.copyWith(color: AppColors.textMuted)),
-                const SizedBox(width: 6),
+                Text(
+                  '$serial.',
+                  style: AppTextStyles.taskTitle.copyWith(color: AppColors.textMuted),
+                ),
+                AppGap.w6,
               ],
               Expanded(child: Text(request.leaveLabel, style: AppTextStyles.taskTitle)),
               LeaveStatusBadge(status: request.status),
             ],
           ),
           AppGap.h6,
-          Text(
-            '$dates  ·  ${AppStrings.dayCount(request.days)}',
-            style: AppTextStyles.taskMeta,
-          ),
+          Text('$dates  ·  ${AppStrings.dayCount(request.days)}', style: AppTextStyles.taskMeta),
           if (request.reason.isNotEmpty) ...[
             AppGap.h8,
             Text(request.reason, style: AppTextStyles.body),
@@ -165,7 +160,10 @@ class LeaveRequestCard extends StatelessWidget {
                       onPressed: onCancel,
                       style: TextButton.styleFrom(foregroundColor: AppColors.error),
                       icon: const Icon(Icons.close_rounded, size: 18),
-                      label: const Text(AppStrings.cancel, style: TextStyle(fontWeight: FontWeight.w600)),
+                      label: const Text(
+                        AppStrings.cancel,
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
             ),
           ],
@@ -212,7 +210,9 @@ class _CancelLeaveDialog extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 12, 8, 12),
             child: Row(
               children: [
-                const Expanded(child: Text(AppStrings.cancelLeaveTitle, style: AppTextStyles.sectionTitle)),
+                const Expanded(
+                  child: Text(AppStrings.cancelLeaveTitle, style: AppTextStyles.sectionTitle),
+                ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(false),
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -228,9 +228,12 @@ class _CancelLeaveDialog extends StatelessWidget {
               TextSpan(
                 style: AppTextStyles.body.copyWith(height: 1.5),
                 children: [
-                  const TextSpan(text: 'Are you sure you want to cancel this '),
-                  TextSpan(text: leaveType, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  const TextSpan(text: ' request? ${AppStrings.cannotBeUndone}'),
+                  const TextSpan(text: AppStrings.cancelLeaveConfirmStart),
+                  TextSpan(
+                    text: leaveType,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const TextSpan(text: AppStrings.cancelLeaveConfirmEnd),
                 ],
               ),
             ),
@@ -255,7 +258,10 @@ class _CancelLeaveDialog extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                     ),
-                    child: const Text(AppStrings.keep, style: TextStyle(fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      AppStrings.keep,
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
                 AppGap.w8,

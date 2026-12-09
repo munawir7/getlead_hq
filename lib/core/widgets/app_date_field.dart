@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
-import '../constants/app_sizes.dart';
-import '../theme/app_text_styles.dart';
-import '../theme/app_theme.dart';
-import '../utils/date_helper.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/theme/app_theme.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
 
 /// Labelled, read-only date field that opens a picker on tap.
 /// Matches the look of AppTextField (caps label, filled box).
@@ -68,10 +68,7 @@ class AppDateField extends StatelessWidget {
           AppGap.h6,
           Padding(
             padding: const EdgeInsets.only(left: 12),
-            child: Text(
-              errorText!,
-              style: AppTextStyles.error.copyWith(color: AppColors.error),
-            ),
+            child: Text(errorText!, style: AppTextStyles.error.copyWith(color: AppColors.error)),
           ),
         ],
       ],

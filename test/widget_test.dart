@@ -32,6 +32,6 @@ void main() {
 
     expect(find.byType(BottomNavigationBar), findsOneWidget);
     expect(find.text(AppStrings.signIn), findsNothing);
-    expect(find.text('TE'), findsOneWidget); // initials in the top bar
+    expect(find.text('TU'), findsOneWidget); // initials in the top bar (Test User)
   });
 }

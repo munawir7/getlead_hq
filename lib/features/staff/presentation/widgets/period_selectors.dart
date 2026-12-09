@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 /// ‹  November 2026  ›   (a null callback disables that arrow)
 class MonthNavigator extends StatelessWidget {
@@ -22,7 +22,11 @@ class MonthNavigator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _NavButton(icon: Icons.chevron_left, tooltip: AppStrings.previousMonth, onPressed: onPrevious),
+        _NavButton(
+          icon: Icons.chevron_left,
+          tooltip: AppStrings.previousMonth,
+          onPressed: onPrevious,
+        ),
         Expanded(
           child: Text(label, textAlign: TextAlign.center, style: AppTextStyles.sectionTitle),
         ),
@@ -59,12 +63,7 @@ class YearSelector extends StatelessWidget {
   final List<int> years;
   final ValueChanged<int>? onChanged;
 
-  const YearSelector({
-    super.key,
-    required this.year,
-    required this.years,
-    required this.onChanged,
-  });
+  const YearSelector({super.key, required this.year, required this.years, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -84,9 +83,7 @@ class YearSelector extends StatelessWidget {
           style: AppTextStyles.rowTitle.copyWith(fontWeight: FontWeight.w700),
           icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.dark),
           padding: const EdgeInsets.symmetric(vertical: 8),
-          items: [
-            for (final y in years) DropdownMenuItem(value: y, child: Text('$y')),
-          ],
+          items: [for (final y in years) DropdownMenuItem(value: y, child: Text('$y'))],
           onChanged: onChanged == null ? null : (y) => y == null ? null : onChanged!(y),
         ),
       ),

@@ -1,6 +1,6 @@
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/error/app_exception.dart';
-import '../repositories/staff_repository.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
+import 'package:getlead_hq/features/staff/domain/repositories/staff_repository.dart';
 
 /// Rules for a new login PIN, as on the web "Change Password" popup:
 /// - exactly 4 digits

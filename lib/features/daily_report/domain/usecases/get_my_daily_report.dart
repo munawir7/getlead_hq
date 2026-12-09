@@ -1,5 +1,5 @@
-import '../entities/daily_report_entity.dart';
-import '../repositories/daily_report_repository.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
+import 'package:getlead_hq/features/daily_report/domain/repositories/daily_report_repository.dart';
 
 class GetMyDailyReportUseCase {
   final DailyReportRepository repository;

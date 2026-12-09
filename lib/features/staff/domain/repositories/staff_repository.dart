@@ -1,6 +1,6 @@
-import '../entities/leave_balance_entity.dart';
-import '../entities/leave_request_entity.dart';
-import '../entities/staff_profile_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_balance_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/staff_profile_entity.dart';
 
 /// HR self-service data for the logged-in staff member.
 abstract class StaffRepository {

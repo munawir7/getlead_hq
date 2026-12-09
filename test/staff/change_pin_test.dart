@@ -22,7 +22,9 @@ void main() {
       for (final bad in ['', '123', '12345', '12a4', '    ']) {
         expect(
           () => useCase(newPin: bad, confirmPin: bad),
-          throwsA(isA<AppException>().having((e) => e.message, 'message', AppStrings.pinMustBeFourDigits)),
+          throwsA(
+            isA<AppException>().having((e) => e.message, 'message', AppStrings.pinMustBeFourDigits),
+          ),
           reason: '"$bad" should be refused',
         );
       }
@@ -44,7 +46,7 @@ void main() {
     Future<void> openPopup(WidgetTester tester) async {
       await pumpStaffPage(tester);
       await tapStaffTab(tester, AppStrings.profile);
-      final button = find.text(AppStrings.changePassword);
+      final button = find.text(AppStrings.changePin);
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
@@ -63,7 +65,10 @@ void main() {
 
     testWidgets('different PINs show an error and keep the popup open', (tester) async {
       await openPopup(tester);
-      final fields = find.descendant(of: find.byType(ChangePinDialog), matching: find.byType(TextField));
+      final fields = find.descendant(
+        of: find.byType(ChangePinDialog),
+        matching: find.byType(TextField),
+      );
 
       await tester.enterText(fields.at(0), '1234');
       await tester.enterText(fields.at(1), '9999');
@@ -76,7 +81,9 @@ void main() {
 
     testWidgets('only digits, at most 4, can be typed', (tester) async {
       await openPopup(tester);
-      final field = find.descendant(of: find.byType(ChangePinDialog), matching: find.byType(TextField)).first;
+      final field = find
+          .descendant(of: find.byType(ChangePinDialog), matching: find.byType(TextField))
+          .first;
 
       await tester.enterText(field, '12ab345');
       expect(tester.widget<TextField>(field).controller!.text, '1234');
@@ -84,7 +91,10 @@ void main() {
 
     testWidgets('matching PINs close the popup and confirm the update', (tester) async {
       await openPopup(tester);
-      final fields = find.descendant(of: find.byType(ChangePinDialog), matching: find.byType(TextField));
+      final fields = find.descendant(
+        of: find.byType(ChangePinDialog),
+        matching: find.byType(TextField),
+      );
 
       await tester.enterText(fields.at(0), '4821');
       await tester.enterText(fields.at(1), '4821');

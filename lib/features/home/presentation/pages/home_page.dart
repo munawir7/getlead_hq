@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
-import 'package:getlead_hq/core/session/app_session.dart';
-import 'package:getlead_hq/core/widgets/app_dialog.dart';
 import 'package:getlead_hq/core/widgets/app_top_bar.dart';
-import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
-import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_page.dart';
 import 'package:getlead_hq/features/assets/presentation/pages/assets_page.dart';
+import 'package:getlead_hq/features/auth/presentation/confirm_logout.dart';
+import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_page.dart';
+import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
 import 'package:getlead_hq/features/staff/presentation/pages/staff_page.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
-import '../../../reminders/presentation/report_reminder_controller.dart';
-import '../providers/home_provider.dart';
+import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -22,12 +19,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
-  static const List<Widget> _tabs = [
-    MyTasksPage(),
-    DailyReportPage(),
-    AssetsPage(),
-    StaffPage(),
-  ];
+  static const List<Widget> _tabs = [MyTasksPage(), DailyReportPage(), AssetsPage(), StaffPage()];
 
   @override
   void initState() {
@@ -60,28 +52,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) ReportReminderController.maybeOf(context)?.sync();
   }
 
-  Future<void> _confirmLogout() async {
-    final confirmed = await AppDialog.show(
-      context,
-      title: AppStrings.logout,
-      message: AppStrings.logoutConfirm,
-      confirmText: AppStrings.logout,
-      cancelText: AppStrings.cancel,
-    );
-    if (confirmed != true || !mounted) return;
-
-    await context.read<LoginProvider>().logout();
-    // Throws away every provider holding this user's data.
-    AppSession.end();
-  }
-
   @override
   Widget build(BuildContext context) {
     final home = context.watch<HomeProvider>();
     final currentIndex = home.currentIndex;
 
     return Scaffold(
-      appBar: AppTopBar(name: home.staffName, onAvatarTap: _confirmLogout),
+      appBar: AppTopBar(name: home.staffName, onAvatarTap: () => confirmLogout(context)),
       body: SafeArea(child: _tabs[currentIndex]),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
@@ -91,22 +68,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         unselectedItemColor: AppColors.textMuted,
         onTap: context.read<HomeProvider>().changeTab,
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.check_box_outlined),
-            label: 'My Tasks',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.check_box_outlined), label: AppStrings.myTasks),
           BottomNavigationBarItem(
             icon: Icon(Icons.description_outlined),
-            label: 'Daily Report',
+            label: AppStrings.dailyReport,
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.work_outline),
-            label: 'Assets',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            label: 'Staff',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.work_outline), label: AppStrings.assets),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: AppStrings.staffTab),
         ],
       ),
     );

@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../constants/app_strings.dart';
-import '../error/app_exception.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/error/app_exception.dart';
 
 /// The login token and the logged-in staff member's name and role, kept in
 /// the phone's secure storage (Android Keystore / iOS Keychain).

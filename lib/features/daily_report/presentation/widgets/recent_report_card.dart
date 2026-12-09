@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/date_helper.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/utils/date_helper.dart';
 
 /// One row in "Recent Reports": date and time on the left, "View" on the
 /// right. Reports are read-only on mobile.
@@ -13,12 +13,7 @@ class RecentReportCard extends StatelessWidget {
   final String time;
   final VoidCallback? onView;
 
-  const RecentReportCard({
-    super.key,
-    required this.date,
-    required this.time,
-    this.onView,
-  });
+  const RecentReportCard({super.key, required this.date, required this.time, this.onView});
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +47,7 @@ class RecentReportCard extends StatelessWidget {
                 ),
                 AppGap.w8,
                 const Icon(Icons.visibility_outlined, size: 18, color: AppColors.primary),
-                const SizedBox(width: 4),
+                AppGap.w4,
                 const Text(AppStrings.view, style: AppTextStyles.linkAction),
               ],
             ),

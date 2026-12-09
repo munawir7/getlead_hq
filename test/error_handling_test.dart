@@ -24,18 +24,22 @@ DioException _error(int status, [Object? body]) {
 
 Dio _replying(Object? body) {
   final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'));
-  dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-    handler.resolve(Response(requestOptions: options, statusCode: 200, data: body));
-  }));
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) {
+        handler.resolve(Response(requestOptions: options, statusCode: 200, data: body));
+      },
+    ),
+  );
   return dio;
 }
 
 Map<String, dynamic> _taskRow(Object? id) => {
-      'id': id,
-      'title': 'Task $id',
-      'status': 'pending',
-      'created_at': '2026-11-01 10:00:00',
-    };
+  'id': id,
+  'title': 'Task $id',
+  'status': 'pending',
+  'created_at': '2026-11-01 10:00:00',
+};
 
 /// Check-in is accepted, but reading today again fails.
 class _MarkedNotReloadedRepo implements AttendanceRepository {
@@ -47,7 +51,8 @@ class _MarkedNotReloadedRepo implements AttendanceRepository {
 
   // Anything else (the quiet month refresh) fails like a dropped connection.
   @override
-  dynamic noSuchMethod(Invocation invocation) => Future<Never>.error(const AppException(AppStrings.noInternet));
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<Never>.error(const AppException(AppStrings.noInternet));
 }
 
 void main() {
@@ -78,7 +83,12 @@ void main() {
       final detail = TaskDetailModel.fromJson({
         'task': _taskRow(5),
         'comments': [
-          {'id': '1', 'staff_name': 'Test User', 'comment': 'ok', 'created_at': '2026-11-02 10:00:00'},
+          {
+            'id': '1',
+            'staff_name': 'Test User',
+            'comment': 'ok',
+            'created_at': '2026-11-02 10:00:00',
+          },
           'junk',
         ],
         'history': [
@@ -104,7 +114,11 @@ void main() {
 
     test('login: no token is never a login', () {
       expect(
-        safeApiCall(() async => LoginModel.fromJson({'staff': {'id': 1}})),
+        safeApiCall(
+          () async => LoginModel.fromJson({
+            'staff': {'id': 1},
+          }),
+        ),
         throwsA(isA<AppException>()),
       );
     });
@@ -138,7 +152,10 @@ void main() {
       expect(await provider.checkIn(), isTrue);
       expect(provider.actionError, isNull);
       expect(provider.today?.checkIn, isNotNull);
-      expect(provider.today!.checkIn!.isBefore(before.subtract(const Duration(seconds: 1))), isFalse);
+      expect(
+        provider.today!.checkIn!.isBefore(before.subtract(const Duration(seconds: 1))),
+        isFalse,
+      );
 
       // Check out works the same way and keeps the check-in time.
       final checkedIn = provider.today!.checkIn;

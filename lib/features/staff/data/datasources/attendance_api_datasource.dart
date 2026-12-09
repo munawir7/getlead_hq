@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
-
-import '../../../../core/constants/api_constants.dart';
-import '../../../../core/network/safe_api_call.dart';
-import '../../domain/entities/attendance_record_entity.dart';
-import '../../domain/entities/attendance_summary_entity.dart';
-import '../../domain/entities/today_attendance_entity.dart';
-import '../models/attendance_month_model.dart';
-import 'attendance_datasource.dart';
+import 'package:getlead_hq/core/constants/api_constants.dart';
+import 'package:getlead_hq/core/network/safe_api_call.dart';
+import 'package:getlead_hq/features/staff/data/datasources/attendance_datasource.dart';
+import 'package:getlead_hq/features/staff/data/models/attendance_month_model.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_record_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/attendance_summary_entity.dart';
+import 'package:getlead_hq/features/staff/domain/entities/today_attendance_entity.dart';
 
 /// Attendance from the live API: `GET /api/attendance/my?month=&year=`.
 ///
@@ -41,7 +40,12 @@ class AttendanceApiDatasource implements AttendanceDatasource {
     request.catchError((Object _) {
       _months.remove(key);
       return const AttendanceMonthModel(
-        summary: AttendanceSummaryEntity(workingDays: 0, present: 0, absent: 0, totalWorked: Duration.zero),
+        summary: AttendanceSummaryEntity(
+          workingDays: 0,
+          present: 0,
+          absent: 0,
+          totalWorked: Duration.zero,
+        ),
         records: [],
       );
     });
@@ -49,7 +53,10 @@ class AttendanceApiDatasource implements AttendanceDatasource {
   }
 
   @override
-  Future<List<AttendanceRecordEntity>> getMonthRecords({required int year, required int month}) async {
+  Future<List<AttendanceRecordEntity>> getMonthRecords({
+    required int year,
+    required int month,
+  }) async {
     // The current month changes during the day, so always ask again.
     if (_isCurrentMonth(year, month)) _months.remove('$year-$month');
     return (await _month(year, month)).records;
@@ -83,9 +90,7 @@ class AttendanceApiDatasource implements AttendanceDatasource {
     final lastMonth = year < now.year ? 12 : (year == now.year ? now.month : 0);
     final counts = await Future.wait([
       for (var month = 1; month <= 12; month++)
-        month <= lastMonth
-            ? _month(year, month).then((m) => m.summary.present)
-            : Future.value(0),
+        month <= lastMonth ? _month(year, month).then((m) => m.summary.present) : Future.value(0),
     ]);
     return counts;
   }

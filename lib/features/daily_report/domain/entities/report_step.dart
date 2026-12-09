@@ -29,22 +29,34 @@ class ReportStep {
 
   /// web `type: 'number'`: one whole number.
   ReportStep.number(String key, String emoji, String question, {bool decimal = false})
-      : this._(key, emoji, question, ReportStepKind.single, [
-          ReportInput(key, decimal ? ReportInputKind.decimal : ReportInputKind.whole),
-        ]);
+    : this._(key, emoji, question, ReportStepKind.single, [
+        ReportInput(key, decimal ? ReportInputKind.decimal : ReportInputKind.whole),
+      ]);
 
   /// web `type: 'textarea'`: free text.
-  ReportStep.text(String key, String emoji, String question, {String hint = '', bool optional = false})
-      : this._(key, emoji, question, ReportStepKind.single, [ReportInput(key, ReportInputKind.longText)],
-            hint: hint, optional: optional);
+  ReportStep.text(
+    String key,
+    String emoji,
+    String question, {
+    String hint = '',
+    bool optional = false,
+  }) : this._(
+         key,
+         emoji,
+         question,
+         ReportStepKind.single,
+         [ReportInput(key, ReportInputKind.longText)],
+         hint: hint,
+         optional: optional,
+       );
 
   /// web `type: 'dual'` / `'dual_text'`: two answers saved under their own keys.
   ReportStep.pair(String key, String emoji, String question, ReportInput first, ReportInput second)
-      : this._(key, emoji, question, ReportStepKind.pair, [first, second]);
+    : this._(key, emoji, question, ReportStepKind.pair, [first, second]);
 
   /// web `type: 'repeatable'`: any number of rows, saved as a list under [key].
   ReportStep.list(String key, String emoji, String question, List<ReportInput> columns)
-      : this._(key, emoji, question, ReportStepKind.list, columns);
+    : this._(key, emoji, question, ReportStepKind.list, columns);
 
   /// Every `report_data` key this question fills.
   Iterable<String> get dataKeys =>

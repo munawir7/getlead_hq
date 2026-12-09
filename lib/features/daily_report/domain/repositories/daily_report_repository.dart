@@ -1,4 +1,4 @@
-import '../entities/daily_report_entity.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
 
 abstract class DailyReportRepository {
   /// The logged-in staff member's report for [date] (YYYY-MM-DD), or null.
@@ -9,8 +9,5 @@ abstract class DailyReportRepository {
   Future<List<DailyReportEntity>> getMyRecentReports({required int days});
 
   /// Creates or updates the logged-in staff member's report for [date].
-  Future<void> submitReport({
-    required String date,
-    required Map<String, dynamic> data,
-  });
+  Future<void> submitReport({required String date, required Map<String, dynamic> data});
 }

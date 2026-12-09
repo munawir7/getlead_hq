@@ -7,7 +7,8 @@ import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/widgets/app_dropdown.dart';
 
-import '../../domain/entities/report_step.dart';
+import 'package:getlead_hq/features/daily_report/domain/entities/report_step.dart';
+import 'package:getlead_hq/features/daily_report/domain/report_answers.dart';
 
 /// One row of a list question (for example one payment): a text box per
 /// typed column and the picked value per choice column.
@@ -16,19 +17,19 @@ class ReportListRow {
   final Map<String, String> choices;
 
   ReportListRow(List<ReportInput> columns)
-      : boxes = {
-          for (final c in columns)
-            if (c.kind != ReportInputKind.choice) c.key: TextEditingController(),
-        },
-        choices = {
-          for (final c in columns)
-            if (c.kind == ReportInputKind.choice && c.options.isNotEmpty) c.key: c.options.first,
-        };
+    : boxes = {
+        for (final c in columns)
+          if (c.kind != ReportInputKind.choice) c.key: TextEditingController(),
+      },
+      choices = {
+        for (final c in columns)
+          if (c.kind == ReportInputKind.choice && c.options.isNotEmpty) c.key: c.options.first,
+      };
 
   Map<String, String> get values => {
-        for (final e in boxes.entries) e.key: e.value.text,
-        ...choices,
-      };
+    for (final e in boxes.entries) e.key: e.value.text,
+    ...choices,
+  };
 
   void dispose() {
     for (final box in boxes.values) {
@@ -182,10 +183,6 @@ class _ListRowCard extends StatelessWidget {
   }
 }
 
-/// "renewal" → "Renewal".
-String formatChoice(String option) =>
-    option.isEmpty ? option : option[0].toUpperCase() + option.substring(1);
-
 /// One text or number box, with its label when it has one.
 class _AnswerBox extends StatelessWidget {
   final ReportInput input;
@@ -203,9 +200,9 @@ class _AnswerBox extends StatelessWidget {
   });
 
   static OutlineInputBorder _border(Color color, [double width = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppSizes.rowRadius),
-        borderSide: BorderSide(color: color, width: width),
-      );
+    borderRadius: BorderRadius.circular(AppSizes.rowRadius),
+    borderSide: BorderSide(color: color, width: width),
+  );
 
   static final _decimal = FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'));
 

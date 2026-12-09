@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 
-import '../../domain/entities/asset_entity.dart';
-import '../../domain/usecases/asset_usecases.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
+import 'package:getlead_hq/features/assets/domain/entities/asset_summary.dart';
+import 'package:getlead_hq/features/assets/domain/usecases/asset_usecases.dart';
 
 /// Assets tab: the assets assigned to the logged-in staff member.
 class MyAssetsProvider extends ChangeNotifier with SafeChangeNotifier {
@@ -17,6 +18,9 @@ class MyAssetsProvider extends ChangeNotifier with SafeChangeNotifier {
   String? _error;
 
   List<AssetEntity> get assets => _assets;
+
+  /// Total / Active / Needs care counts of my assets, as of today.
+  AssetSummary get summary => AssetSummary.of(_assets, DateTime.now());
   bool get hasLoaded => _hasLoaded;
   bool get isLoading => _isLoading;
 

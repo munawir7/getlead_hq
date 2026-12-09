@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
@@ -24,6 +22,7 @@ import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report
 import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_view_page.dart';
 import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:provider/provider.dart';
 
 class _FakeLoginRepository implements LoginRepository {
   @override
@@ -63,10 +62,7 @@ class _FakeReportRepository implements DailyReportRepository {
   }
 
   @override
-  Future<void> submitReport({
-    required String date,
-    required Map<String, dynamic> data,
-  }) async {}
+  Future<void> submitReport({required String date, required Map<String, dynamic> data}) async {}
 }
 
 const _storage = FlutterSecureStorage();
@@ -262,9 +258,11 @@ void main() {
       tester,
       Builder(
         builder: (context) => TextButton(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<bool>(
-            builder: (_) => DailyReportFormPage(date: DateTime(2026, 11, 28), role: 'sales_rep'),
-          )),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<bool>(
+              builder: (_) => DailyReportFormPage(date: DateTime(2026, 11, 28), role: 'sales_rep'),
+            ),
+          ),
           child: const Text('Open form'),
         ),
       ),
@@ -283,5 +281,40 @@ void main() {
 
     expect(find.byType(DailyReportFormPage), findsNothing);
     expect(find.text('Open form'), findsOneWidget);
+  });
+
+  testWidgets('leaving a form with typed answers asks first', (tester) async {
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<bool>(
+              builder: (_) => DailyReportFormPage(date: DateTime(2026, 11, 28)),
+            ),
+          ),
+          child: const Text('Open form'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open form'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Fixed the login bug');
+    await tester.pump();
+
+    // Back arrow: asks, "Keep editing" stays with the answer.
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.discardReportTitle), findsOneWidget);
+    await tester.tap(find.text(AppStrings.keepEditing));
+    await tester.pumpAndSettle();
+    expect(find.text('Fixed the login bug'), findsOneWidget);
+
+    // Back arrow again, "Discard" leaves.
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.discard));
+    await tester.pumpAndSettle();
+    expect(find.byType(DailyReportFormPage), findsNothing);
   });
 }

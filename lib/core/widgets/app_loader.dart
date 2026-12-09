@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
 
 class AppLoader extends StatelessWidget {
   final double size;
@@ -12,14 +12,14 @@ class AppLoader extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CircularProgressIndicator(strokeWidth: 2.5, color: color,),
+      child: CircularProgressIndicator(strokeWidth: 2.5, color: color),
     );
   }
 }
 
 class AppFullScreenLoader extends StatelessWidget {
-  const AppFullScreenLoader ({super.key});
+  const AppFullScreenLoader({super.key});
 
   @override
-  Widget build(BuildContext context)=> const Center(child: AppLoader(),);
+  Widget build(BuildContext context) => const Center(child: AppLoader());
 }

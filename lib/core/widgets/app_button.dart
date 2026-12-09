@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
-import '../constants/app_sizes.dart';
-import '../theme/app_text_styles.dart';
-import '../theme/app_theme.dart';
-import 'app_loader.dart';
+import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
+import 'package:getlead_hq/core/theme/app_theme.dart';
+import 'package:getlead_hq/core/widgets/app_loader.dart';
 
 /// Primary filled button.
 ///
@@ -45,13 +45,10 @@ class AppButton extends StatelessWidget {
       height: expanded ? AppSizes.buttonHeight : AppSizes.compactButtonHeight,
       child: ElevatedButton(
         style: _style.copyWith(
-          backgroundColor:
-              color == null ? null : WidgetStatePropertyAll(color),
+          backgroundColor: color == null ? null : WidgetStatePropertyAll(color),
           padding: expanded
               ? null
-              : const WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: 24),
-                ),
+              : const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
         ),
         onPressed: isLoading ? null : onPressed,
         child: isLoading
@@ -64,15 +61,10 @@ class AppButton extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: expanded
-                          ? AppTextStyles.button
-                          : AppTextStyles.buttonCompact,
+                      style: expanded ? AppTextStyles.button : AppTextStyles.buttonCompact,
                     ),
                   ),
-                  if (trailingIcon != null) ...[
-                    AppGap.w8,
-                    Icon(trailingIcon, size: 20),
-                  ],
+                  if (trailingIcon != null) ...[AppGap.w8, Icon(trailingIcon, size: 20)],
                 ],
               ),
       ),
@@ -109,10 +101,7 @@ class AppSecondaryButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (leadingIcon != null) ...[
-              Icon(leadingIcon, size: 18),
-              AppGap.w8,
-            ],
+            if (leadingIcon != null) ...[Icon(leadingIcon, size: 18), AppGap.w8],
             Flexible(
               child: Text(
                 label,
