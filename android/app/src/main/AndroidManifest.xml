@@ -6,6 +6,9 @@
          and keep the scheduled reminder after a phone restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Reminder at the exact minute (granted by default up to Android 13;
+         on 14+ the user can allow it, otherwise we fall back to inexact). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 
     <!-- Security: no backups of app data (the login is in secure storage)
          and HTTPS only. -->

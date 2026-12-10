@@ -1,15 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/notifications/local_notifications.dart';
 import 'package:getlead_hq/features/reminders/domain/report_reminder_scheduler.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 /// The reminder as a phone notification (flutter_local_notifications).
 ///
-/// Scheduled "inexact" (Android may deliver it a few minutes late), so no
-/// exact-alarm permission is needed. Android 13+ asks the user once for
-/// notification permission, the first time a reminder is set.
+/// Scheduled as an exact alarm when Android allows it (by default up to
+/// Android 13), so it shows at the chosen minute. Otherwise it falls back to
+/// "inexact", which some phones (e.g. Honor) deliver several minutes late.
+/// Android 13+ asks the user once for notification permission, the first
+/// time a reminder is set.
 class LocalReportReminderScheduler implements ReportReminderScheduler {
   static const int _id = 1001;
   static const String _payload = 'daily_report';
@@ -23,25 +26,13 @@ class LocalReportReminderScheduler implements ReportReminderScheduler {
   bool _askedPermission = false;
 
   LocalReportReminderScheduler({required this.onTap, FlutterLocalNotificationsPlugin? plugin})
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? LocalNotifications.plugin;
 
   Future<void> _init() async {
     if (_ready) return;
     tz_data.initializeTimeZones();
-    await _plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        // Permission is asked when the first reminder is set, not at start.
-        iOS: DarwinInitializationSettings(
-          requestAlertPermission: false,
-          requestBadgePermission: false,
-          requestSoundPermission: false,
-        ),
-      ),
-      onDidReceiveNotificationResponse: (response) {
-        if (response.payload == _payload) onTap();
-      },
-    );
+    await LocalNotifications.ensureInitialized();
+    LocalNotifications.onTap(_payload, (_) => onTap());
     _ready = true;
   }
 
@@ -57,18 +48,25 @@ class LocalReportReminderScheduler implements ReportReminderScheduler {
   }
 
   @override
-  Future<void> schedule(DateTime at) async {
+  Future<void> schedule(DateTime at, {required bool beforeCutoff}) async {
+    // Mention the 6:30 PM cutoff only while it is still ahead.
+    final body = beforeCutoff ? AppStrings.reportReminderBody : AppStrings.reportReminderBodyShort;
     await _init();
     await _askPermissionOnce();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final exact = await android?.canScheduleExactNotifications() ?? false;
     await _plugin.zonedSchedule(
       id: _id,
       // The same moment in time; the zone only labels it.
       scheduledDate: tz.TZDateTime.from(at, tz.UTC),
       title: AppStrings.reportReminderTitle,
-      body: AppStrings.reportReminderBody,
+      body: body,
       payload: _payload,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      notificationDetails: const NotificationDetails(
+      androidScheduleMode: exact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'daily_report_reminder',
           AppStrings.reportReminderChannel,
@@ -76,9 +74,9 @@ class LocalReportReminderScheduler implements ReportReminderScheduler {
           importance: Importance.high,
           priority: Priority.high,
           // Shows both lines when the notification is expanded.
-          styleInformation: BigTextStyleInformation(AppStrings.reportReminderBody),
+          styleInformation: BigTextStyleInformation(body),
         ),
-        iOS: DarwinNotificationDetails(),
+        iOS: const DarwinNotificationDetails(),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -35,7 +36,11 @@ import 'package:getlead_hq/features/daily_report/domain/usecases/submit_daily_re
 import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
 import 'package:getlead_hq/features/home/presentation/pages/home_page.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:getlead_hq/features/push/data/firebase_push_service.dart';
+import 'package:getlead_hq/features/push/domain/push_message.dart';
+import 'package:getlead_hq/features/push/presentation/push_controller.dart';
 import 'package:getlead_hq/features/reminders/data/local_report_reminder_scheduler.dart';
+import 'package:getlead_hq/features/reminders/data/secure_reminder_settings_repository.dart';
 import 'package:getlead_hq/features/reminders/domain/usecases/sync_report_reminder_usecase.dart';
 import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
 import 'package:getlead_hq/features/staff/data/datasources/attendance_api_datasource.dart';
@@ -68,7 +73,7 @@ import 'package:getlead_hq/features/tasks/presentation/providers/task_detail_pro
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+Future<void> main() async {
   // Last line of defence: an unexpected error is logged (debug builds only)
   // instead of closing the app. Error details never reach the screen.
   FlutterError.onError = (details) {
@@ -81,6 +86,15 @@ void main() {
   if (kReleaseMode) {
     // A broken widget shows a short note instead of a grey box.
     ErrorWidget.builder = (_) => const AppErrorFallback();
+  }
+
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    // Reads android/app/google-services.json (project "getlead-hq-app").
+    await Firebase.initializeApp();
+  } catch (_) {
+    // No Firebase (for example no Google Play services): the app works
+    // as before, just without push notifications.
   }
 
   runApp(const MyApp());
@@ -258,16 +272,37 @@ class MyApp extends StatelessWidget {
             final scheduler = LocalReportReminderScheduler(
               onTap: () => home.changeTab(HomeProvider.dailyReportTab),
             );
+            final settings = SecureReminderSettingsRepository(const FlutterSecureStorage());
             return ReportReminderController(
               SyncReportReminderUseCase(
                 GetTodayAttendanceUseCase(context.read<AttendanceRepository>()),
                 GetMyDailyReportUseCase(context.read<DailyReportRepository>()),
                 scheduler,
+                settings,
               ),
               scheduler,
+              settings,
             );
           },
           dispose: (_, reminder) => reminder.cancel(),
+        ),
+
+        // Push notifications (Firebase). A tapped notification opens the
+        // tab it is about; stopped (token deleted) when the session ends.
+        Provider<PushController>(
+          create: (context) {
+            final home = context.read<HomeProvider>();
+            return PushController(
+              FirebasePushService(),
+              onOpen: (target) => switch (target) {
+                PushTarget.tasks => home.changeTab(HomeProvider.myTasksTab),
+                PushTarget.dailyReport => home.changeTab(HomeProvider.dailyReportTab),
+                PushTarget.leave => home.changeTab(HomeProvider.staffTab),
+                PushTarget.none => null,
+              },
+            );
+          },
+          dispose: (_, push) => push.stop(),
         ),
       ],
       child: MaterialApp(

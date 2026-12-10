@@ -337,9 +337,24 @@ abstract final class AppStrings {
 
   // Daily report reminder (notification)
   static const String reportReminderTitle = 'Daily report pending';
+  static const String reportReminderBodyShort =
+      "You checked in today but haven't submitted your daily report yet.";
+
+  /// Used when the reminder goes off before the portal closes at 6:30 PM.
   static const String reportReminderBody =
-      "You checked in today but haven't submitted your daily report yet.\n"
+      '$reportReminderBodyShort\n'
       'The portal will not accept submissions after 6:30 PM.';
+
+  // Reminder time setting (bell in the top bar)
+  static String reminderTooltip(String time) => 'Report reminder: $time';
+  static const String reminderSheetTitle = 'Reminder time';
+  static const String reminderSheetSubtitle =
+      "You'll be reminded at this time if today's report isn't submitted. Up to 6:30 PM.";
+  static const String reminderQuickPicks = 'Quick picks';
+  static const String save = 'Save';
+  static const String reminderTooLate =
+      'Choose a time up to 6:30 PM. The portal stops accepting reports after that.';
+  static String reminderSetTo(String time) => 'Reminder set for $time';
 
   // Daily report date window (last 7 days)
   static const String reportDateWindowHint = 'Select a date (last 7 days)';
@@ -349,6 +364,11 @@ abstract final class AppStrings {
   static const String reportReminderChannel = 'Daily report reminder';
   static const String reportReminderChannelDescription =
       'Reminds you to submit your daily report on days you checked in.';
+
+  // Push notifications (Firebase)
+  static const String pushChannelName = 'Getlead HQ updates';
+  static const String pushChannelDescription =
+      'Tasks, comments, leave and other updates from Getlead HQ.';
 
   // Task search results
   static String searchResultCount(int count, String query) =>

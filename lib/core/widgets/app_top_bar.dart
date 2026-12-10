@@ -11,7 +11,10 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String name;
   final VoidCallback? onAvatarTap;
 
-  const AppTopBar({super.key, required this.name, this.onAvatarTap});
+  /// Icons shown just before the avatar (e.g. the reminder bell).
+  final List<Widget> actions;
+
+  const AppTopBar({super.key, required this.name, this.onAvatarTap, this.actions = const []});
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -49,6 +52,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
+        ...actions,
         Padding(
           padding: const EdgeInsets.only(right: 16),
           // Long-press / screen readers say what the avatar does.

@@ -5,7 +5,9 @@ import 'package:getlead_hq/core/widgets/app_top_bar.dart';
 import 'package:getlead_hq/features/assets/presentation/pages/assets_page.dart';
 import 'package:getlead_hq/features/auth/presentation/confirm_logout.dart';
 import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_page.dart';
+import 'package:getlead_hq/features/daily_report/presentation/widgets/report_reminder_button.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:getlead_hq/features/push/presentation/push_controller.dart';
 import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
 import 'package:getlead_hq/features/staff/presentation/pages/staff_page.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
@@ -31,12 +33,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _start() async {
     final home = context.read<HomeProvider>();
     final reminder = ReportReminderController.maybeOf(context);
+    final push = PushController.maybeOf(context);
     await home.start();
     // Opened by tapping "Daily report pending": go straight to Daily Report.
     if (await reminder?.openedFromReminder() ?? false) {
       home.changeTab(HomeProvider.dailyReportTab);
     }
     reminder?.sync();
+    push?.start();
   }
 
   @override
@@ -58,7 +62,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final currentIndex = home.currentIndex;
 
     return Scaffold(
-      appBar: AppTopBar(name: home.staffName, onAvatarTap: () => confirmLogout(context)),
+      appBar: AppTopBar(
+        name: home.staffName,
+        onAvatarTap: () => confirmLogout(context),
+        actions: const [ReportReminderButton()],
+      ),
       body: SafeArea(child: _tabs[currentIndex]),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,

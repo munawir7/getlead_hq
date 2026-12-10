@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:getlead_hq/features/reminders/domain/entities/reminder_time.dart';
+import 'package:getlead_hq/features/reminders/domain/reminder_settings_repository.dart';
 import 'package:getlead_hq/features/reminders/domain/report_reminder_scheduler.dart';
 import 'package:getlead_hq/features/reminders/domain/usecases/sync_report_reminder_usecase.dart';
 import 'package:provider/provider.dart';
@@ -10,9 +12,22 @@ import 'package:provider/provider.dart';
 class ReportReminderController {
   final SyncReportReminderUseCase _sync;
   final ReportReminderScheduler _scheduler;
+  final ReminderSettingsRepository _settings;
   bool _launchChecked = false;
 
-  ReportReminderController(this._sync, this._scheduler);
+  ReportReminderController(this._sync, this._scheduler, this._settings);
+
+  /// The staff member's reminder time (default 5:30 PM).
+  Future<ReminderTime> readTime() => _settings.readTime();
+
+  /// Saves a new reminder time and sets today's reminder for it.
+  /// Returns false (and keeps the old time) for a time after 6:30 PM.
+  Future<bool> setTime(ReminderTime time) async {
+    if (!time.isAllowed) return false;
+    await _settings.saveTime(time);
+    await sync();
+    return true;
+  }
 
   /// The controller, or null where it is not provided (screens in tests).
   static ReportReminderController? maybeOf(BuildContext context) {
