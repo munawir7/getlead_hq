@@ -26,10 +26,10 @@ class AppBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s10, vertical: AppSpacing.s5),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         border: Border.all(color: border),
       ),
       child: Row(
@@ -37,13 +37,13 @@ class AppBadge extends StatelessWidget {
         children: [
           if (showDot) ...[
             Container(
-              width: 6,
-              height: 6,
+              width: AppSizes.badgeDot,
+              height: AppSizes.badgeDot,
               decoration: BoxDecoration(color: textColor, shape: BoxShape.circle),
             ),
             AppGap.w6,
           ],
-          if (icon != null) ...[Icon(icon, size: 14, color: textColor), AppGap.w4],
+          if (icon != null) ...[Icon(icon, size: AppSizes.iconXs, color: textColor), AppGap.w4],
           Flexible(
             child: Text(
               label,

@@ -42,6 +42,11 @@ abstract final class AppColors {
   static const Color loginCirclePink = Color(0x1AE57373);
   static const Color loginCircleGrey = Color(0x0D64748B);
   static const Color shadow = Color(0x14000000);
+
+  /// Floating cards (the top message card): a soft wide shadow plus a
+  /// thin close one.
+  static const Color shadowFloating = Color(0x1F0F172A);
+  static const Color shadowFloatingEdge = Color(0x0D0F172A);
   static const Color white = Colors.white;
 
   static const Color overdueBg = Color(0xFFFEF0F0);

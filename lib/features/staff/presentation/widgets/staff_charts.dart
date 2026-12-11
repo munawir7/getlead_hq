@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
-import 'package:getlead_hq/core/constants/app_sizes.dart' show AppGap;
+import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/date_helper.dart';
@@ -14,7 +14,10 @@ import 'package:intl/intl.dart';
 const double _chartHeight = 200;
 const double _leftAxisSpace = 28;
 const double _axisNameSpace = 18;
-final TextStyle _axisStyle = AppTextStyles.tileLabel.copyWith(letterSpacing: 0, fontSize: 10);
+const TextStyle _axisStyle = AppTextStyles.chartAxis;
+const double _lineBarWidth = 5;
+const double _barWidth = 12;
+const double _dotRadius = 3.5;
 final List<String> _monthLabels = [
   for (var m = 1; m <= 12; m++) DateFormat('MMM').format(DateTime(2000, m)),
 ];
@@ -99,9 +102,11 @@ class WorkingHoursChart extends StatelessWidget {
               barRods: [
                 BarChartRodData(
                   toY: dailyHours[day] ?? 0,
-                  width: 5,
+                  width: _lineBarWidth,
                   color: AppColors.primary,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(AppSizes.radiusXs),
+                  ),
                 ),
               ],
             ),
@@ -122,7 +127,7 @@ class WorkingHoursChart extends StatelessWidget {
             getTooltipItem: (group, _, rod, _) => BarTooltipItem(
               '${AppStrings.dayLabel(group.x)}\n'
               '${formatDuration(Duration(minutes: (rod.toY * 60).round()))}',
-              const TextStyle(color: AppColors.white, fontWeight: FontWeight.w600, fontSize: 12),
+              AppTextStyles.chartTooltip,
             ),
           ),
         ),
@@ -154,9 +159,11 @@ class MonthlyAttendanceChart extends StatelessWidget {
               barRods: [
                 BarChartRodData(
                   toY: (i < values.length ? values[i] : 0).toDouble(),
-                  width: 12,
+                  width: _barWidth,
                   color: AppColors.primary,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(AppSizes.radiusBar),
+                  ),
                 ),
               ],
             ),
@@ -173,7 +180,7 @@ class MonthlyAttendanceChart extends StatelessWidget {
             getTooltipColor: (_) => AppColors.dark,
             getTooltipItem: (group, _, rod, _) => BarTooltipItem(
               '${_monthLabel(group.x)}: ${rod.toY.toInt()}',
-              const TextStyle(color: AppColors.white, fontWeight: FontWeight.w600, fontSize: 12),
+              AppTextStyles.chartTooltip,
             ),
           ),
         ),
@@ -209,7 +216,7 @@ class MonthlyLeaveChart extends StatelessWidget {
             barWidth: 2,
             dotData: FlDotData(
               getDotPainter: (_, _, _, _) =>
-                  FlDotCirclePainter(radius: 3.5, color: AppColors.primary, strokeWidth: 0),
+                  FlDotCirclePainter(radius: _dotRadius, color: AppColors.primary, strokeWidth: 0),
             ),
           ),
         ],
@@ -227,11 +234,7 @@ class MonthlyLeaveChart extends StatelessWidget {
               for (final s in spots)
                 LineTooltipItem(
                   '${_monthLabel(s.x.toInt())}: ${s.y.toInt()}',
-                  const TextStyle(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
-                  ),
+                  AppTextStyles.chartTooltip,
                 ),
             ],
           ),
@@ -284,7 +287,8 @@ FlTitlesData _titles({
 FlGridData _grid(double interval) => FlGridData(
   drawVerticalLine: false,
   horizontalInterval: interval,
-  getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.border, strokeWidth: 1),
+  getDrawingHorizontalLine: (_) =>
+      const FlLine(color: AppColors.border, strokeWidth: AppSizes.divider),
 );
 
 final FlBorderData _border = FlBorderData(

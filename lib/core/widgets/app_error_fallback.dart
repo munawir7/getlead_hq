@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 /// Shown in release builds in place of a widget that failed to build
 /// (instead of Flutter's grey box). It never shows the error itself.
@@ -17,15 +18,11 @@ class AppErrorFallback extends StatelessWidget {
         color: AppColors.white,
         child: Center(
           child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(AppSpacing.s16),
             child: Text(
               AppStrings.somethingWentWrong,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textMuted,
-                decoration: TextDecoration.none,
-              ),
+              style: AppTextStyles.errorFallback,
             ),
           ),
         ),

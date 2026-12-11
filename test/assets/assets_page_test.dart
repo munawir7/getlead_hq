@@ -101,7 +101,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AssetDetailPage), findsOneWidget);
-    expect(find.text(AppStrings.brand.toUpperCase()), findsOneWidget);
+    expect(find.text(AppStrings.assetDetailsTitle), findsOneWidget);
+    expect(find.text(AppStrings.sectionDevice), findsOneWidget);
     // Repair, checkup and assignment history are not shown on mobile.
     expect(find.textContaining('History'), findsNothing);
     expect(find.textContaining('repairs'), findsNothing);
@@ -119,5 +120,14 @@ void main() {
     expect(formatInrCompact(8500), '₹8.5K');
     expect(formatInrCompact(524000), '₹5.24L');
     expect(formatInrCompact(23000000), '₹2.30Cr');
+  });
+
+  test('exact rupees with Indian grouping (asset details)', () {
+    expect(formatInr(0), '₹0');
+    expect(formatInr(850), '₹850');
+    expect(formatInr(78500), '₹78,500');
+    expect(formatInr(125000), '₹1,25,000');
+    expect(formatInr(23000000), '₹2,30,00,000');
+    expect(formatInr(78500.5), '₹78,500.50');
   });
 }

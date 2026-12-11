@@ -146,7 +146,7 @@ class StaffHighlightTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s10, vertical: AppSpacing.s16),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -180,7 +180,7 @@ class StaffHighlightTile extends StatelessWidget {
 /// The label stays on one line and shrinks slightly only when needed, so it
 /// is never cut off on small phones or with large system text.
 class StaffQuickAction extends StatelessWidget {
-  static const double _iconCircle = 36;
+  static const double _iconCircle = AppSizes.iconCircle;
 
   final IconData icon;
   final String label;
@@ -202,7 +202,7 @@ class StaffQuickAction extends StatelessWidget {
         onTap: onTap,
         borderRadius: radius,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8, vertical: AppSpacing.s12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -210,7 +210,7 @@ class StaffQuickAction extends StatelessWidget {
                 width: _iconCircle,
                 height: _iconCircle,
                 decoration: const BoxDecoration(color: AppColors.overdueBg, shape: BoxShape.circle),
-                child: Icon(icon, size: 19, color: AppColors.primary),
+                child: Icon(icon, size: AppSizes.iconLg, color: AppColors.primary),
               ),
               AppGap.h8,
               // One line; shrinks a little only if it does not fit, so the
@@ -221,11 +221,7 @@ class StaffQuickAction extends StatelessWidget {
                   label,
                   maxLines: 1,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.dark,
-                  ),
+                  style: AppTextStyles.quickAction,
                 ),
               ),
             ],

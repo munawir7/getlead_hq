@@ -34,7 +34,7 @@ class StaffSectionTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(AppSpacing.s4),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -77,19 +77,17 @@ class _TabSegment extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppSizes.rowRadius - 2),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
             child: Column(
               children: [
-                Icon(tab.icon, size: 20, color: color),
+                Icon(tab.icon, size: AppSizes.iconLg, color: color),
                 AppGap.h4,
                 Text(
                   tab.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.tileLabel.copyWith(
+                  style: AppTextStyles.smallLabel.copyWith(
                     color: color,
-                    letterSpacing: 0,
-                    fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),

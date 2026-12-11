@@ -8,7 +8,7 @@ import 'package:getlead_hq/core/widgets/app_button.dart';
 /// Shown instead of four empty columns when the user has no tasks at all
 /// (no search, no filter): a short explanation and an "Add task" button.
 class TaskBoardEmpty extends StatelessWidget {
-  static const double _iconCircle = 60;
+  static const double _iconCircle = AppSizes.emptyStateIcon;
 
   final VoidCallback onAddTask;
 
@@ -18,7 +18,7 @@ class TaskBoardEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24, vertical: AppSpacing.s32),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -30,7 +30,11 @@ class TaskBoardEmpty extends StatelessWidget {
             width: _iconCircle,
             height: _iconCircle,
             decoration: const BoxDecoration(color: AppColors.mutedSurface, shape: BoxShape.circle),
-            child: const Icon(Icons.task_alt_rounded, size: 28, color: AppColors.textMuted),
+            child: const Icon(
+              Icons.task_alt_rounded,
+              size: AppSizes.icon2xl,
+              color: AppColors.textMuted,
+            ),
           ),
           AppGap.h16,
           const Text(

@@ -21,7 +21,7 @@ class AppCompactDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -32,7 +32,7 @@ class AppCompactDropdown<T> extends StatelessWidget {
           value: value,
           isDense: true,
           isExpanded: true,
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
           borderRadius: BorderRadius.circular(AppSizes.rowRadius),
           dropdownColor: AppColors.white,
           icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.dark),

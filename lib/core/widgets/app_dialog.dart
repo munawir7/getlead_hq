@@ -39,7 +39,7 @@ class AppDialog {
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: TextButton.styleFrom(
                 foregroundColor: isDestructive ? AppColors.error : AppColors.primary,
-                textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                textStyle: AppTextStyles.bold,
               ),
               child: Text(confirmText),
             ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_shadows.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 
 /// White rounded card with a soft shadow, used for page sections.
@@ -23,7 +23,7 @@ class AppCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.sectionCardRadius),
         border: Border.all(color: AppColors.border),
-        boxShadow: const [BoxShadow(color: AppColors.shadow, blurRadius: 16, offset: Offset(0, 4))],
+        boxShadow: AppShadows.card,
       ),
       child: child,
     );

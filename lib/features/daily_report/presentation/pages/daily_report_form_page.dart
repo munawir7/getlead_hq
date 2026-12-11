@@ -177,7 +177,7 @@ class _DailyReportFormPageState extends State<DailyReportFormPage> {
                 AppCard(
                   child: Column(
                     children: [
-                      Text(step.emoji, style: const TextStyle(fontSize: AppSizes.emojiLarge)),
+                      Text(step.emoji, style: AppTextStyles.emojiLarge),
                       AppGap.h12,
                       Text(
                         step.question,

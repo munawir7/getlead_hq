@@ -92,7 +92,7 @@ class _ReminderTimeSheetState extends State<ReminderTimeSheet> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(side, 16, side, side),
+            padding: const EdgeInsets.fromLTRB(side, AppSpacing.s16, side, side),
             child: Row(
               children: [
                 Expanded(
@@ -127,7 +127,7 @@ class _ReminderTimeSheetState extends State<ReminderTimeSheet> {
         AppGap.h16,
         // The chosen time, large, so it reads at a glance.
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
           decoration: BoxDecoration(
             color: AppColors.mutedSurface,
             borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -143,9 +143,7 @@ class _ReminderTimeSheetState extends State<ReminderTimeSheet> {
           height: _wheelHeight,
           child: CupertinoTheme(
             data: const CupertinoThemeData(
-              textTheme: CupertinoTextThemeData(
-                dateTimePickerTextStyle: TextStyle(fontSize: 21, color: AppColors.dark),
-              ),
+              textTheme: CupertinoTextThemeData(dateTimePickerTextStyle: AppTextStyles.timeWheel),
             ),
             child: CupertinoDatePicker(
               key: ValueKey(_wheelKey),
@@ -174,10 +172,9 @@ class _ReminderTimeSheetState extends State<ReminderTimeSheet> {
                 selectedColor: AppColors.primary,
                 backgroundColor: AppColors.white,
                 side: BorderSide(color: preset == _time ? AppColors.primary : AppColors.border),
-                labelStyle: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: preset == _time ? AppColors.white : AppColors.dark,
-                ),
+                labelStyle: preset == _time
+                    ? AppTextStyles.chipLabelSelected
+                    : AppTextStyles.chipLabel,
               ),
           ],
         ),

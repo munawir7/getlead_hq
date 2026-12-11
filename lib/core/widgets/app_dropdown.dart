@@ -46,7 +46,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
             return MenuAnchor(
               onOpen: () => setState(() => _open = true),
               onClose: () => setState(() => _open = false),
-              alignmentOffset: const Offset(0, 4),
+              alignmentOffset: const Offset(0, AppSpacing.s4),
               style: MenuStyle(
                 backgroundColor: const WidgetStatePropertyAll(AppColors.white),
                 surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -70,11 +70,11 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
                       ? null
                       : () => controller.isOpen ? controller.close() : controller.open(),
                   child: Container(
-                    height: 52,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    height: AppSizes.fieldHeight,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
                     decoration: BoxDecoration(
                       color: widget.fillColor,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppSizes.radius),
                       border: Border.all(
                         color: _open ? AppColors.primary : AppColors.border,
                         width: _open ? 1.5 : 1,

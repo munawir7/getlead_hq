@@ -73,7 +73,10 @@ class AppTextField extends StatelessWidget {
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: fillColor,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s16,
+              vertical: AppSpacing.s18,
+            ),
             enabledBorder: _border(AppColors.border),
             focusedBorder: _border(AppColors.primary, 1.5),
             errorBorder: _border(AppColors.error),
@@ -86,7 +89,7 @@ class AppTextField extends StatelessWidget {
 
   OutlineInputBorder _border(Color color, [double width = 1]) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppSizes.radius),
       borderSide: BorderSide(color: color, width: width),
     );
   }

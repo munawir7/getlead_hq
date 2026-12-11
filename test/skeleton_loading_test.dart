@@ -13,7 +13,7 @@ import 'package:getlead_hq/features/tasks/domain/usecases/create_task_usecase.da
 import 'package:getlead_hq/features/tasks/domain/usecases/get_tasks_usecase.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
-import 'package:getlead_hq/features/tasks/presentation/widgets/task_board_skeleton.dart';
+import 'package:getlead_hq/features/tasks/presentation/widgets/task_status_list.dart';
 import 'package:getlead_hq/features/tasks/presentation/widgets/task_summary_card.dart';
 import 'package:provider/provider.dart';
 
@@ -46,7 +46,7 @@ void _smallPhone(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('My Tasks shows skeletons while loading, then the real board', (tester) async {
+  testWidgets('My Tasks shows skeletons while loading, then the real page', (tester) async {
     _smallPhone(tester);
     final tasks = _SlowTasks();
 
@@ -61,10 +61,10 @@ void main() {
       ),
     );
     // The very first frame (before any request starts) is already a skeleton.
-    expect(find.byType(TaskBoardSkeleton), findsOneWidget);
+    expect(find.byType(TaskStatusList), findsOneWidget);
+    expect(find.byType(AppShimmer), findsWidgets);
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.byType(TaskBoardSkeleton), findsOneWidget);
     expect(find.byType(AppShimmer), findsWidgets);
     // Each of the four summary cards is one full shimmering box, the same
     // size as the card (no fake "0").
@@ -81,9 +81,8 @@ void main() {
     tasks.tasks.complete([]);
     await tester.pumpAndSettle();
 
-    expect(find.byType(TaskBoardSkeleton), findsNothing);
     expect(find.byType(AppShimmer), findsNothing);
-    // No tasks: the friendly empty board instead of four empty columns.
+    // No tasks: the friendly message instead of empty status rows.
     expect(find.text(AppStrings.noTasksYet), findsOneWidget);
     // The four tiles are counted from the (empty) list.
     expect(find.text('0'), findsNWidgets(4));
@@ -92,7 +91,7 @@ void main() {
   testWidgets('every skeleton fits a small phone with a 130% font', (tester) async {
     _smallPhone(tester);
     final skeletons = <Widget>[
-      const TaskBoardSkeleton(),
+      TaskStatusList(tasksFor: null, onOpen: (_) {}, onTapTask: (_) {}),
       const MyAssetsSkeleton(),
       const AppListSkeleton(cards: 3, rows: 2),
       for (final layout in StaffSkeletonLayout.values) StaffSkeleton(layout),

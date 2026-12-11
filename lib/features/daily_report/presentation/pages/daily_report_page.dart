@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/navigation/navigation.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/core/utils/name_helper.dart';
@@ -10,8 +11,6 @@ import 'package:getlead_hq/core/widgets/app_card.dart';
 import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:getlead_hq/features/daily_report/domain/entities/daily_report_entity.dart';
 import 'package:getlead_hq/features/daily_report/domain/report_dates.dart';
-import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_form_page.dart';
-import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_view_page.dart';
 import 'package:getlead_hq/features/daily_report/presentation/providers/daily_report_provider.dart';
 import 'package:getlead_hq/features/daily_report/presentation/widgets/recent_reports_section.dart';
 import 'package:getlead_hq/features/daily_report/presentation/widgets/report_date_field.dart';
@@ -98,21 +97,13 @@ class _DailyReportPageState extends State<DailyReportPage> with HomeTabReselect 
 
   void _openView(DailyReportEntity report) {
     final role = _role;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => DailyReportViewPage(report: report, role: role),
-      ),
-    );
+    AppNavigation.openDailyReport(context, report: report, role: role);
   }
 
   Future<void> _openForm(DateTime date) async {
     final role = _role;
-    final submitted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => DailyReportFormPage(date: date, role: role),
-      ),
-    );
-    if (submitted == true && mounted) _showMessage(AppStrings.reportSubmitted);
+    final submitted = await AppNavigation.openDailyReportForm(context, date: date, role: role);
+    if (submitted && mounted) _showMessage(AppStrings.reportSubmitted);
   }
 
   void _showMessage(String message, {bool isError = false}) =>
@@ -138,11 +129,7 @@ class _DailyReportPageState extends State<DailyReportPage> with HomeTabReselect 
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  '📝',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: AppSizes.emojiMedium),
-                ),
+                const Text('📝', textAlign: TextAlign.center, style: AppTextStyles.emojiMedium),
                 AppGap.h12,
                 const Text(
                   AppStrings.dailyReport,
@@ -164,7 +151,7 @@ class _DailyReportPageState extends State<DailyReportPage> with HomeTabReselect 
                   onPressed: _continue,
                 ),
                 AppGap.h24,
-                const Divider(color: AppColors.border, height: 1),
+                const Divider(color: AppColors.border, height: AppSizes.divider),
                 AppGap.h24,
                 RecentReportsSection(onView: _openView),
               ],

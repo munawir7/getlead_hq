@@ -48,11 +48,11 @@ class AppButton extends StatelessWidget {
           backgroundColor: color == null ? null : WidgetStatePropertyAll(color),
           padding: expanded
               ? null
-              : const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
+              : const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: AppSpacing.s24)),
         ),
         onPressed: isLoading ? null : onPressed,
         child: isLoading
-            ? const AppLoader(size: 22, color: AppColors.white)
+            ? const AppLoader(size: AppSizes.iconSize, color: AppColors.white)
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -64,7 +64,10 @@ class AppButton extends StatelessWidget {
                       style: expanded ? AppTextStyles.button : AppTextStyles.buttonCompact,
                     ),
                   ),
-                  if (trailingIcon != null) ...[AppGap.w8, Icon(trailingIcon, size: 20)],
+                  if (trailingIcon != null) ...[
+                    AppGap.w8,
+                    Icon(trailingIcon, size: AppSizes.iconLg),
+                  ],
                 ],
               ),
       ),
@@ -94,14 +97,14 @@ class AppSecondaryButton extends StatelessWidget {
           backgroundColor: AppColors.white,
           foregroundColor: AppColors.dark,
           side: const BorderSide(color: AppColors.border),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s20),
           shape: const RoundedRectangleBorder(borderRadius: AppTheme.radius),
         ),
         onPressed: onPressed,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (leadingIcon != null) ...[Icon(leadingIcon, size: 18), AppGap.w8],
+            if (leadingIcon != null) ...[Icon(leadingIcon, size: AppSizes.iconMd), AppGap.w8],
             Flexible(
               child: Text(
                 label,

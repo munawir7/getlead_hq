@@ -23,7 +23,7 @@ class LeaveBalanceCard extends StatelessWidget {
     final ratio = total == 0 ? 0.0 : (used / total).clamp(0.0, 1.0);
 
     return Container(
-      padding: const EdgeInsets.all(AppSizes.cardPadding + 2),
+      padding: const EdgeInsets.all(AppSizes.cardPadding + AppSpacing.s2),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -122,7 +122,7 @@ class LeaveRequestCard extends StatelessWidget {
         : '${formatShortDate(request.fromDate)} – ${formatDisplayDate(request.toDate)}';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppSpacing.s10),
       padding: const EdgeInsets.all(AppSizes.cardPadding),
       decoration: BoxDecoration(
         color: AppColors.fieldFill,
@@ -155,15 +155,15 @@ class LeaveRequestCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: isCancelling
-                  ? const Padding(padding: EdgeInsets.all(8), child: AppLoader(size: 18))
+                  ? const Padding(
+                      padding: EdgeInsets.all(AppSpacing.s8),
+                      child: AppLoader(size: AppSizes.iconMd),
+                    )
                   : TextButton.icon(
                       onPressed: onCancel,
                       style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      label: const Text(
-                        AppStrings.cancel,
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
+                      icon: const Icon(Icons.close_rounded, size: AppSizes.iconMd),
+                      label: const Text(AppStrings.cancel, style: AppTextStyles.semiBold),
                     ),
             ),
           ],
@@ -207,7 +207,12 @@ class _CancelLeaveDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 8, 12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s20,
+              AppSpacing.s12,
+              AppSpacing.s8,
+              AppSpacing.s12,
+            ),
             child: Row(
               children: [
                 const Expanded(
@@ -221,25 +226,22 @@ class _CancelLeaveDialog extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          const Divider(height: AppSizes.divider, color: AppColors.border),
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpacing.s20),
             child: Text.rich(
               TextSpan(
                 style: AppTextStyles.body.copyWith(height: 1.5),
                 children: [
                   const TextSpan(text: AppStrings.cancelLeaveConfirmStart),
-                  TextSpan(
-                    text: leaveType,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
+                  TextSpan(text: leaveType, style: AppTextStyles.bold),
                   const TextSpan(text: AppStrings.cancelLeaveConfirmEnd),
                 ],
               ),
             ),
           ),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.s16),
             decoration: BoxDecoration(
               color: AppColors.fieldFill,
               border: const Border(top: BorderSide(color: AppColors.border)),
@@ -255,13 +257,15 @@ class _CancelLeaveDialog extends StatelessWidget {
                       foregroundColor: AppColors.dark,
                       backgroundColor: AppColors.white,
                       side: const BorderSide(color: AppColors.border),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s18,
+                        vertical: AppSpacing.s14,
+                      ),
                     ),
-                    child: const Text(
-                      AppStrings.keep,
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
+                    child: const Text(AppStrings.keep, style: AppTextStyles.semiBold),
                   ),
                 ),
                 AppGap.w8,
@@ -271,14 +275,19 @@ class _CancelLeaveDialog extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primaryDark,
                       foregroundColor: AppColors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s18,
+                        vertical: AppSpacing.s14,
+                      ),
                     ),
                     child: const Text(
                       AppStrings.cancelRequest,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: AppTextStyles.bold,
                     ),
                   ),
                 ),

@@ -176,8 +176,8 @@ class _DueDateField extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppSizes.radius),
           child: Container(
-            height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            height: AppSizes.fieldHeight,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
             decoration: BoxDecoration(
               color: AppColors.inputFill,
               borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -191,7 +191,7 @@ class _DueDateField extends StatelessWidget {
                     style: value == null ? AppTextStyles.hint : AppTextStyles.input,
                   ),
                 ),
-                const Icon(Icons.calendar_today_outlined, size: 18),
+                const Icon(Icons.calendar_today_outlined, size: AppSizes.iconMd),
               ],
             ),
           ),

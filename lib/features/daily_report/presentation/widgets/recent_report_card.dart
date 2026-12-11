@@ -20,7 +20,7 @@ class RecentReportCard extends StatelessWidget {
     final formattedTime = formatReportTime(time);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpacing.s10),
       child: Material(
         color: AppColors.fieldFill,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -28,7 +28,10 @@ class RecentReportCard extends StatelessWidget {
           onTap: onView,
           borderRadius: BorderRadius.circular(AppSizes.rowRadius),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s16,
+              vertical: AppSpacing.s16,
+            ),
             // Date and time stack on the left so the row still fits with a
             // large system font; "View" always stays visible on the right.
             child: Row(
@@ -46,7 +49,11 @@ class RecentReportCard extends StatelessWidget {
                   ),
                 ),
                 AppGap.w8,
-                const Icon(Icons.visibility_outlined, size: 18, color: AppColors.primary),
+                const Icon(
+                  Icons.visibility_outlined,
+                  size: AppSizes.iconMd,
+                  color: AppColors.primary,
+                ),
                 AppGap.w4,
                 const Text(AppStrings.view, style: AppTextStyles.linkAction),
               ],

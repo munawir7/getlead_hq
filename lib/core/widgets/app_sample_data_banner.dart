@@ -13,14 +13,14 @@ class AppSampleDataBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.s10),
       decoration: BoxDecoration(
         color: AppColors.warningBg,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 18, color: AppColors.warningText),
+          const Icon(Icons.info_outline, size: AppSizes.iconMd, color: AppColors.warningText),
           AppGap.w8,
           Expanded(
             child: Text(

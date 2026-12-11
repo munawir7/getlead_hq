@@ -143,7 +143,7 @@ class _SummaryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s10, vertical: AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -153,16 +153,16 @@ class _SummaryTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8)),
-            child: Icon(icon, size: 17, color: color),
+            width: AppSizes.iconBoxSm,
+            height: AppSizes.iconBoxSm,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+            ),
+            child: Icon(icon, size: AppSizes.iconMd, color: color),
           ),
           AppGap.h8,
-          Text(
-            '$value',
-            style: AppTextStyles.pageTitle.copyWith(fontSize: 22, color: AppColors.dark),
-          ),
+          Text('$value', style: AppTextStyles.assetStat),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -210,13 +210,13 @@ class MyAssetCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: AppSizes.iconBoxMd,
+                  height: AppSizes.iconBoxMd,
                   decoration: BoxDecoration(
                     color: look.background,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppSizes.rowRadius),
                   ),
-                  child: Icon(look.icon, color: look.color, size: 24),
+                  child: Icon(look.icon, color: look.color, size: AppSizes.iconXl),
                 ),
                 AppGap.w12,
                 Expanded(
@@ -274,7 +274,7 @@ class MyAssetCard extends StatelessWidget {
                   ),
                 ),
                 const Padding(
-                  padding: EdgeInsets.only(left: 4, top: 10),
+                  padding: EdgeInsets.only(left: AppSpacing.s4, top: AppSpacing.s10),
                   child: Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
                 ),
               ],
@@ -298,7 +298,7 @@ class _Info extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: color),
+        Icon(icon, size: AppSizes.iconSm, color: color),
         AppGap.w4,
         Flexible(
           child: Text(text, style: AppTextStyles.taskMeta.copyWith(color: color)),
@@ -315,7 +315,7 @@ class MyAssetsEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24, vertical: AppSpacing.s36),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -324,10 +324,14 @@ class MyAssetsEmpty extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 72,
-            height: 72,
+            width: AppSizes.emptyStateIconLg,
+            height: AppSizes.emptyStateIconLg,
             decoration: const BoxDecoration(color: AppColors.overdueBg, shape: BoxShape.circle),
-            child: const Icon(Icons.inventory_2_outlined, size: 34, color: AppColors.primary),
+            child: const Icon(
+              Icons.inventory_2_outlined,
+              size: AppSizes.iconHero,
+              color: AppColors.primary,
+            ),
           ),
           AppGap.h16,
           const Text(
@@ -364,15 +368,28 @@ class MyAssetsSkeleton extends StatelessWidget {
                 const Expanded(
                   child: AppSkeletonCard(
                     radius: AppSizes.rowRadius,
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s10,
+                      vertical: AppSpacing.s12,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        AppSkeletonBox(width: 30, height: 30, radius: 8),
+                        AppSkeletonBox(
+                          width: AppSizes.iconBoxSm,
+                          height: AppSizes.iconBoxSm,
+                          radius: AppSizes.radiusSm,
+                        ),
                         AppGap.h8,
-                        AppSkeletonBox(width: 28, height: 22),
+                        AppSkeletonBox(
+                          width: AppSizes.skeletonTiny,
+                          height: AppSizes.skeletonNumber,
+                        ),
                         AppGap.h6,
-                        AppSkeletonBox(width: 56, height: 10),
+                        AppSkeletonBox(
+                          width: AppSizes.skeletonShort,
+                          height: AppSizes.skeletonTextSm,
+                        ),
                       ],
                     ),
                   ),
@@ -389,7 +406,11 @@ class MyAssetsSkeleton extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppSkeletonBox(width: 44, height: 44, radius: 12),
+                    AppSkeletonBox(
+                      width: AppSizes.iconBoxMd,
+                      height: AppSizes.iconBoxMd,
+                      radius: AppSizes.rowRadius,
+                    ),
                     AppGap.w12,
                     Expanded(
                       child: Column(
@@ -401,17 +422,27 @@ class MyAssetsSkeleton extends StatelessWidget {
                                 child: FractionallySizedBox(
                                   alignment: Alignment.centerLeft,
                                   widthFactor: 0.75,
-                                  child: AppSkeletonBox(height: 14),
+                                  child: AppSkeletonBox(height: AppSizes.skeletonText),
                                 ),
                               ),
                               AppGap.w8,
-                              AppSkeletonBox(width: 52, height: 20, radius: 10),
+                              AppSkeletonBox(
+                                width: AppSizes.skeletonShort,
+                                height: AppSizes.skeletonPill,
+                                radius: AppSizes.radiusMd,
+                              ),
                             ],
                           ),
                           AppGap.h8,
-                          AppSkeletonBox(width: 110, height: 10),
+                          AppSkeletonBox(
+                            width: AppSizes.skeletonLong,
+                            height: AppSizes.skeletonTextSm,
+                          ),
                           AppGap.h8,
-                          AppSkeletonBox(width: 140, height: 10),
+                          AppSkeletonBox(
+                            width: AppSizes.skeletonLong,
+                            height: AppSizes.skeletonTextSm,
+                          ),
                         ],
                       ),
                     ),

@@ -248,14 +248,14 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final note = this.note;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
       decoration: BoxDecoration(
         border: isLast ? null : const Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: accent ?? AppColors.textMuted),
+          Icon(icon, size: AppSizes.iconMd, color: accent ?? AppColors.textMuted),
           AppGap.w8,
           SizedBox(
             width: _labelWidth,

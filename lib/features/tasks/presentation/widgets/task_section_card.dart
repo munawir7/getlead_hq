@@ -6,7 +6,7 @@ import 'package:getlead_hq/core/theme/app_text_styles.dart';
 /// White section of the task details page, with an optional title
 /// ("Details", "Comments (2)"...) above its content.
 class TaskSectionCard extends StatelessWidget {
-  static const double _padding = 16;
+  static const double _padding = AppSpacing.s16;
 
   final String? title;
   final Widget child;

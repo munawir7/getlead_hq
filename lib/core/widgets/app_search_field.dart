@@ -57,7 +57,11 @@ class _AppSearchFieldState extends State<AppSearchField> {
         // Like the web: white box, light border, search icon in front.
         filled: true,
         fillColor: AppColors.white,
-        prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textMuted),
+        prefixIcon: const Icon(
+          Icons.search_rounded,
+          size: AppSizes.iconLg,
+          color: AppColors.textMuted,
+        ),
         border: _border(AppColors.border),
         enabledBorder: _border(AppColors.border),
         focusedBorder: _border(AppColors.primary),
@@ -68,7 +72,11 @@ class _AppSearchFieldState extends State<AppSearchField> {
               ? const SizedBox.shrink()
               : IconButton(
                   tooltip: AppStrings.clearSearch,
-                  icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.textMuted),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: AppSizes.iconLg,
+                    color: AppColors.textMuted,
+                  ),
                   onPressed: _clear,
                 ),
         ),

@@ -73,7 +73,7 @@ class _ReportSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: AppSizes.iconSize)),
+              Text(emoji, style: AppTextStyles.emojiIcon),
               AppGap.w8,
               Expanded(child: Text(title, style: AppTextStyles.sectionTitle)),
             ],

@@ -9,12 +9,11 @@ abstract final class AppStrings {
   static const String signIn = 'Sign In';
   static const String lastUsed = 'Last used';
   static const String company = 'Getlead Analytics Pvt Ltd';
-  static const String companyTag = "Your team's command center";
 
   static const String ok = 'OK';
   static const String cancel = 'Cancel';
   static const String logout = 'Log out';
-  static const String accountMenuTooltip = 'Your account (log out)';
+  static const String accountMenuTooltip = 'Your account';
   static const String logoutConfirm = 'Are you sure you want to log out?';
   static const String loginFailed = 'Login failed';
   static const String errorTitle = 'Something went wrong';
@@ -32,6 +31,10 @@ abstract final class AppStrings {
       'Something went wrong on this screen. Please go back and try again.';
   static const String storageError = 'Could not save your login on this phone. Please try again.';
   static const String sessionExpired = 'Your session has expired. Please sign in again.';
+  static const String loginFailedTitle = 'Sign in failed';
+  static const String loginSuccessTitle = 'Signed in successfully';
+  static String welcomeBack(String firstName) =>
+      firstName.isEmpty ? 'Welcome to $appName.' : 'Welcome back, $firstName.';
   static const String invalidCredentials = 'Invalid mobile number or PIN.';
 
   static const String retry = 'Retry';
@@ -146,6 +149,26 @@ abstract final class AppStrings {
   static const String inProgressCaption = 'Actively being worked';
   static const String completedTile = 'COMPLETED';
   static const String completedCaption = 'Marked done';
+  static const String tasksByStatus = 'Tasks by status';
+  static const String viewAll = 'View all';
+  static String viewAllTasks(int count) => 'View all ${taskCount(count)}';
+  static const String noTasksInStatus = 'No tasks here right now.';
+
+  // One status's task screen (Pending, In progress, Blocked, Done)
+  static const String pendingTasksTitle = 'Pending tasks';
+  static const String inProgressTasksTitle = 'In progress';
+  static const String blockedTasksTitle = 'Blocked tasks';
+  static const String doneTasksTitle = 'Done tasks';
+  static String searchStatusTasks(String status) => 'Search ${status.toLowerCase()} tasks';
+  static const String allPriorities = 'All';
+  static String noStatusTasks(String status) => 'No ${status.toLowerCase()} tasks';
+  static const String noStatusTasksHint = 'Tasks with this status will appear here.';
+  static const String noDoneTasksHint = 'Tasks you mark as done will appear here.';
+  static const String noFilterResults = 'No tasks match this priority.';
+
+  // Side menu
+  static const String openMenu = 'Open menu';
+  static const String menuTasksSection = 'TASKS';
 
   // Create task
   static const String createTaskTitle = 'Create task';
@@ -294,7 +317,6 @@ abstract final class AppStrings {
   static const String myAssetsActive = 'Active';
   static const String myAssetsNeedsCare = 'Needs care';
   static String assignedSince(String date) => 'Since $date';
-  static const String clearAll = 'Clear all';
   static const String assetActive = 'Active';
   static const String assetInRepair = 'In repair';
   static const String assetMaintenance = 'Maintenance';
@@ -319,6 +341,30 @@ abstract final class AppStrings {
 
   static String everyDays(int days) => '$days days';
   static String oldAge(String age) => '$age old';
+
+  // Asset details page (sections and alerts)
+  static const String assetDetailsTitle = 'Asset details';
+  static const String sectionDevice = 'Device';
+  static const String sectionAssignment = 'Assignment';
+  static const String sectionPurchase = 'Purchase & warranty';
+  static const String sectionMaintenance = 'Maintenance';
+  static const String serialNumber = 'Serial number';
+  static const String assetTag = 'Asset tag';
+  static const String assetAssignedTo = 'Assigned to';
+  static const String assignedSinceLabel = 'Assigned since';
+  static const String assetPurchasePrice = 'Price';
+  static const String warrantyUntil = 'Warranty until';
+  static const String assetNextCheckup = 'Next checkup';
+  static const String assetCheckupEvery = 'Checkup every';
+  static String copyValue(String label) => 'Copy ${label.toLowerCase()}';
+  static String copied(String label) => '$label copied';
+  static String checkupOverdue(int days) =>
+      'Checkup overdue by $days ${days == 1 ? 'day' : 'days'}';
+  static const String checkupDueToday = 'Checkup due today';
+  static String checkupDueIn(int days) => 'Checkup due in $days ${days == 1 ? 'day' : 'days'}';
+  static const String warrantyHasExpired = 'Warranty has expired';
+  static String warrantyEndsIn(int days) => 'Warranty ends in $days ${days == 1 ? 'day' : 'days'}';
+  static const String assetAlertHint = 'Please contact the admin team if action is needed.';
 
   static const String mobileRequired = 'Mobile number is required';
   static const String mobileInvalid = 'Enter a valid 10-digit mobile number';

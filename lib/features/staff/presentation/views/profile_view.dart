@@ -160,7 +160,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.white, width: 4),
+                    border: Border.all(color: AppColors.white, width: AppSizes.avatarRing),
                   ),
                   child: const Icon(Icons.person_outline, color: AppColors.white, size: avatar / 2),
                 ),
@@ -170,7 +170,7 @@ class _ProfileHeaderCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSizes.sectionCardPadding,
-              avatar / 2 + 12,
+              avatar / 2 + AppSpacing.s12,
               AppSizes.sectionCardPadding,
               AppSizes.sectionCardPadding,
             ),
@@ -182,7 +182,11 @@ class _ProfileHeaderCard extends StatelessWidget {
                   AppGap.h4,
                   Row(
                     children: [
-                      const Icon(Icons.work_outline, size: 16, color: AppColors.textMuted),
+                      const Icon(
+                        Icons.work_outline,
+                        size: AppSizes.iconSm,
+                        color: AppColors.textMuted,
+                      ),
                       AppGap.w8,
                       Expanded(child: Text(designation, style: AppTextStyles.bodyMuted)),
                     ],

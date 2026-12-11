@@ -14,30 +14,8 @@ import 'package:getlead_hq/features/staff/domain/leave_dates.dart';
 import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.dart';
 import 'package:provider/provider.dart';
 
-/// Opens Apply for Leave from anywhere (Leave tab, Dashboard quick action).
-/// Makes sure leave balances are loaded first, and shows the result.
-/// Returns true when a request was submitted.
-Future<bool> openApplyLeave(BuildContext context) async {
-  final leave = context.read<LeaveProvider>();
-  if (leave.balances.isEmpty) {
-    await leave.load();
-    if (!context.mounted) return false;
-    if (leave.balances.isEmpty) {
-      AppSnackBar.show(context, leave.error ?? AppStrings.unknowError, isError: true);
-      return false;
-    }
-  }
-
-  final submitted = await Navigator.of(
-    context,
-  ).push<bool>(MaterialPageRoute(builder: (_) => const ApplyLeavePage()));
-  if (submitted == true && context.mounted) {
-    AppSnackBar.show(context, AppStrings.leaveApplied);
-    return true;
-  }
-  return false;
-}
-
+/// Apply for Leave. Opened with AppNavigation.openApplyLeave, which loads
+/// the leave balances first.
 class ApplyLeavePage extends StatefulWidget {
   const ApplyLeavePage({super.key});
 
@@ -213,7 +191,7 @@ class _DaysSummary extends StatelessWidget {
     final tooMany = left != null && days > left;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s14, vertical: AppSpacing.s10),
       decoration: BoxDecoration(
         color: tooMany ? AppColors.overdueBg : AppColors.blueBg,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -222,7 +200,7 @@ class _DaysSummary extends StatelessWidget {
         children: [
           Icon(
             tooMany ? Icons.warning_amber_rounded : Icons.event_available_outlined,
-            size: 18,
+            size: AppSizes.iconMd,
             color: tooMany ? AppColors.overdueText : AppColors.blueText,
           ),
           AppGap.w8,

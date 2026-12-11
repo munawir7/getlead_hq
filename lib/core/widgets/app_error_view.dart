@@ -15,7 +15,7 @@ class AppErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s32),
       child: Column(
         children: [
           const Icon(Icons.error_outline, color: AppColors.error, size: AppSizes.iconChip),

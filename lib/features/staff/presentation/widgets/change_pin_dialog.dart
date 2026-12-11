@@ -78,7 +78,12 @@ class _ChangePinDialogState extends State<ChangePinDialog> {
           children: [
             // Header: title + close
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppSizes.pagePadding, 12, 8, 12),
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.pagePadding,
+                AppSpacing.s12,
+                AppSpacing.s8,
+                AppSpacing.s12,
+              ),
               child: Row(
                 children: [
                   const Expanded(
@@ -92,7 +97,7 @@ class _ChangePinDialogState extends State<ChangePinDialog> {
                 ],
               ),
             ),
-            const Divider(color: AppColors.border, height: 1),
+            const Divider(color: AppColors.border, height: AppSizes.divider),
             // Body: the two PIN fields
             Padding(
               padding: const EdgeInsets.all(AppSizes.pagePadding),
@@ -190,7 +195,10 @@ class _PinField extends StatelessWidget {
         counterText: '',
         filled: true,
         fillColor: AppColors.inputFill,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s16,
+          vertical: AppSpacing.s16,
+        ),
         enabledBorder: _border(AppColors.border),
         disabledBorder: _border(AppColors.border),
         focusedBorder: _border(AppColors.primary, 1.5),

@@ -18,12 +18,16 @@ class LoginProvider extends ChangeNotifier with SafeChangeNotifier {
   String? _errorMessage;
   bool _isPinHidden = true;
   bool _isLoggingOut = false;
+  String _staffName = '';
 
   LoginStatus get status => _status;
   String? get errorMessage => _errorMessage;
   bool get isPinHidden => _isPinHidden;
   bool get isLoading => _status == LoginStatus.loading;
   bool get isLoggingOut => _isLoggingOut;
+
+  /// Name of the staff member who just signed in (for the welcome message).
+  String get staffName => _staffName;
 
   void togglePinVisibility() {
     _isPinHidden = !_isPinHidden;
@@ -52,7 +56,8 @@ class LoginProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
 
     try {
-      await _loginUseCase(mobile: mobile, pin: pin);
+      final result = await _loginUseCase(mobile: mobile, pin: pin);
+      _staffName = result.staff.name;
       _status = LoginStatus.success;
       return true;
     } catch (e) {

@@ -5,6 +5,7 @@ import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/network/connectivity_provider.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:provider/provider.dart';
 
 /// Wraps every screen (MaterialApp.builder). While the phone is offline a
@@ -77,21 +78,15 @@ class _AppOfflineBannerState extends State<AppOfflineBanner> {
             child: Semantics(
               liveRegion: true,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s16,
+                  vertical: AppSpacing.s8,
+                ),
                 child: Row(
                   children: [
-                    Icon(icon, color: AppColors.white, size: 18),
+                    Icon(icon, color: AppColors.white, size: AppSizes.iconMd),
                     AppGap.w8,
-                    Expanded(
-                      child: Text(
-                        text,
-                        style: const TextStyle(
-                          color: AppColors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                    Expanded(child: Text(text, style: AppTextStyles.offlineBanner)),
                   ],
                 ),
               ),

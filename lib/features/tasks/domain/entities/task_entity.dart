@@ -10,6 +10,10 @@ enum TaskStatus {
   /// The value the API sends and expects ("in_progress"...).
   final String apiValue;
 
+  /// Open work, listed under "Tasks by status" on My Tasks (each opens its
+  /// own screen). Done tasks are opened from the side menu.
+  static const List<TaskStatus> open = [pending, inProgress, blocked];
+
   /// The status for an API value; an unknown value counts as pending.
   /// Case, spaces and dashes are ignored ("In Progress", "in-progress").
   static TaskStatus fromApi(String? value) => switch (_normalise(value)) {

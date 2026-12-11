@@ -62,11 +62,15 @@ class _StatGrid extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppSkeletonBox(width: AppSizes.iconChip, height: AppSizes.iconChip, radius: 10),
+                AppSkeletonBox(
+                  width: AppSizes.iconChip,
+                  height: AppSizes.iconChip,
+                  radius: AppSizes.radiusMd,
+                ),
                 AppGap.h12,
-                AppSkeletonBox(width: 48, height: 22),
+                AppSkeletonBox(width: AppSizes.skeletonShort, height: AppSizes.skeletonNumber),
                 AppGap.h8,
-                AppSkeletonBox(width: 80, height: 10),
+                AppSkeletonBox(width: AppSizes.skeletonMedium, height: AppSizes.skeletonTextSm),
               ],
             ),
           ),
@@ -86,10 +90,10 @@ class _ChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AppSkeletonBox(width: 140, height: 14),
+          const AppSkeletonBox(width: AppSizes.skeletonLong, height: AppSizes.skeletonText),
           AppGap.h16,
           SizedBox(
-            height: 140,
+            height: AppSizes.skeletonChart,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -97,7 +101,7 @@ class _ChartCard extends StatelessWidget {
                   Expanded(
                     child: FractionallySizedBox(
                       heightFactor: bar,
-                      child: const AppSkeletonBox(radius: 4),
+                      child: const AppSkeletonBox(radius: AppSizes.skeletonBarRadius),
                     ),
                   ),
                   if (bar != _bars.last) AppGap.w10,
@@ -120,9 +124,9 @@ class _TodayCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppSkeletonBox(width: 120, height: 14),
+          AppSkeletonBox(width: AppSizes.skeletonLong, height: AppSizes.skeletonText),
           AppGap.h8,
-          AppSkeletonBox(width: 180, height: 10),
+          AppSkeletonBox(width: AppSizes.skeletonWide, height: AppSizes.skeletonTextSm),
           AppGap.h16,
           AppSkeletonBox(height: AppSizes.compactButtonHeight, radius: AppSizes.rowRadius),
         ],
@@ -142,7 +146,7 @@ class _ListCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AppSkeletonBox(width: 130, height: 14),
+          const AppSkeletonBox(width: AppSizes.skeletonLong, height: AppSizes.skeletonText),
           for (var i = 0; i < rows; i++) ...[AppGap.h16, const AppSkeletonListTile()],
         ],
       ),
@@ -160,9 +164,9 @@ class _ProfileHeader extends StatelessWidget {
         children: [
           AppSkeletonCircle(size: AppSizes.avatarLarge),
           AppGap.h12,
-          AppSkeletonBox(width: 150, height: 16),
+          AppSkeletonBox(width: AppSizes.skeletonLong, height: AppSizes.skeletonTextLg),
           AppGap.h8,
-          AppSkeletonBox(width: 100, height: 10),
+          AppSkeletonBox(width: AppSizes.skeletonMedium, height: AppSizes.skeletonTextSm),
         ],
       ),
     );

@@ -234,7 +234,7 @@ class _AnswerBox extends StatelessWidget {
         hintStyle: AppTextStyles.bodyMuted,
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.all(16),
+        contentPadding: const EdgeInsets.all(AppSpacing.s16),
         enabledBorder: _border(AppColors.border),
         disabledBorder: _border(AppColors.border),
         focusedBorder: _border(AppColors.primary, 1.5),

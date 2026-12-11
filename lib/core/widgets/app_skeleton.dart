@@ -158,15 +158,21 @@ class AppSkeletonListTile extends StatelessWidget {
         if (roundLeading)
           AppSkeletonCircle(size: leadingSize)
         else
-          AppSkeletonBox(width: leadingSize, height: leadingSize, radius: 10),
+          AppSkeletonBox(width: leadingSize, height: leadingSize, radius: AppSizes.radiusMd),
         AppGap.w12,
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FractionallySizedBox(widthFactor: 0.7, child: AppSkeletonBox(height: 14)),
+              FractionallySizedBox(
+                widthFactor: 0.7,
+                child: AppSkeletonBox(height: AppSizes.skeletonText),
+              ),
               AppGap.h8,
-              FractionallySizedBox(widthFactor: 0.45, child: AppSkeletonBox(height: 10)),
+              FractionallySizedBox(
+                widthFactor: 0.45,
+                child: AppSkeletonBox(height: AppSizes.skeletonTextSm),
+              ),
             ],
           ),
         ),

@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_assets.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_shadows.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
-import 'package:getlead_hq/core/navigation/app_navigator.dart';
+import 'package:getlead_hq/core/navigation/navigation.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/input_formatters.dart';
+import 'package:getlead_hq/core/utils/name_helper.dart';
 import 'package:getlead_hq/core/utils/validators.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
+import 'package:getlead_hq/core/widgets/app_dialog.dart';
 import 'package:getlead_hq/core/widgets/app_pin_input.dart';
+import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:getlead_hq/core/widgets/app_text_field.dart';
 import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
 import 'package:getlead_hq/features/auth/presentation/widgets/login_background.dart';
@@ -31,6 +35,11 @@ class _LoginPageState extends State<LoginPage> {
   String? _recentMobile;
   bool _hasFocus = false;
   int _pinResetCount = 0;
+
+  /// Set after the first Sign In tap. From then on the fields are checked
+  /// live: each error updates (or disappears) as the user types.
+  bool _submitted = false;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +67,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _onSignIn() async {
     FocusScope.of(context).unfocus();
+    setState(() => _submitted = true);
 
     final isFormValid = _formKey.currentState!.validate();
     final pinError = Validators.pin(_pin);
@@ -69,19 +79,42 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
 
     if (success) {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+      AppNavigation.goHome(context);
+      // Shown on top of the home screen (the app's root overlay).
+      AppSnackBar.show(
+        context,
+        AppStrings.welcomeBack(getFirstName(provider.staffName)),
+        title: AppStrings.loginSuccessTitle,
+        atTop: true,
+      );
     } else {
       setState(() {
         _pin = '';
         _pinResetCount++;
       });
+      await _showLoginError(provider);
     }
+  }
+
+  /// Wrong number/PIN, no internet, server down…: shown as a popup.
+  /// The message is cleared once shown, so it never sticks on the page.
+  Future<void> _showLoginError(LoginProvider provider) async {
+    final message = provider.errorMessage;
+    if (message == null) return;
+    provider.clearError();
+    await AppDialog.show(context, title: AppStrings.loginFailedTitle, message: message);
+  }
+
+  void _onPinChanged(String value) {
+    _pin = value;
+    // Live check after the first Sign In tap; before that, no error while
+    // the user is still typing.
+    if (_submitted) setState(() => _pinError = Validators.pin(value));
   }
 
   @override
   Widget build(BuildContext context) {
     final isLoading = context.select<LoginProvider, bool>((p) => p.isLoading);
-    final errorMessage = context.select<LoginProvider, String?>((p) => p.errorMessage);
 
     // Same design as the web login: soft gradient background with
     // decorative circles, and the form inside a white rounded card.
@@ -96,16 +129,14 @@ class _LoginPageState extends State<LoginPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSizes.loginCardPadding,
-                    vertical: AppSizes.loginCardPadding + 8,
+                    vertical: AppSizes.loginCardPadding + AppSpacing.s8,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(AppSizes.loginCardRadius),
-                    boxShadow: const [
-                      BoxShadow(color: AppColors.shadow, blurRadius: 30, offset: Offset(0, 10)),
-                    ],
+                    boxShadow: AppShadows.loginCard,
                   ),
-                  child: _buildForm(isLoading, errorMessage),
+                  child: _buildForm(isLoading),
                 ),
               ),
             ),
@@ -115,9 +146,10 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _buildForm(bool isLoading, String? errorMessage) {
+  Widget _buildForm(bool isLoading) {
     return Form(
       key: _formKey,
+      autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
       child: Column(
         children: [
           ConstrainedBox(
@@ -136,22 +168,6 @@ class _LoginPageState extends State<LoginPage> {
             textAlign: TextAlign.center,
             style: AppTextStyles.bodyMuted,
           ),
-          if (errorMessage != null) ...[
-            AppGap.h24,
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.overdueBg,
-                border: Border.all(color: AppColors.primary),
-                borderRadius: BorderRadius.circular(AppSizes.rowRadius),
-              ),
-              child: Text(
-                errorMessage,
-                style: AppTextStyles.body.copyWith(color: AppColors.primary),
-              ),
-            ),
-          ],
           AppGap.h32,
           Focus(
             onFocusChange: (value) => setState(() => _hasFocus = value),
@@ -193,10 +209,7 @@ class _LoginPageState extends State<LoginPage> {
           AppPinInput(
             key: ValueKey(_pinResetCount),
             errorText: _pinError,
-            onChanged: (value) {
-              _pin = value;
-              if (errorMessage != null) context.read<LoginProvider>().clearError();
-            },
+            onChanged: _onPinChanged,
           ),
           AppGap.h24,
           AppButton(
@@ -206,18 +219,12 @@ class _LoginPageState extends State<LoginPage> {
             onPressed: _onSignIn,
           ),
           AppGap.h32,
-          const Divider(color: AppColors.border, height: 1),
+          const Divider(color: AppColors.border, height: AppSizes.divider),
           AppGap.h24,
           const Text(
             AppStrings.company,
             textAlign: TextAlign.center,
             style: AppTextStyles.footerTitle,
-          ),
-          AppGap.h4,
-          const Text(
-            AppStrings.companyTag,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMuted,
           ),
         ],
       ),

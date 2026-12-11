@@ -70,7 +70,11 @@ class TodayAttendanceCard extends StatelessWidget {
           AppGap.h8,
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textMuted),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: AppSizes.iconSm,
+                color: AppColors.textMuted,
+              ),
               AppGap.w8,
               Expanded(child: Text(formatFullDate(today.date), style: AppTextStyles.bodyMuted)),
             ],
@@ -151,7 +155,7 @@ class _TimeLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: color),
+        Icon(icon, size: AppSizes.iconSm, color: color),
         AppGap.w8,
         Expanded(child: Text(text, style: AppTextStyles.rowTitle)),
       ],
@@ -175,7 +179,7 @@ class AttendanceStatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s18, horizontal: AppSpacing.s8),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -236,18 +240,14 @@ class AttendanceCalendar extends StatelessWidget {
             children: [
               for (final day in _weekdays)
                 Expanded(
-                  child: Text(
-                    day,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.tileLabel.copyWith(letterSpacing: 0, fontSize: 12),
-                  ),
+                  child: Text(day, textAlign: TextAlign.center, style: AppTextStyles.smallLabel),
                 ),
             ],
           ),
           AppGap.h8,
           if (monthError != null)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s24),
               child: Center(child: Text(monthError, style: AppTextStyles.bodyMuted)),
             )
           else
@@ -262,7 +262,7 @@ class AttendanceCalendar extends StatelessWidget {
                 if (isLoading) const AppLoader(),
               ],
             ),
-          const Divider(color: AppColors.border, height: 24),
+          const Divider(color: AppColors.border, height: AppSpacing.s24),
           const AttendanceLegend(),
         ],
       ),
@@ -279,7 +279,7 @@ class AttendanceCalendar extends StatelessWidget {
     for (var start = 0; start < cellCount; start += 7) {
       rows.add(
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
           child: Row(
             children: [
               for (var i = start; i < start + 7; i++)
@@ -308,12 +308,11 @@ class AttendanceCalendar extends StatelessWidget {
         decoration: BoxDecoration(
           color: status?.color,
           shape: BoxShape.circle,
-          border: isToday ? Border.all(color: AppColors.today, width: 2) : null,
+          border: isToday ? Border.all(color: AppColors.today, width: AppSizes.borderThick) : null,
         ),
         child: Text(
           '$day',
-          style: AppTextStyles.rowTitle.copyWith(
-            fontSize: 14,
+          style: AppTextStyles.calendarDay.copyWith(
             color: status != null ? AppColors.white : (isToday ? AppColors.today : AppColors.dark),
             fontWeight: status != null || isToday ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -403,7 +402,7 @@ class AttendanceHistoryRow extends StatelessWidget {
         '${worked == null ? '' : '  ·  ${formatDuration(worked)}'}';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppSpacing.s10),
       padding: const EdgeInsets.all(AppSizes.cardPadding),
       decoration: BoxDecoration(
         color: AppColors.fieldFill,
@@ -458,12 +457,12 @@ class _MarkedToday extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: AppSizes.iconCircle,
+            height: AppSizes.iconCircle,
             decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
             child: Icon(
               status == AttendanceStatus.absent ? Icons.close_rounded : Icons.check_rounded,
-              size: 20,
+              size: AppSizes.iconLg,
               color: color,
             ),
           ),

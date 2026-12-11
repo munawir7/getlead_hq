@@ -19,3 +19,9 @@ String formatRole(String role) {
   if (clean.isEmpty) return '';
   return clean[0].toUpperCase() + clean.substring(1).toLowerCase();
 }
+
+/// "Test User" -> "Test"; empty for an empty name.
+String getFirstName(String name) {
+  final words = name.trim().split(RegExp(r'\s+'));
+  return words.first;
+}

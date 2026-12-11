@@ -44,7 +44,10 @@ class AppDateField extends StatelessWidget {
             onTap: onTap,
             customBorder: const RoundedRectangleBorder(borderRadius: AppTheme.radius),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s16,
+                vertical: AppSpacing.s16,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -67,7 +70,7 @@ class AppDateField extends StatelessWidget {
         if (hasError) ...[
           AppGap.h6,
           Padding(
-            padding: const EdgeInsets.only(left: 12),
+            padding: const EdgeInsets.only(left: AppSpacing.s12),
             child: Text(errorText!, style: AppTextStyles.error.copyWith(color: AppColors.error)),
           ),
         ],

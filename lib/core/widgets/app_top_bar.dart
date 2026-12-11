@@ -14,7 +14,16 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   /// Icons shown just before the avatar (e.g. the reminder bell).
   final List<Widget> actions;
 
-  const AppTopBar({super.key, required this.name, this.onAvatarTap, this.actions = const []});
+  /// Shows a ☰ button before the logo that opens the side menu.
+  final VoidCallback? onMenuTap;
+
+  const AppTopBar({
+    super.key,
+    required this.name,
+    this.onAvatarTap,
+    this.onMenuTap,
+    this.actions = const [],
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -25,7 +34,14 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: AppColors.white,
       elevation: 0,
       automaticallyImplyLeading: false,
-      titleSpacing: 16,
+      leading: onMenuTap == null
+          ? null
+          : IconButton(
+              onPressed: onMenuTap,
+              tooltip: AppStrings.openMenu,
+              icon: const Icon(Icons.menu_rounded, color: AppColors.dark),
+            ),
+      titleSpacing: onMenuTap == null ? 16 : 0,
       title: Row(
         children: [
           Image.asset(
@@ -42,10 +58,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
               text: AppStrings.appNameFirst,
               style: AppTextStyles.brand,
               children: [
-                TextSpan(
-                  text: AppStrings.appNameSecond,
-                  style: TextStyle(color: AppColors.primary),
-                ),
+                TextSpan(text: AppStrings.appNameSecond, style: AppTextStyles.brandAccent),
               ],
             ),
           ),
@@ -54,7 +67,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         ...actions,
         Padding(
-          padding: const EdgeInsets.only(right: 16),
+          padding: const EdgeInsets.only(right: AppSpacing.s16),
           // Long-press / screen readers say what the avatar does.
           child: Tooltip(
             message: AppStrings.accountMenuTooltip,

@@ -18,7 +18,7 @@ import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 /// White with a light border. The status is not repeated on the card,
 /// because the card already sits inside its status column.
 class TaskCard extends StatelessWidget {
-  static const double _avatarRadius = 15;
+  static const double _avatarRadius = AppSizes.avatarRadiusSm;
 
   final TaskEntity task;
   final VoidCallback? onTap;
@@ -45,7 +45,7 @@ class TaskCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: radius,
           child: Padding(
-            padding: const EdgeInsets.all(AppSizes.cardPadding + 2),
+            padding: const EdgeInsets.all(AppSizes.cardPadding + AppSpacing.s2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -71,7 +71,7 @@ class TaskCard extends StatelessWidget {
                     AppInitialsAvatar(
                       initials: getWordInitials(task.assigneeName),
                       radius: _avatarRadius,
-                      fontSize: 11,
+                      fontSize: AppSizes.avatarFontSm,
                       backgroundColor: AppColors.avatarMutedBg,
                       textColor: AppColors.avatarMutedText,
                     ),

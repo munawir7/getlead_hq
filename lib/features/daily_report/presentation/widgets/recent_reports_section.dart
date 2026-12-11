@@ -24,7 +24,7 @@ class RecentReportsSection extends StatelessWidget {
       children: [
         const Row(
           children: [
-            Text('📋', style: TextStyle(fontSize: AppSizes.emojiSmall)),
+            Text('📋', style: AppTextStyles.emojiSmall),
             AppGap.w8,
             Flexible(child: Text(AppStrings.recentReports, style: AppTextStyles.sectionTitle)),
           ],
@@ -44,7 +44,7 @@ class RecentReportsSection extends StatelessWidget {
     if (error != null) {
       return Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+          const Icon(Icons.error_outline, color: AppColors.error, size: AppSizes.iconLg),
           AppGap.w8,
           Expanded(child: Text(error, style: AppTextStyles.bodyMuted)),
           TextButton(
@@ -58,7 +58,7 @@ class RecentReportsSection extends StatelessWidget {
     final reports = provider.recentReports;
     if (reports.isEmpty) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.s12),
         child: Text(AppStrings.noRecentReports, style: AppTextStyles.bodyMuted),
       );
     }

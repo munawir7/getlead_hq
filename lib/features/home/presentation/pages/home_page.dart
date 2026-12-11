@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/navigation/navigation.dart';
 import 'package:getlead_hq/core/widgets/app_top_bar.dart';
 import 'package:getlead_hq/features/assets/presentation/pages/assets_page.dart';
 import 'package:getlead_hq/features/auth/presentation/confirm_logout.dart';
 import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_page.dart';
 import 'package:getlead_hq/features/daily_report/presentation/widgets/report_reminder_button.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:getlead_hq/features/home/presentation/widgets/home_drawer.dart';
 import 'package:getlead_hq/features/push/presentation/push_controller.dart';
 import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
 import 'package:getlead_hq/features/staff/presentation/pages/staff_page.dart';
+import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/my_tasks_page.dart';
 import 'package:provider/provider.dart';
 
@@ -56,15 +59,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) ReportReminderController.maybeOf(context)?.sync();
   }
 
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  void _openMenu() => _scaffoldKey.currentState?.openDrawer();
+
+  /// Menu actions close the menu first, then run with this page's context.
+  void _openDoneTasks() {
+    _scaffoldKey.currentState?.closeDrawer();
+    AppNavigation.openTaskList(context, TaskStatus.done);
+  }
+
+  void _logout() {
+    _scaffoldKey.currentState?.closeDrawer();
+    confirmLogout(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final home = context.watch<HomeProvider>();
     final currentIndex = home.currentIndex;
 
     return Scaffold(
+      key: _scaffoldKey,
+      drawer: HomeDrawer(onDoneTasks: _openDoneTasks, onLogout: _logout),
       appBar: AppTopBar(
         name: home.staffName,
-        onAvatarTap: () => confirmLogout(context),
+        onMenuTap: _openMenu,
+        onAvatarTap: _openMenu,
         actions: const [ReportReminderButton()],
       ),
       body: SafeArea(child: _tabs[currentIndex]),

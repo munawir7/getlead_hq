@@ -5,8 +5,9 @@ import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/create_task_usecase.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/get_tasks_usecase.dart';
 
-/// My Tasks: the task list, search, status / priority filters and
-/// "Create task". Search and filters run on the phone over the loaded list.
+/// My Tasks: every task (all pages), the summary counts, the search, each
+/// status's list for its own screen, and "Create task". Search and
+/// filters run on the phone over the loaded list.
 class TasksProvider extends ChangeNotifier with SafeChangeNotifier {
   final GetTasksUsecase getTasksUsecase;
   final CreateTaskUseCase createTaskUseCase;
@@ -25,13 +26,6 @@ class TasksProvider extends ChangeNotifier with SafeChangeNotifier {
 
   String _searchQuery = '';
 
-  /// Selected API status values ("pending", "in_progress"...).
-  /// Empty = all statuses (the default, like the web).
-  final Set<String> _selectedStatuses = {};
-
-  /// Selected priorities ("urgent", "high"...). Empty = all.
-  final Set<String> _selectedPriorities = {};
-
   // ---- Getters ----
 
   bool get isLoading => _isLoading;
@@ -45,57 +39,53 @@ class TasksProvider extends ChangeNotifier with SafeChangeNotifier {
   /// Reason the last create action failed, safe to show to the user.
   String? get actionError => _actionError;
 
-  /// The search box text, trimmed ('' = no search).
+  /// The My Tasks search box text, trimmed ('' = no search).
   String get searchQuery => _searchQuery.trim();
 
   /// The search box text as typed, so the box can start with it when the
   /// tab is opened again.
   String get searchText => _searchQuery;
-  Set<String> get selectedStatuses => _selectedStatuses;
-  Set<String> get selectedPriorities => _selectedPriorities;
 
-  /// "Clear all" is shown only when the user has chosen a filter.
-  bool get hasActiveFilters => _selectedStatuses.isNotEmpty || _selectedPriorities.isNotEmpty;
-
-  /// The tasks that match the search and the filters.
-  List<TaskEntity> get tasks {
-    final query = searchQuery.toLowerCase();
-    return _allTasks.where((t) {
-      final matchesSearch =
-          query.isEmpty ||
-          t.title.toLowerCase().contains(query) ||
-          t.assigneeName.toLowerCase().contains(query);
-      final matchesStatus =
-          _selectedStatuses.isEmpty || _selectedStatuses.contains(t.status.apiValue);
-      final matchesPriority =
-          _selectedPriorities.isEmpty || _selectedPriorities.contains(t.priority);
-      return matchesSearch && matchesStatus && matchesPriority;
-    }).toList();
-  }
-
-  /// Filtered tasks split into board columns, in web order.
-  /// No status filter: all four columns (an empty one shows "—").
-  /// With a status filter: only the chosen statuses' columns, so the
-  /// board visibly changes when a filter is picked.
-  Map<TaskStatus, List<TaskEntity>> get tasksByStatus {
-    final visible = tasks;
-    return {
-      for (final status in TaskStatus.values)
-        if (_selectedStatuses.isEmpty || _selectedStatuses.contains(status.apiValue))
-          status: visible.where((t) => t.status == status).toList(),
-    };
-  }
-
-  /// Total tasks loaded, before search and filters.
+  /// All tasks loaded (the count next to "My tasks").
   int get totalCount => _allTasks.length;
+
+  /// Tasks matching the My Tasks search, any status.
+  List<TaskEntity> get searchResults {
+    final query = searchQuery.toLowerCase();
+    if (query.isEmpty) return const [];
+    return _allTasks.where((t) => _matches(t, query)).toList();
+  }
+
+  /// One status's tasks for its own screen, filtered by that screen's
+  /// search box and priority chip ([priority] null = all). Done tasks
+  /// are newest first; the others keep the server's order (like the web).
+  List<TaskEntity> tasksWithStatus(TaskStatus status, {String query = '', String? priority}) {
+    final q = query.trim().toLowerCase();
+    final list = _allTasks
+        .where(
+          (t) =>
+              t.status == status &&
+              (priority == null || t.priority == priority) &&
+              (q.isEmpty || _matches(t, q)),
+        )
+        .toList();
+    if (status == TaskStatus.done) list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
+  }
+
+  /// How many tasks have [status] (no search or filter).
+  int countFor(TaskStatus status) => _allTasks.where((t) => t.status == status).length;
+
+  static bool _matches(TaskEntity t, String query) =>
+      t.title.toLowerCase().contains(query) || t.assigneeName.toLowerCase().contains(query);
 
   /// Past the due date and not done (the "Overdue" tile).
   int get overdueCount => _allTasks.where((t) => t.isOverdue).length;
 
-  /// Done tasks (the "Completed" tile, the same number as the Done column).
-  int get doneCount => _allTasks.where((t) => t.status == TaskStatus.done).length;
+  /// Done tasks (the "Completed" tile and the side menu count).
+  int get doneCount => countFor(TaskStatus.done);
 
-  int get inProgressCount => _allTasks.where((t) => t.status == TaskStatus.inProgress).length;
+  int get inProgressCount => countFor(TaskStatus.inProgress);
 
   int get dueTodayCount {
     final now = DateTime.now();
@@ -122,27 +112,10 @@ class TasksProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  // ---- Search and filters ----
+  // ---- Search ----
 
   void search(String query) {
     _searchQuery = query;
-    notifyListeners();
-  }
-
-  void toggleStatus(String status) {
-    if (!_selectedStatuses.add(status)) _selectedStatuses.remove(status);
-    notifyListeners();
-  }
-
-  void togglePriority(String priority) {
-    if (!_selectedPriorities.add(priority)) _selectedPriorities.remove(priority);
-    notifyListeners();
-  }
-
-  /// Back to the default: all statuses and priorities.
-  void clearFilters() {
-    _selectedPriorities.clear();
-    _selectedStatuses.clear();
     notifyListeners();
   }
 

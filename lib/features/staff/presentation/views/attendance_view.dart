@@ -159,7 +159,10 @@ class AttendanceView extends StatelessWidget {
         child: Column(
           children: [
             for (var i = 0; i < 3; i++)
-              const Padding(padding: EdgeInsets.only(bottom: 14), child: AppSkeletonListTile()),
+              const Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.s14),
+                child: AppSkeletonListTile(),
+              ),
           ],
         ),
       );
@@ -171,7 +174,7 @@ class AttendanceView extends StatelessWidget {
     final records = provider.historyRecords;
     if (records.isEmpty) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.s16),
         child: Center(child: Text(AppStrings.noAttendance, style: AppTextStyles.bodyMuted)),
       );
     }

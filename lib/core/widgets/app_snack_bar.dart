@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_shadows.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
+import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 /// Green success / red error message used across the app.
 ///
@@ -39,10 +40,7 @@ abstract final class AppSnackBar {
           backgroundColor: isError ? AppColors.overdueBg : AppColors.completedBg,
           content: Text(
             title == null ? message : '$title. $message',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: isError ? AppColors.overdueText : AppColors.completedText,
-            ),
+            style: isError ? AppTextStyles.snackError : AppTextStyles.snackSuccess,
           ),
         ),
       );
@@ -104,9 +102,9 @@ class _TopMessage extends StatefulWidget {
 }
 
 class _TopMessageState extends State<_TopMessage> with SingleTickerProviderStateMixin {
-  static const double _radius = 14;
-  static const double _accentWidth = 4;
-  static const double _iconCircle = 36;
+  static const double _radius = AppSizes.radius;
+  static const double _accentWidth = AppSizes.accentBar;
+  static const double _iconCircle = AppSizes.iconCircle;
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -173,10 +171,7 @@ class _TopMessageState extends State<_TopMessage> with SingleTickerProviderState
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(_radius),
                   border: Border.all(color: AppColors.border),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x1F0F172A), blurRadius: 24, offset: Offset(0, 8)),
-                    BoxShadow(color: Color(0x0D0F172A), blurRadius: 4, offset: Offset(0, 1)),
-                  ],
+                  boxShadow: AppShadows.floating,
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(_radius),
@@ -191,7 +186,12 @@ class _TopMessageState extends State<_TopMessage> with SingleTickerProviderState
                             Container(width: _accentWidth, color: accent),
                             Expanded(
                               child: Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.s12,
+                                  AppSpacing.s12,
+                                  AppSpacing.s4,
+                                  AppSpacing.s12,
+                                ),
                                 child: Row(
                                   children: [
                                     Container(
@@ -205,7 +205,7 @@ class _TopMessageState extends State<_TopMessage> with SingleTickerProviderState
                                         widget.isError
                                             ? Icons.error_outline_rounded
                                             : Icons.check_rounded,
-                                        size: 20,
+                                        size: AppSizes.iconLg,
                                         color: accent,
                                       ),
                                     ),
@@ -216,28 +216,14 @@ class _TopMessageState extends State<_TopMessage> with SingleTickerProviderState
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           if (title != null) ...[
-                                            Text(
-                                              title,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.dark,
-                                              ),
-                                            ),
+                                            Text(title, style: AppTextStyles.topCardTitle),
                                             AppGap.h2,
                                           ],
                                           Text(
                                             widget.message,
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              height: 1.35,
-                                              fontWeight: title == null
-                                                  ? FontWeight.w600
-                                                  : FontWeight.w400,
-                                              color: title == null
-                                                  ? AppColors.dark
-                                                  : AppColors.textMuted,
-                                            ),
+                                            style: title == null
+                                                ? AppTextStyles.topCardMessageOnly
+                                                : AppTextStyles.topCardMessage,
                                           ),
                                         ],
                                       ),
@@ -248,7 +234,7 @@ class _TopMessageState extends State<_TopMessage> with SingleTickerProviderState
                                       visualDensity: VisualDensity.compact,
                                       icon: const Icon(
                                         Icons.close_rounded,
-                                        size: 18,
+                                        size: AppSizes.iconMd,
                                         color: AppColors.textMuted,
                                       ),
                                     ),

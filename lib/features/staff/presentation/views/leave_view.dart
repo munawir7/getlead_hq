@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/navigation/navigation.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_card.dart';
@@ -11,7 +12,6 @@ import 'package:getlead_hq/core/widgets/app_search_field.dart';
 import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
 import 'package:getlead_hq/features/staff/domain/entities/leave_request_entity.dart';
-import 'package:getlead_hq/features/staff/presentation/pages/apply_leave_page.dart';
 import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.dart';
 import 'package:getlead_hq/features/staff/presentation/widgets/leave_widgets.dart';
 import 'package:getlead_hq/features/staff/presentation/widgets/staff_skeletons.dart';
@@ -41,7 +41,7 @@ class LeaveView extends StatelessWidget {
           label: AppStrings.applyForLeave,
           trailingIcon: Icons.add,
           backgroundColor: AppColors.primary,
-          onPressed: provider.balances.isEmpty ? null : () => openApplyLeave(context),
+          onPressed: provider.balances.isEmpty ? null : () => AppNavigation.openApplyLeave(context),
         ),
         AppGap.h16,
         AppTwoColumnGrid(
@@ -110,7 +110,7 @@ class _LeaveRequestsCard extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(color: AppColors.border, height: 1),
+          const Divider(color: AppColors.border, height: AppSizes.divider),
           AppGap.h16,
           // "Show [10]" entries per page, like the web table.
           Row(
@@ -136,7 +136,7 @@ class _LeaveRequestsCard extends StatelessWidget {
           AppGap.h16,
           if (requests.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
               child: Center(
                 child: Text(
                   provider.hasAnyRequests
@@ -155,7 +155,7 @@ class _LeaveRequestsCard extends StatelessWidget {
                 onCancel: () => _cancel(context, requests[i]),
                 isCancelling: provider.cancellingId == requests[i].id,
               ),
-          const Divider(color: AppColors.border, height: 1),
+          const Divider(color: AppColors.border, height: AppSizes.divider),
           AppGap.h12,
           Text(
             AppStrings.showingEntries(
@@ -197,10 +197,13 @@ class _StatusTab extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.s10),
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: isSelected ? AppColors.dark : Colors.transparent, width: 2),
+            bottom: BorderSide(
+              color: isSelected ? AppColors.dark : Colors.transparent,
+              width: AppSizes.borderThick,
+            ),
           ),
         ),
         child: Text(

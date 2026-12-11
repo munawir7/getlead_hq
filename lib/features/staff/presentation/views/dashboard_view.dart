@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/navigation/navigation.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/date_helper.dart';
 import 'package:getlead_hq/core/widgets/app_button.dart';
 import 'package:getlead_hq/core/widgets/app_card.dart';
 import 'package:getlead_hq/core/widgets/app_error_view.dart';
 import 'package:getlead_hq/core/widgets/app_two_column_grid.dart';
-import 'package:getlead_hq/features/staff/presentation/pages/apply_leave_page.dart';
 import 'package:getlead_hq/features/staff/presentation/providers/staff_dashboard_provider.dart';
 import 'package:getlead_hq/features/staff/presentation/widgets/period_selectors.dart';
 import 'package:getlead_hq/features/staff/presentation/widgets/staff_charts.dart';
@@ -100,7 +100,9 @@ class DashboardView extends StatelessWidget {
                         // Opens the form straight away; after a request is
                         // sent, the Leave section shows it in the list.
                         onTap: () async {
-                          if (await openApplyLeave(context)) onOpenTab(StaffTab.leave);
+                          if (await AppNavigation.openApplyLeave(context)) {
+                            onOpenTab(StaffTab.leave);
+                          }
                         },
                       ),
                     ),

@@ -45,11 +45,7 @@ class _Repo implements TasksRepository {
   Future<void> createTask(Map<String, dynamic> data) async {}
 }
 
-Map<TaskStatus, int> _columnCounts(TasksProvider p) => {
-  for (final e in p.tasksByStatus.entries) e.key: e.value.length,
-};
-
-/// The same three steps as the web screenshots (9 tasks: 4/1/1/3).
+/// 9 tasks: 4 pending, 1 in progress, 1 blocked, 3 done.
 void main() {
   late TasksProvider provider;
 
@@ -59,75 +55,41 @@ void main() {
     await provider.loadTasks();
   });
 
-  test('opens with every status: 9 tasks, no filter, no Clear all', () {
-    expect(provider.tasks, hasLength(9));
-    expect(provider.selectedStatuses, isEmpty);
-    expect(provider.hasActiveFilters, isFalse);
-    expect(_columnCounts(provider), {
-      TaskStatus.pending: 4,
-      TaskStatus.inProgress: 1,
-      TaskStatus.blocked: 1,
-      TaskStatus.done: 3,
-    });
-  });
-
-  test('choosing Pending shows only the Pending column', () {
-    provider.toggleStatus('pending');
-
-    expect(provider.tasks, hasLength(4));
-    expect(provider.selectedStatuses, {'pending'}); // badge "1"
-    expect(provider.hasActiveFilters, isTrue); // "Clear all" visible
-    // The other columns are hidden, so the board visibly changes.
-    expect(_columnCounts(provider), {TaskStatus.pending: 4});
-    expect(provider.totalCount, 9); // "Showing 4 of 9 tasks"
-  });
-
-  test('a priority filter keeps all four columns but only matching cards', () {
-    provider.togglePriority('low');
-
-    expect(provider.tasks, hasLength(2));
-    expect(_columnCounts(provider), {
-      TaskStatus.pending: 0,
-      TaskStatus.inProgress: 0,
-      TaskStatus.blocked: 0,
-      TaskStatus.done: 2,
-    });
-  });
-
-  test('summary tiles are counted from the list, ignoring filters (like the web)', () {
-    provider.toggleStatus('pending');
-
-    expect(provider.doneCount, 3); // same as the Done column with no filter
+  test('counts per status for "Tasks by status" and the tiles', () {
+    expect(provider.totalCount, 9);
+    expect(provider.countFor(TaskStatus.pending), 4);
+    expect(provider.countFor(TaskStatus.inProgress), 1);
+    expect(provider.countFor(TaskStatus.blocked), 1);
+    expect(provider.doneCount, 3);
     expect(provider.inProgressCount, 1);
     expect(provider.overdueCount, 0); // these tasks have no due date
   });
 
-  test('Pending + In progress shows both (badge 2, 5 tasks)', () {
-    provider
-      ..toggleStatus('pending')
-      ..toggleStatus('in_progress');
-
-    expect(provider.tasks, hasLength(5));
-    expect(provider.selectedStatuses, hasLength(2));
+  test('each status screen gets only its own tasks', () {
+    for (final status in TaskStatus.values) {
+      final list = provider.tasksWithStatus(status);
+      expect(list, hasLength(provider.countFor(status)));
+      expect(list.every((t) => t.status == status), isTrue);
+    }
   });
 
-  test('Clear all goes back to every status and priority', () {
-    provider
-      ..toggleStatus('pending')
-      ..togglePriority('high');
-    expect(provider.tasks, hasLength(1));
-
-    provider.clearFilters();
-    expect(provider.tasks, hasLength(9));
-    expect(provider.hasActiveFilters, isFalse);
+  test('a status screen can filter by priority', () {
+    expect(provider.tasksWithStatus(TaskStatus.pending, priority: 'high').map((t) => t.id), [1]);
+    expect(provider.tasksWithStatus(TaskStatus.done, priority: 'low'), hasLength(2));
+    expect(provider.tasksWithStatus(TaskStatus.blocked, priority: 'urgent'), isEmpty);
   });
 
-  test('unticking the last status returns to all tasks', () {
-    provider
-      ..toggleStatus('done')
-      ..toggleStatus('done');
+  test('a status screen can search within its tasks', () {
+    expect(provider.tasksWithStatus(TaskStatus.pending, query: 'task 3').map((t) => t.id), [3]);
+    // Task 7 is done, so the Pending screen does not find it.
+    expect(provider.tasksWithStatus(TaskStatus.pending, query: 'Task 7'), isEmpty);
+  });
 
-    expect(provider.tasks, hasLength(9));
-    expect(provider.hasActiveFilters, isFalse);
+  test('My Tasks search finds tasks of any status', () {
+    expect(provider.searchResults, isEmpty); // nothing typed
+    provider.search('Task 7');
+    expect(provider.searchResults.map((t) => t.id), [7]);
+    provider.search('  ');
+    expect(provider.searchResults, isEmpty);
   });
 }

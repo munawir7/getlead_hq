@@ -25,7 +25,7 @@ class ReportDateField extends StatelessWidget {
         onTap: onTap,
         customBorder: const RoundedRectangleBorder(borderRadius: AppTheme.radius),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s16),
           child: Row(
             children: [
               Expanded(child: Text(formatDisplayDate(date), style: AppTextStyles.input)),

@@ -30,7 +30,7 @@ class TaskCommentSection extends StatelessWidget {
 /// (SM) Sample Manager · 2h ago
 ///      Please add the new pricing.
 class _CommentCard extends StatelessWidget {
-  static const double _avatarRadius = 15;
+  static const double _avatarRadius = AppSizes.avatarRadiusSm;
 
   final TaskCommentEntity comment;
 
@@ -39,8 +39,8 @@ class _CommentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.s8),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.mutedSurface,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -51,7 +51,7 @@ class _CommentCard extends StatelessWidget {
           AppInitialsAvatar(
             initials: getWordInitials(comment.staffName),
             radius: _avatarRadius,
-            fontSize: 11,
+            fontSize: AppSizes.avatarFontSm,
             backgroundColor: AppColors.avatarMutedBg,
             textColor: AppColors.avatarMutedText,
           ),

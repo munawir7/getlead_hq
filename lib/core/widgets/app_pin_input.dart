@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 
 class AppPinInput extends StatefulWidget {
@@ -26,7 +26,6 @@ class _AppPinInputState extends State<AppPinInput> {
   static const double _boxWidthRatio = 0.16;
   static const double _gapRatio = 0.04;
   static const double _heightRatio = 1.16;
-  static const double _fontSize = 24;
   static const double _radius = 16;
 
   late final List<TextEditingController> _controllers;
@@ -121,19 +120,14 @@ class _AppPinInputState extends State<AppPinInput> {
                         keyboardType: TextInputType.number,
                         maxLength: 1,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        style: const TextStyle(
-                          fontSize: _fontSize,
-                          fontWeight: FontWeight.w600,
-                          height: 1,
-                          color: AppColors.dark,
-                        ),
+                        style: AppTextStyles.pinDigit,
                         onChanged: (value) => _onBoxChanged(value, i),
                         decoration: InputDecoration(
                           counterText: '',
                           filled: true,
                           fillColor: AppColors.fieldFill,
                           contentPadding: EdgeInsets.symmetric(
-                            vertical: (boxHeight - _fontSize) / 2,
+                            vertical: (boxHeight - AppTextStyles.pinDigit.fontSize!) / 2,
                           ),
                           enabledBorder: _border(AppColors.border),
                           focusedBorder: _border(AppColors.primary),
@@ -149,7 +143,7 @@ class _AppPinInputState extends State<AppPinInput> {
         ),
         if (widget.errorText != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: AppSpacing.s8),
             child: Text(
               widget.errorText!,
               style: AppTextStyles.error.copyWith(color: AppColors.error),

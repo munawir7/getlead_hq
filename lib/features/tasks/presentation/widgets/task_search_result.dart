@@ -47,7 +47,7 @@ class _ResultLine extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: AppSizes.gridSpacing),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: AppColors.textMuted),
+            Icon(icon, size: AppSizes.iconSm, color: AppColors.textMuted),
             AppGap.w6,
             Expanded(
               child: Text(
@@ -74,7 +74,7 @@ class TaskNoResults extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24, vertical: AppSpacing.s32),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -83,10 +83,14 @@ class TaskNoResults extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 60,
-            height: 60,
+            width: AppSizes.emptyStateIcon,
+            height: AppSizes.emptyStateIcon,
             decoration: const BoxDecoration(color: AppColors.mutedSurface, shape: BoxShape.circle),
-            child: const Icon(Icons.search_off_rounded, size: 28, color: AppColors.textMuted),
+            child: const Icon(
+              Icons.search_off_rounded,
+              size: AppSizes.icon2xl,
+              color: AppColors.textMuted,
+            ),
           ),
           AppGap.h16,
           Text(

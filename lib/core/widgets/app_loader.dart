@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:getlead_hq/core/constants/app_colors.dart';
+import 'package:getlead_hq/core/constants/app_sizes.dart';
 
 class AppLoader extends StatelessWidget {
   final double size;
@@ -12,7 +12,7 @@ class AppLoader extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CircularProgressIndicator(strokeWidth: 2.5, color: color),
+      child: CircularProgressIndicator(strokeWidth: AppSizes.loaderStroke, color: color),
     );
   }
 }

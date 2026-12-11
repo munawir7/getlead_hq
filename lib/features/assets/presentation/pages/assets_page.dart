@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/navigation/navigation.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/widgets/app_error_view.dart';
-import 'package:getlead_hq/features/assets/presentation/pages/asset_detail_page.dart';
 import 'package:getlead_hq/features/assets/presentation/providers/my_assets_provider.dart';
 import 'package:getlead_hq/features/assets/presentation/widgets/my_assets_widgets.dart';
 import 'package:getlead_hq/features/home/presentation/home_tab_reselect.dart';
@@ -57,7 +57,7 @@ class _AssetsPageState extends State<AssetsPage> with HomeTabReselect {
         children: [
           const Row(
             children: [
-              Text('📦', style: TextStyle(fontSize: AppSizes.iconSize + 4)),
+              Text('📦', style: AppTextStyles.emojiTitle),
               AppGap.w8,
               Flexible(child: Text(AppStrings.myAssets, style: AppTextStyles.pageTitle)),
             ],
@@ -87,7 +87,7 @@ class _AssetsPageState extends State<AssetsPage> with HomeTabReselect {
         MyAssetCard(
           key: ValueKey(asset.id),
           asset: asset,
-          onTap: () => AssetDetailPage.open(context, asset.id),
+          onTap: () => AppNavigation.openAssetDetail(context, asset.id),
         ),
     ];
   }

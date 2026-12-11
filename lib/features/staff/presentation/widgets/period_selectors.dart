@@ -68,7 +68,7 @@ class YearSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSizes.rowRadius),
@@ -82,7 +82,7 @@ class YearSelector extends StatelessWidget {
           dropdownColor: AppColors.white,
           style: AppTextStyles.rowTitle.copyWith(fontWeight: FontWeight.w700),
           icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.dark),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
           items: [for (final y in years) DropdownMenuItem(value: y, child: Text('$y'))],
           onChanged: onChanged == null ? null : (y) => y == null ? null : onChanged!(y),
         ),
