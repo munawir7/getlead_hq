@@ -67,6 +67,8 @@ abstract final class AppSizes {
   static const double emptyStateIcon = 60;
   static const double emptyStateIconLg = 72;
   static const double fieldHeight = 52;
+  static const double prefixDivider = 24;
+  static const double sheetHeightFactor = 0.75;
   static const double avatarRadiusSm = 15;
   static const double avatarRadiusLg = 26;
   static const double avatarFontSm = 11;

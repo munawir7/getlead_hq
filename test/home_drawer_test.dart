@@ -3,8 +3,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
+import 'package:getlead_hq/core/utils/app_version.dart';
 import 'package:getlead_hq/core/widgets/app_top_bar.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:getlead_hq/features/home/presentation/widgets/help_support_sheet.dart';
 import 'package:getlead_hq/features/home/presentation/widgets/home_drawer.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_detail_entity.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
@@ -12,6 +14,7 @@ import 'package:getlead_hq/features/tasks/domain/repositories/tasks_repository.d
 import 'package:getlead_hq/features/tasks/domain/usecases/create_task_usecase.dart';
 import 'package:getlead_hq/features/tasks/domain/usecases/get_tasks_usecase.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 class _Repo implements TasksRepository {
@@ -45,11 +48,21 @@ class _Repo implements TasksRepository {
 void main() {
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({'staff_name': 'Test User', 'staff_role': 'staff'});
+    AppVersion.reset();
+    PackageInfo.setMockInitialValues(
+      appName: 'Getlead HQ',
+      packageName: 'com.example.test',
+      version: '1.2.3',
+      buildNumber: '45',
+      buildSignature: '',
+    );
   });
 
   testWidgets('☰ opens the menu with the name, Done tasks count and Log out', (tester) async {
     var doneTaps = 0;
     var logoutTaps = 0;
+    var profileTaps = 0;
+    var helpTaps = 0;
     final key = GlobalKey<ScaffoldState>();
     final repo = _Repo();
     final tasks = TasksProvider(GetTasksUsecase(repo), CreateTaskUseCase(repo));
@@ -67,7 +80,12 @@ void main() {
           home: Scaffold(
             key: key,
             appBar: AppTopBar(name: 'Test User', onMenuTap: () => key.currentState!.openDrawer()),
-            drawer: HomeDrawer(onDoneTasks: () => doneTaps++, onLogout: () => logoutTaps++),
+            drawer: HomeDrawer(
+              onDoneTasks: () => doneTaps++,
+              onProfile: () => profileTaps++,
+              onHelp: () => helpTaps++,
+              onLogout: () => logoutTaps++,
+            ),
           ),
         ),
       ),
@@ -88,5 +106,35 @@ void main() {
     await tester.tap(find.text(AppStrings.logout));
     expect(doneTaps, 1);
     expect(logoutTaps, 1);
+
+    // Account section, header shortcut and the installed version.
+    await tester.tap(find.text(AppStrings.myProfile));
+    await tester.tap(find.descendant(of: drawer, matching: find.text('Test User')));
+    await tester.tap(find.text(AppStrings.helpSupport));
+    expect(profileTaps, 2);
+    expect(helpTaps, 1);
+    expect(find.text(AppStrings.appVersion('1.2.3 (45)')), findsOneWidget);
+  });
+
+  testWidgets('Help & support shows the website and the app version', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => HelpSupportSheet.show(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.helpSupport), findsOneWidget);
+    expect(find.text(AppStrings.websiteHost), findsOneWidget);
+    expect(find.text(AppStrings.appVersionLabel), findsOneWidget);
+    expect(find.text('1.2.3 (45)'), findsOneWidget);
   });
 }

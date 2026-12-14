@@ -5,7 +5,12 @@ import 'package:getlead_hq/core/network/safe_api_call.dart';
 import 'package:getlead_hq/features/auth/data/models/login_model.dart';
 
 abstract class LoginRemoteDatasource {
-  Future<LoginModel> login({required String mobile, required String pin});
+  /// [countryCode]: dialling code digits, e.g. "91".
+  Future<LoginModel> login({
+    required String countryCode,
+    required String mobile,
+    required String pin,
+  });
 
   Future<void> logout();
 }
@@ -16,9 +21,16 @@ class LoginRemoteDatasourceImpl implements LoginRemoteDatasource {
   LoginRemoteDatasourceImpl(this._dio);
 
   @override
-  Future<LoginModel> login({required String mobile, required String pin}) {
+  Future<LoginModel> login({
+    required String countryCode,
+    required String mobile,
+    required String pin,
+  }) {
     return safeApiCall(() async {
-      final response = await _dio.post(ApiConstants.login, data: {'mobile': mobile, 'pin': pin});
+      final response = await _dio.post(
+        ApiConstants.login,
+        data: {'country_code': countryCode, 'mobile': mobile, 'pin': pin},
+      );
       return LoginModel.fromJson(response.data as Map<String, dynamic>);
     }, unauthorizedMessage: AppStrings.invalidCredentials);
   }

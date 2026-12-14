@@ -10,6 +10,7 @@ import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report
 import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_view_page.dart';
 import 'package:getlead_hq/features/home/presentation/pages/home_page.dart';
 import 'package:getlead_hq/features/staff/presentation/pages/apply_leave_page.dart';
+import 'package:getlead_hq/features/staff/presentation/pages/profile_page.dart';
 import 'package:getlead_hq/features/staff/presentation/providers/leave_provider.dart';
 import 'package:getlead_hq/features/tasks/domain/entities/task_entity.dart';
 import 'package:getlead_hq/features/tasks/presentation/pages/add_task_page.dart';
@@ -124,6 +125,9 @@ abstract final class AppNavigation {
   /// Apply for Leave, from anywhere (Leave tab, Dashboard quick action).
   /// Makes sure leave balances are loaded first, and shows the result.
   /// True when a request was submitted.
+  /// My profile (from the side menu).
+  static Future<void> openProfile(BuildContext context) => _push(context, const ProfilePage());
+
   static Future<bool> openApplyLeave(BuildContext context) async {
     final leave = context.read<LeaveProvider>();
     if (leave.balances.isEmpty) {

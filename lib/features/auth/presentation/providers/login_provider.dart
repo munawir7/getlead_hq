@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:getlead_hq/core/constants/country_codes.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/session/safe_change_notifier.dart';
 import 'package:getlead_hq/features/auth/domain/usecases/check_session_usecase.dart';
@@ -48,7 +49,11 @@ class LoginProvider extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<bool> login({required String mobile, required String pin}) async {
+  Future<bool> login({
+    CountryCode country = CountryCodes.india,
+    required String mobile,
+    required String pin,
+  }) async {
     if (isLoading) return false;
 
     _status = LoginStatus.loading;
@@ -56,7 +61,7 @@ class LoginProvider extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
 
     try {
-      final result = await _loginUseCase(mobile: mobile, pin: pin);
+      final result = await _loginUseCase(country: country, mobile: mobile, pin: pin);
       _staffName = result.staff.name;
       _status = LoginStatus.success;
       return true;

@@ -1,4 +1,5 @@
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/constants/country_codes.dart';
 
 /// Input rules shared by forms (inline errors) and use cases (the final
 /// check before a request). Pure Dart, so the domain layer can use them.
@@ -6,12 +7,15 @@ import 'package:getlead_hq/core/constants/app_strings.dart';
 abstract final class Validators {
   static final RegExp _digitsOnly = RegExp(r'^\d+$');
 
-  /// 10-digit mobile number.
-  static String? mobile(String? value) {
+  /// Mobile number without the country code, with the right number of
+  /// digits for [country] (10 for India).
+  static String? mobile(String? value, {CountryCode country = CountryCodes.india}) {
     final text = value?.trim() ?? '';
     if (text.isEmpty) return AppStrings.mobileRequired;
-    if (text.length != 10 || !_digitsOnly.hasMatch(text)) {
-      return AppStrings.mobileInvalid;
+    if (text.length < country.minLength ||
+        text.length > country.maxLength ||
+        !_digitsOnly.hasMatch(text)) {
+      return AppStrings.mobileInvalidFor(country.minLength, country.maxLength);
     }
     return null;
   }

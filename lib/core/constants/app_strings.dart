@@ -169,6 +169,17 @@ abstract final class AppStrings {
   // Side menu
   static const String openMenu = 'Open menu';
   static const String menuTasksSection = 'TASKS';
+  static const String menuAccountSection = 'ACCOUNT';
+  static const String myProfile = 'My profile';
+  static const String helpSupport = 'Help & support';
+  static const String helpSupportMessage =
+      'Questions about your tasks, reports, leave or account? '
+      'Your manager or admin can help. For more about Getlead, visit our website.';
+  static const String websiteLabel = 'Website';
+  static const String websiteHost = 'www.getleadcrm.com';
+  static const String appVersionLabel = 'App version';
+  static const String couldNotOpenLink = 'Could not open the link. Please try again.';
+  static String appVersion(String version) => 'Version $version';
 
   // Create task
   static const String createTaskTitle = 'Create task';
@@ -368,6 +379,13 @@ abstract final class AppStrings {
 
   static const String mobileRequired = 'Mobile number is required';
   static const String mobileInvalid = 'Enter a valid 10-digit mobile number';
+  static String mobileInvalidFor(int min, int max) => min == max
+      ? 'Enter a valid $min-digit mobile number'
+      : 'Enter a valid $min to $max digit mobile number';
+  static const String selectCountry = 'Select country';
+  static const String searchCountry = 'Search country or code';
+  static const String noCountryFound = 'No country found';
+  static const String countryCodeTooltip = 'Change country code';
   static const String pinRequired = 'PIN is required';
   static const String pinInvalid = 'Enter your 4-digit PIN';
 

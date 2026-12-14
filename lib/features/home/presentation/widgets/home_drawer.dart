@@ -5,6 +5,7 @@ import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
 import 'package:getlead_hq/core/utils/name_helper.dart';
 import 'package:getlead_hq/core/widgets/app_initials_avatar.dart';
+import 'package:getlead_hq/core/widgets/app_version_text.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
 import 'package:getlead_hq/features/tasks/presentation/providers/tasks_provider.dart';
 import 'package:provider/provider.dart';
@@ -16,18 +17,31 @@ import 'package:provider/provider.dart';
 ///   ─────────────────
 ///   TASKS
 ///   ✓  Done tasks              12
-///
+///   ACCOUNT
+///   👤 My profile
+///   ?  Help & support
 ///   ─────────────────
 ///   ⎋  Log out
 ///   Getlead Analytics Pvt Ltd
+///   Version 1.0.2 (3)
+///
+/// Tapping the header also opens My profile.
 ///
 /// The actions are callbacks from the Home page, which closes the menu
 /// first and then runs them with its own context.
 class HomeDrawer extends StatelessWidget {
   final VoidCallback onDoneTasks;
+  final VoidCallback onProfile;
+  final VoidCallback onHelp;
   final VoidCallback onLogout;
 
-  const HomeDrawer({super.key, required this.onDoneTasks, required this.onLogout});
+  const HomeDrawer({
+    super.key,
+    required this.onDoneTasks,
+    required this.onProfile,
+    required this.onHelp,
+    required this.onLogout,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +54,7 @@ class HomeDrawer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(name: home.staffName, role: formatRole(home.staffRole)),
+          _Header(name: home.staffName, role: formatRole(home.staffRole), onTap: onProfile),
           AppGap.h16,
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.s24),
@@ -53,6 +67,18 @@ class HomeDrawer extends StatelessWidget {
             count: tasks.hasLoaded ? tasks.doneCount : null,
             onTap: onDoneTasks,
           ),
+          AppGap.h16,
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+            child: Text(AppStrings.menuAccountSection, style: AppTextStyles.label),
+          ),
+          AppGap.h8,
+          _MenuItem(
+            icon: Icons.person_outline_rounded,
+            label: AppStrings.myProfile,
+            onTap: onProfile,
+          ),
+          _MenuItem(icon: Icons.help_outline_rounded, label: AppStrings.helpSupport, onTap: onHelp),
           const Spacer(),
           const Divider(color: AppColors.border, height: AppSizes.divider),
           SafeArea(
@@ -74,7 +100,14 @@ class HomeDrawer extends StatelessWidget {
                     AppSpacing.s24,
                     AppSpacing.s16,
                   ),
-                  child: Text(AppStrings.company, style: AppTextStyles.taskMeta),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(AppStrings.company, style: AppTextStyles.taskMeta),
+                      AppGap.h2,
+                      AppVersionText(),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -89,8 +122,9 @@ class HomeDrawer extends StatelessWidget {
 class _Header extends StatelessWidget {
   final String name;
   final String role;
+  final VoidCallback onTap;
 
-  const _Header({required this.name, required this.role});
+  const _Header({required this.name, required this.role, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -102,38 +136,48 @@ class _Header extends StatelessWidget {
           colors: [AppColors.gradientStart, AppColors.gradientEnd],
         ),
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.s24,
-            AppSpacing.s24,
-            AppSpacing.s16,
-            AppSpacing.s24,
-          ),
-          child: Row(
-            children: [
-              AppInitialsAvatar(
-                initials: getWordInitials(name),
-                radius: AppSizes.avatarRadiusLg,
-                fontSize: AppSizes.avatarFontLg,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s24,
+                AppSpacing.s24,
+                AppSpacing.s16,
+                AppSpacing.s24,
               ),
-              AppGap.w12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.sectionTitle,
+              child: Row(
+                children: [
+                  AppInitialsAvatar(
+                    initials: getWordInitials(name),
+                    radius: AppSizes.avatarRadiusLg,
+                    fontSize: AppSizes.avatarFontLg,
+                  ),
+                  AppGap.w12,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.sectionTitle,
+                        ),
+                        if (role.isNotEmpty) ...[
+                          AppGap.h2,
+                          Text(role, style: AppTextStyles.bodyMuted),
+                        ],
+                      ],
                     ),
-                    if (role.isNotEmpty) ...[AppGap.h2, Text(role, style: AppTextStyles.bodyMuted)],
-                  ],
-                ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

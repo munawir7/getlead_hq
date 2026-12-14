@@ -1,4 +1,5 @@
 import 'package:getlead_hq/core/constants/app_strings.dart';
+import 'package:getlead_hq/core/constants/country_codes.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
@@ -14,8 +15,16 @@ class LoginRepositoryImpl implements LoginRepository {
   LoginRepositoryImpl(this._remoteDataSource, this._tokenStorage, this._recentMobileStorage);
 
   @override
-  Future<LoginEntity> login({required String mobile, required String pin}) async {
-    final result = await _remoteDataSource.login(mobile: mobile, pin: pin);
+  Future<LoginEntity> login({
+    required CountryCode country,
+    required String mobile,
+    required String pin,
+  }) async {
+    final result = await _remoteDataSource.login(
+      countryCode: country.dialCode,
+      mobile: mobile,
+      pin: pin,
+    );
     try {
       // The old user's name and role are replaced together with the token.
       await _tokenStorage.saveToken(result.token);
@@ -26,7 +35,7 @@ class LoginRepositoryImpl implements LoginRepository {
       throw const AppException(AppStrings.storageError);
     }
     try {
-      await _recentMobileStorage.saveMobile(mobile);
+      await _recentMobileStorage.saveMobile(mobile, countryIsoCode: country.isoCode);
     } catch (_) {
       // Only a convenience for the next login; not a reason to fail.
     }

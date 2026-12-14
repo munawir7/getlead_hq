@@ -8,6 +8,7 @@ import 'package:getlead_hq/features/auth/presentation/confirm_logout.dart';
 import 'package:getlead_hq/features/daily_report/presentation/pages/daily_report_page.dart';
 import 'package:getlead_hq/features/daily_report/presentation/widgets/report_reminder_button.dart';
 import 'package:getlead_hq/features/home/presentation/providers/home_provider.dart';
+import 'package:getlead_hq/features/home/presentation/widgets/help_support_sheet.dart';
 import 'package:getlead_hq/features/home/presentation/widgets/home_drawer.dart';
 import 'package:getlead_hq/features/push/presentation/push_controller.dart';
 import 'package:getlead_hq/features/reminders/presentation/report_reminder_controller.dart';
@@ -69,6 +70,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     AppNavigation.openTaskList(context, TaskStatus.done);
   }
 
+  void _openProfile() {
+    _scaffoldKey.currentState?.closeDrawer();
+    AppNavigation.openProfile(context);
+  }
+
+  void _openHelp() {
+    _scaffoldKey.currentState?.closeDrawer();
+    HelpSupportSheet.show(context);
+  }
+
   void _logout() {
     _scaffoldKey.currentState?.closeDrawer();
     confirmLogout(context);
@@ -81,7 +92,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     return Scaffold(
       key: _scaffoldKey,
-      drawer: HomeDrawer(onDoneTasks: _openDoneTasks, onLogout: _logout),
+      drawer: HomeDrawer(
+        onDoneTasks: _openDoneTasks,
+        onProfile: _openProfile,
+        onHelp: _openHelp,
+        onLogout: _logout,
+      ),
       appBar: AppTopBar(
         name: home.staffName,
         onMenuTap: _openMenu,
