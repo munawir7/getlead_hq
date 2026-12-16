@@ -10,13 +10,13 @@ import 'package:getlead_hq/features/reminders/domain/entities/reminder_time.dart
 /// Bottom sheet for choosing the daily report reminder time:
 ///
 ///   Reminder time                      ✕
-///   Up to 6:30 PM
+///   Between 12:00 PM and 6:30 PM
 ///             5:30 PM
 ///   [ hour | minute | AM/PM wheel ]
 ///   (5:00 PM) (5:30 PM) (6:00 PM) (6:15 PM)
 ///   [ Cancel ]        [ Save ]
 ///
-/// The wheel stops at 6:30 PM, so a later time cannot be chosen.
+/// The wheel stays between 12:00 PM and 6:30 PM; other times cannot be chosen.
 /// Returns the chosen time, or null when cancelled.
 class ReminderTimeSheet extends StatefulWidget {
   /// Minutes on the wheel move in 5-minute steps.
@@ -150,7 +150,8 @@ class _ReminderTimeSheetState extends State<ReminderTimeSheet> {
               mode: CupertinoDatePickerMode.time,
               initialDateTime: _asDate(_time),
               minuteInterval: ReminderTimeSheet.minuteStep,
-              // The portal closes at 6:30 PM: the wheel stops there.
+              // From noon until the portal closes at 6:30 PM.
+              minimumDate: _asDate(ReminderTime.earliest),
               maximumDate: _asDate(ReminderTime.portalCutoff),
               onDateTimeChanged: (d) => setState(() => _time = ReminderTime(d.hour, d.minute)),
             ),

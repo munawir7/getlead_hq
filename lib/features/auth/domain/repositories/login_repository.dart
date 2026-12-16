@@ -1,12 +1,7 @@
-import 'package:getlead_hq/core/constants/country_codes.dart';
 import 'package:getlead_hq/features/auth/domain/entities/login_entity.dart';
 
 abstract class LoginRepository {
-  Future<LoginEntity> login({
-    required CountryCode country,
-    required String mobile,
-    required String pin,
-  });
+  Future<LoginEntity> login({required String mobile, required String pin});
 
   /// True when a login token is saved on the phone.
   Future<bool> hasSession();

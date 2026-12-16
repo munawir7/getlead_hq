@@ -10,7 +10,7 @@ import 'package:getlead_hq/features/reminders/presentation/report_reminder_contr
 /// the reminder time picker; long-press says the current time.
 ///
 /// The time is always set (default 5:30 PM): the picker changes it, and
-/// cancelling keeps the old time. The picker stops at 6:30 PM. Hidden
+/// cancelling keeps the old time. The picker only offers 12:00 PM to 6:30 PM. Hidden
 /// where reminders are not available (screens in tests).
 class ReportReminderButton extends StatefulWidget {
   const ReportReminderButton({super.key});
@@ -47,9 +47,9 @@ class _ReportReminderButtonState extends State<ReportReminderButton> {
     final time = await ReminderTimeSheet.show(context, current);
     if (time == null || !mounted) return; // cancelled: keep the old time
 
-    // The wheel stops at 6:30 PM; this is a second safety net.
+    // The wheel stays within 12:00 PM - 6:30 PM; this is a second safety net.
     if (!time.isAllowed) {
-      AppSnackBar.show(context, AppStrings.reminderTooLate, isError: true);
+      AppSnackBar.show(context, AppStrings.reminderNotAllowed, isError: true);
       return;
     }
     setState(() {

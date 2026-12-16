@@ -186,9 +186,11 @@ void main() {
   });
 
   group('reminder time', () {
-    test('allowed up to 6:30 PM, not a minute later', () {
+    test('allowed from 12:00 PM to 6:30 PM, not a minute outside', () {
       expect(const ReminderTime(18, 30).isAllowed, isTrue);
-      expect(const ReminderTime(6, 0).isAllowed, isTrue);
+      expect(const ReminderTime(12, 0).isAllowed, isTrue);
+      expect(const ReminderTime(11, 59).isAllowed, isFalse);
+      expect(const ReminderTime(0, 0).isAllowed, isFalse);
       expect(const ReminderTime(18, 31).isAllowed, isFalse);
       expect(const ReminderTime(23, 0).isAllowed, isFalse);
     });
@@ -213,7 +215,7 @@ void main() {
       expect(const ReminderTime(9, 5).toStorage(), '09:05');
       expect(ReminderTime.fromStorage('16:40'), const ReminderTime(16, 40));
       // Unreadable, or after 6:30 PM (for example saved by an older version).
-      for (final bad in [null, '', '25:00', '10:61', 'ten:30', '1030', '19:45']) {
+      for (final bad in [null, '', '25:00', '10:61', 'ten:30', '1030', '19:45', '09:00']) {
         expect(ReminderTime.fromStorage(bad), ReminderTime.defaultTime, reason: '$bad');
       }
     });

@@ -4,7 +4,6 @@ import 'package:getlead_hq/core/constants/app_colors.dart';
 import 'package:getlead_hq/core/constants/app_shadows.dart';
 import 'package:getlead_hq/core/constants/app_sizes.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
-import 'package:getlead_hq/core/constants/country_codes.dart';
 import 'package:getlead_hq/core/navigation/navigation.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/core/theme/app_text_styles.dart';
@@ -17,8 +16,6 @@ import 'package:getlead_hq/core/widgets/app_pin_input.dart';
 import 'package:getlead_hq/core/widgets/app_snack_bar.dart';
 import 'package:getlead_hq/core/widgets/app_text_field.dart';
 import 'package:getlead_hq/features/auth/presentation/providers/login_provider.dart';
-import 'package:getlead_hq/features/auth/presentation/widgets/country_code_button.dart';
-import 'package:getlead_hq/features/auth/presentation/widgets/country_picker_sheet.dart';
 import 'package:getlead_hq/features/auth/presentation/widgets/login_background.dart';
 import 'package:provider/provider.dart';
 
@@ -36,8 +33,6 @@ class _LoginPageState extends State<LoginPage> {
   String _pin = '';
   String? _pinError;
   String? _recentMobile;
-  CountryCode _recentCountry = CountryCodes.india;
-  CountryCode _country = CountryCodes.india;
   bool _hasFocus = false;
   int _pinResetCount = 0;
 
@@ -53,28 +48,9 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _loadRecentMobile() async {
-    final storage = context.read<RecentMobileStorage>();
-    final mobile = await storage.readMobile();
-    final country = CountryCodes.find(isoCode: await storage.readCountry());
+    final mobile = await context.read<RecentMobileStorage>().readMobile();
     if (!mounted) return;
-    setState(() {
-      _recentMobile = mobile;
-      _recentCountry = country;
-      // Start with the country used last time (India when none).
-      if (_mobileController.text.isEmpty) _country = country;
-    });
-  }
-
-  Future<void> _pickCountry() async {
-    final picked = await CountryPickerSheet.show(context, selected: _country);
-    if (picked == null || !mounted) return;
-    setState(() => _country = picked);
-    // A longer number than the new country allows is cut to fit.
-    final text = _mobileController.text;
-    if (text.length > picked.maxLength) {
-      _mobileController.text = text.substring(0, picked.maxLength);
-    }
-    if (_submitted) _formKey.currentState?.validate();
+    setState(() => _recentMobile = mobile);
   }
 
   bool get _canShowSuggestion {
@@ -99,11 +75,7 @@ class _LoginPageState extends State<LoginPage> {
     if (!isFormValid || pinError != null) return;
 
     final provider = context.read<LoginProvider>();
-    final success = await provider.login(
-      country: _country,
-      mobile: _mobileController.text,
-      pin: _pin,
-    );
+    final success = await provider.login(mobile: _mobileController.text, pin: _pin);
     if (!mounted) return;
 
     if (success) {
@@ -203,12 +175,12 @@ class _LoginPageState extends State<LoginPage> {
               controller: _mobileController,
               label: AppStrings.mobileLabel,
               hint: AppStrings.mobilHint,
-              prefixIcon: CountryCodeButton(country: _country, onTap: _pickCountry),
+              prefixIcon: const Icon(Icons.smartphone_outlined, color: AppColors.textMuted),
               keyboardType: TextInputType.phone,
-              maxLength: _country.maxLength,
+              maxLength: 10,
               inputFormatters: InputFormatters.digitsOnly,
               textInputAction: TextInputAction.next,
-              validator: (value) => Validators.mobile(value, country: _country),
+              validator: Validators.mobile,
             ),
           ),
           if (_canShowSuggestion)
@@ -217,10 +189,9 @@ class _LoginPageState extends State<LoginPage> {
                 color: AppColors.white,
                 child: ListTile(
                   leading: const Icon(Icons.history),
-                  title: Text('${_recentCountry.displayCode} ${_recentMobile!}'),
+                  title: Text(_recentMobile!),
                   subtitle: const Text(AppStrings.lastUsed),
                   onTap: () {
-                    setState(() => _country = _recentCountry);
                     _mobileController.text = _recentMobile!;
                     _mobileController.selection = TextSelection.collapsed(
                       offset: _recentMobile!.length,

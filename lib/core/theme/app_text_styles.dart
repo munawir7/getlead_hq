@@ -297,6 +297,4 @@ abstract final class AppTextStyles {
   static const TextStyle emojiTitle = TextStyle(fontSize: AppSizes.emojiTitle);
   static const TextStyle emojiIcon = TextStyle(fontSize: AppSizes.iconSize);
   static const TextStyle emojiSmall = TextStyle(fontSize: AppSizes.emojiSmall);
-  static const TextStyle flag = TextStyle(fontSize: AppSizes.iconLg);
-  static const TextStyle flagLarge = TextStyle(fontSize: AppSizes.iconXl);
 }

@@ -21,7 +21,8 @@ class ReportReminderController {
   Future<ReminderTime> readTime() => _settings.readTime();
 
   /// Saves a new reminder time and sets today's reminder for it.
-  /// Returns false (and keeps the old time) for a time after 6:30 PM.
+  /// Returns false (and keeps the old time) for a time
+  /// outside 12:00 PM - 6:30 PM.
   Future<bool> setTime(ReminderTime time) async {
     if (!time.isAllowed) return false;
     await _settings.saveTime(time);

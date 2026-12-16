@@ -50,14 +50,25 @@ void main() {
     expect(result, [null]);
   });
 
-  testWidgets('the wheel stops at 6:30 PM and uses 5-minute steps', (tester) async {
+  testWidgets('the wheel runs from 12:00 PM to 6:30 PM and uses 5-minute steps', (tester) async {
     await _open(tester, const ReminderTime(16, 43));
 
     final wheel = tester.widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker));
+    expect(wheel.minimumDate!.hour, 12);
+    expect(wheel.minimumDate!.minute, 0);
     expect(wheel.maximumDate!.hour, 18);
     expect(wheel.maximumDate!.minute, 30);
     expect(wheel.minuteInterval, 5);
     // An older odd minute is rounded down onto the wheel.
     expect(find.text('4:40 PM'), findsOneWidget);
+  });
+
+  testWidgets('turning the wheel to AM never gives a morning time', (tester) async {
+    final result = await _open(tester, ReminderTime.defaultTime);
+    await tester.drag(find.text('PM'), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.save));
+    await tester.pumpAndSettle();
+    expect(result.single!.isAllowed, isTrue);
   });
 }

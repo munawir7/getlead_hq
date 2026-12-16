@@ -1,6 +1,6 @@
 /// The time of day the daily report reminder goes off. Always set: staff
-/// can change it but not remove it (default 5:30 PM), and it can be no
-/// later than 6:30 PM, when the portal stops accepting reports.
+/// can change it but not remove it (default 5:30 PM). It must be between
+/// 12:00 PM and 6:30 PM, when the portal stops accepting reports.
 class ReminderTime {
   final int hour;
   final int minute;
@@ -12,6 +12,9 @@ class ReminderTime {
   /// Used until the staff member picks their own time.
   static const ReminderTime defaultTime = ReminderTime(17, 30);
 
+  /// The earliest reminder time: 12:00 PM (noon).
+  static const ReminderTime earliest = ReminderTime(12, 0);
+
   /// The portal stops accepting reports at 6:30 PM: the latest reminder time.
   static const ReminderTime portalCutoff = ReminderTime(18, 30);
 
@@ -20,8 +23,8 @@ class ReminderTime {
   /// This time on [day]'s date.
   DateTime on(DateTime day) => DateTime(day.year, day.month, day.day, hour, minute);
 
-  /// True for 6:30 PM or earlier (later times cannot be chosen).
-  bool get isAllowed => _minutes <= portalCutoff._minutes;
+  /// True from 12:00 PM to 6:30 PM (other times cannot be chosen).
+  bool get isAllowed => _minutes >= earliest._minutes && _minutes <= portalCutoff._minutes;
 
   /// True when the reminder goes off before the portal closes, so the
   /// notification can say "not accepted after 6:30 PM".
@@ -30,7 +33,7 @@ class ReminderTime {
   /// "17:30" (how it is saved on the phone).
   String toStorage() => '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-  /// Reads a saved "17:30"; anything unreadable or after 6:30 PM gives
+  /// Reads a saved "17:30"; anything unreadable or outside 12:00 PM - 6:30 PM gives
   /// [defaultTime].
   static ReminderTime fromStorage(String? value) {
     final parts = value?.split(':');

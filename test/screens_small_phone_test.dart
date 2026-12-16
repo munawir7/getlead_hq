@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
-import 'package:getlead_hq/core/constants/country_codes.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/core/storage/recent_mobile_storage.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
@@ -27,11 +26,8 @@ import 'package:provider/provider.dart';
 
 class _FakeLoginRepository implements LoginRepository {
   @override
-  Future<LoginEntity> login({
-    required CountryCode country,
-    required String mobile,
-    required String pin,
-  }) async => throw const AppException(AppStrings.invalidCredentials);
+  Future<LoginEntity> login({required String mobile, required String pin}) async =>
+      throw const AppException(AppStrings.invalidCredentials);
 
   @override
   Future<bool> hasSession() async => false;

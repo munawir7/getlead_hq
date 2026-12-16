@@ -379,13 +379,6 @@ abstract final class AppStrings {
 
   static const String mobileRequired = 'Mobile number is required';
   static const String mobileInvalid = 'Enter a valid 10-digit mobile number';
-  static String mobileInvalidFor(int min, int max) => min == max
-      ? 'Enter a valid $min-digit mobile number'
-      : 'Enter a valid $min to $max digit mobile number';
-  static const String selectCountry = 'Select country';
-  static const String searchCountry = 'Search country or code';
-  static const String noCountryFound = 'No country found';
-  static const String countryCodeTooltip = 'Change country code';
   static const String pinRequired = 'PIN is required';
   static const String pinInvalid = 'Enter your 4-digit PIN';
 
@@ -413,11 +406,10 @@ abstract final class AppStrings {
   static String reminderTooltip(String time) => 'Report reminder: $time';
   static const String reminderSheetTitle = 'Reminder time';
   static const String reminderSheetSubtitle =
-      "You'll be reminded at this time if today's report isn't submitted. Up to 6:30 PM.";
+      "You'll be reminded at this time if today's report isn't submitted. Between 12:00 PM and 6:30 PM.";
   static const String reminderQuickPicks = 'Quick picks';
   static const String save = 'Save';
-  static const String reminderTooLate =
-      'Choose a time up to 6:30 PM. The portal stops accepting reports after that.';
+  static const String reminderNotAllowed = 'Choose a time between 12:00 PM and 6:30 PM.';
   static String reminderSetTo(String time) => 'Reminder set for $time';
 
   // Daily report date window (last 7 days)

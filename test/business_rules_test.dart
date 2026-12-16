@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
-import 'package:getlead_hq/core/constants/country_codes.dart';
 import 'package:getlead_hq/core/error/app_exception.dart';
 import 'package:getlead_hq/features/assets/domain/entities/asset_entity.dart';
 import 'package:getlead_hq/features/assets/domain/entities/asset_summary.dart';
@@ -48,11 +47,7 @@ class _LoginRepo implements LoginRepository {
   String? mobile;
 
   @override
-  Future<LoginEntity> login({
-    required CountryCode country,
-    required String mobile,
-    required String pin,
-  }) async {
+  Future<LoginEntity> login({required String mobile, required String pin}) async {
     this.mobile = mobile;
     throw const AppException('stop here');
   }
