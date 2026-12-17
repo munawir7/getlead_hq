@@ -177,6 +177,8 @@ abstract final class AppStrings {
       'Your manager or admin can help. For more about Getlead, visit our website.';
   static const String websiteLabel = 'Website';
   static const String websiteHost = 'www.getleadcrm.com';
+  static const String privacyPolicyLabel = 'Privacy policy';
+  static const String privacyPolicyValue = 'How we use your information';
   static const String appVersionLabel = 'App version';
   static const String couldNotOpenLink = 'Could not open the link. Please try again.';
   static String appVersion(String version) => 'Version $version';

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:getlead_hq/core/constants/app_config.dart';
 import 'package:getlead_hq/core/constants/app_strings.dart';
 import 'package:getlead_hq/core/storage/token_storage.dart';
 import 'package:getlead_hq/core/utils/app_version.dart';
@@ -116,7 +118,17 @@ void main() {
     expect(find.text(AppStrings.appVersion('1.2.3 (45)')), findsOneWidget);
   });
 
-  testWidgets('Help & support shows the website and the app version', (tester) async {
+  testWidgets('Help & support shows the website, privacy policy and app version', (tester) async {
+    final openedUrls = <String>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'launch') openedUrls.add((call.arguments as Map)['url'] as String);
+      return true;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
+    );
+
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -136,5 +148,9 @@ void main() {
     expect(find.text(AppStrings.websiteHost), findsOneWidget);
     expect(find.text(AppStrings.appVersionLabel), findsOneWidget);
     expect(find.text('1.2.3 (45)'), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.privacyPolicyLabel));
+    await tester.pumpAndSettle();
+    expect(openedUrls, [AppConfig.privacyPolicyUrl]);
   });
 }

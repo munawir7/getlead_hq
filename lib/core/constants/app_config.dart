@@ -6,4 +6,8 @@ abstract final class AppConfig {
 
   /// Company website, opened from Help & support.
   static const String websiteUrl = 'https://www.getleadcrm.com';
+
+  /// Public privacy policy (also set in Play Console), opened from
+  /// Help & support.
+  static const String privacyPolicyUrl = 'https://sites.google.com/view/getlead-hq-privacy';
 }

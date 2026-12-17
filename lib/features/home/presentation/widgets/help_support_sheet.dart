@@ -12,6 +12,7 @@ import 'package:getlead_hq/core/widgets/app_version_text.dart';
 ///   Help & support
 ///   Questions about your tasks, reports, leave or account? ...
 ///   (🌐) Website              www.getleadcrm.com  ↗
+///   (🛡) Privacy policy       How we use your information  ↗
 ///   (ⓘ) App version          1.0.2 (3)
 class HelpSupportSheet extends StatelessWidget {
   const HelpSupportSheet({super.key});
@@ -60,6 +61,20 @@ class HelpSupportSheet extends StatelessWidget {
                 color: AppColors.textMuted,
               ),
               onTap: () => openExternalLink(context, AppConfig.websiteUrl),
+            ),
+            AppGap.h12,
+            _HelpRow(
+              icon: Icons.privacy_tip_outlined,
+              iconColor: AppColors.greenText,
+              iconBackground: AppColors.greenBg,
+              label: AppStrings.privacyPolicyLabel,
+              value: const Text(AppStrings.privacyPolicyValue, style: AppTextStyles.bodyStrong),
+              trailing: const Icon(
+                Icons.open_in_new_rounded,
+                size: AppSizes.iconMd,
+                color: AppColors.textMuted,
+              ),
+              onTap: () => openExternalLink(context, AppConfig.privacyPolicyUrl),
             ),
             AppGap.h12,
             const _HelpRow(
